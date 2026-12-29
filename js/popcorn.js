@@ -36,7 +36,7 @@ GAMES.popcorn = { title: 'Pop Goes Everything', blurb: 'Tap one kernel. Watch it
     function near(x, y, d) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const k of grid.get(key(x + a * CELL, y + b * CELL)) || []) if (k.p === 0 && (k.x - x) ** 2 + (k.y - y) ** 2 < (k.big ? d * 1.6 : d) ** 2) return k; return null; }
     const heat = (k, d) => { if (k.p === 0) { if (--k.hp > 0) { k.shake = .2; return; } k.p = 1; k.at = k.type === CARAMEL ? 1 + Math.random() * .6 : d; } };
     function burst(k) {
-      k.p = 2; k.t = 0; pop++; s.popped++; const v = val() * (k.big ? 6 : 1) * [1, 2, 5, 3, 25][k.type] * (1 + pop / 200); s.coins += v; earned += v; shake = Math.min(7, shake + .5);
+      k.p = 2; k.t = 0; pop++; s.popped++; const v = val() * (k.big ? 6 : 1) * [1, 2, 5, 3, 25][k.type] * (1 + pop / 200); s.coins += v; earned += v; shake = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.min(7, shake + .5);
       Sfx.blip(220 + Math.min(pop, 90) * 9 + Math.random() * 40, .06, 'square', .035, .02);
       if (k.type === GOLDEN) { Sfx.tune([880, 1175]); api.toast(`Golden kernel! +${fmt(v)}`); } if (k.prize && !s.prizes.includes(k.prize[0])) { s.prizes.push(k.prize[0]); Sfx.tune([523, 659, 988]); api.toast(`Prize! ${k.prize[1]}`); }
       if (k.type === ROCKET) for (let i = 0; i < 6; i++) { const a = k.r + i * 1.047; for (let q = 0; q < 3; q++) shards.push([k.x, k.y, Math.cos(a), Math.sin(a), range() * (2 + q * 1.6)]); }

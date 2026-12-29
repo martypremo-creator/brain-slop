@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.14
+
+- **"its basically a seizure issue"** Right. The fast flicker is gone from every game, including Nobody Home (the one change made there). Light only fades, over seconds, at most once in 25 minutes of play, and not at all when the computer asks for less motion.
+
 ## 0.0.13
 
 - **"oh just have them learn to ffree roam the earth to the best of their abilities"** A helper with no dirt left in reach walks over the edge of the grass and keeps going, on foot, for as long as you play. Those in other towns do the same.
