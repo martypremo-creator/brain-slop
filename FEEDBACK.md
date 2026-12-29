@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.7
+
+- **"i thiunk maybe actually go back to third for now"** In first person the mouse can't reach the upgrades. Third person is the default again, V still peeks through your eyes.
+- **"do i get helpers at some point cause this is insane"** Neighbor kids, from 60 coins. Each works within 14 feet of where you hired them and walks everywhere. H calls them over.
+
 ## 0.0.6
 
 - **"the liminal terror of this i love, i kinda wish we could keep this"** 0.0.5 is frozen as its own game, "Nobody Home", starting from a copy of the walking save. `js/empty.js` should not change.
