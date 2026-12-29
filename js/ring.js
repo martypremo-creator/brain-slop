@@ -29,7 +29,7 @@ const SIZES = [[6, 'a doormat'], [42, 'a king-size bed'], [162, 'a parking space
 let cur = null, stamp = 0, fill = 0, coins = 0, puff = 0, last = 0, best = '', why = '', bought = '', dry = 0, goal = '', dress = false, ready = [], fresh = {}, rang = 0, listed = '';
 const num = n => Math.floor(n).toLocaleString('en-US');
 function put(el, t) { if (el.textContent !== t) el.textContent = t; }
-function target() { const s = cur.s, all = cur.peek?.().plan?.map?.area || 0, town = cur.peek?.().T?.name; if (!s.town) return null; const q = SIZES.find(q => q[0] > s.laid && (!all || q[0] < all)); return q || (all ? [all, 'all of ' + town] : null); }
+function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.peek?.().T?.name; if (!s.town) return null; const q = SIZES.find(q => q[0] > s.laid && (!all || q[0] < all)); return q || (all ? [all, 'all of ' + town] : null); }
 
 // In words, what the ring is counting: how close this lawn is to something you can picture.
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };

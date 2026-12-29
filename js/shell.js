@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.26';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.27';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
@@ -24,7 +24,7 @@ const api = {
   toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
-  pick(t, items, find) { const SORTS = [['Most done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];
+  pick(t, items, find, say = {}) { const SORTS = [['Most done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];
     // Your last few towns, one line each. All of them, with the ways to sort, only when asked.
     let all = false; const board = list => { const few = list.length > 6 && !all, n = few || list.length < 7 ? 1 : Math.min(3, load('sort') ?? 1); $('ts').hidden = few || list.length < 7;
       $('ts').replaceChildren(...SORTS.map(([nm], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; b.setAttribute('aria-pressed', k === n); b.onclick = () => { store('sort', k); board(list); }; return b; }));
@@ -32,7 +32,7 @@ const api = {
       if (few) { const b = document.createElement('button'); b.className = 'all'; b.textContent = `See all ${list.length} towns`; b.onclick = () => { all = true; board(list); $('tl').querySelector('button')?.focus(); }; $('tl').append(b); } };
     const show = list => $('tl').replaceChildren(...list.map(([n, note, fn, far]) => { const b = document.createElement('button'), i = document.createElement('small'); b.textContent = n; i.textContent = note; b.append(i); if (far) { const e = document.createElement('em'); e.textContent = far; b.append(e); } b.onclick = () => { $('tw').close(); fn(); }; return b; }));
     $('tq').onkeydown = e => { if (e.key === 'Enter' && $('tq').value.trim().length > 1) { e.preventDefault(); $('tl').querySelector('button')?.click(); } };
-    $('tt').textContent = t; $('tq').value = ''; $('tq').oninput = () => { const q = $('tq').value; $('th').textContent = q.trim().length > 1 ? '' : 'Your towns'; $('th').hidden = q.trim().length > 1 || !items.length; const rank = !Array.isArray(items[0]) && items.length > 0 && q.trim().length < 2; $('ts').hidden = !rank; if (rank) return board(items); const r = q.trim().length > 1 ? find(q) : Array.isArray(items[0]) ? items : []; show(r); if (!r.length && q.trim().length > 1) $('tl').textContent = 'No town by that name.'; }; $('tq').oninput(); if (cur) cur.ptr.down = false; $('tw').showModal(); $('tq').focus(); },
+    $('tt').textContent = t; $('tw').querySelector('label').textContent = say.ask || 'Type any town on Earth'; $('tq').placeholder = say.hint || 'Paris, Tulum, Glenwood Springs'; $('tq').value = ''; $('tq').oninput = () => { const q = $('tq').value; $('th').textContent = q.trim().length > 1 ? '' : say.head || 'Your towns'; $('th').hidden = q.trim().length > 1 || !items.length; const rank = !Array.isArray(items[0]) && items.length > 0 && q.trim().length < 2; $('ts').hidden = !rank; if (rank) return board(items); const r = q.trim().length > 1 ? find(q) : Array.isArray(items[0]) ? items : []; show(r); if (!r.length && q.trim().length > 1) $('tl').textContent = say.none || 'No town by that name.'; }; $('tq').oninput(); if (cur) cur.ptr.down = false; $('tw').showModal(); $('tq').focus(); },
   win(t, p) { mark('marks', 'WON'); $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
 
 // Play log: one document per sitting, so pacing can be read without anyone writing it up.

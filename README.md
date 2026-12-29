@@ -42,7 +42,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -51,6 +51,14 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
+
+### The lie of the land
+
+`js/land.js` lifts everything in a real town to its real height: the ground, houses, grass, people and mountains. The game itself stays flat. A square is still an x and a z, so nothing laid can move, and only the drawing goes up and down. The person is drawn at height 0 and the world shifts around them.
+
+Heights come from the same free elevation pictures as before, on three grids: 32 feet between points near you, 128 feet for six miles each way, 1,536 feet out to 74 miles. The pictures are unpacked by hand (`heights` in `js/tiles.js`), because Brave and some other browsers change the pixels a page reads back. Every built-in three.js material made while a town is showing gets the lift by itself. Give things their x and z and leave y at the ground. `plan.map.height(x, z)` gives feet above the town's first square.
+
+Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
 
 ## Credits
 
