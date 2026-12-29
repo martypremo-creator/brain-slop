@@ -43,8 +43,17 @@ function ring(c, R, n, h, upto, t) {
     x.save(); x.rotate(a * 6.28318); x.fillStyle = `hsl(${88 + Math.sin(i * 3.3) * 14} 62% ${44 + Math.sin(i * 5.1) * 13}%)`; x.beginPath(); x.moveTo(-b, -R + 1); x.quadraticCurveTo(l * .1 - b, -R - k * .6, l, -R - k); x.quadraticCurveTo(l * .5 + b, -R - k * .5, b, -R + 1); x.fill(); x.restore();
     if (i % 42 === 14 && a < upto - .03) { x.save(); x.rotate(a * 6.28318); x.translate(l * .5, -R - h * .95); x.fillStyle = '#fff8ea'; for (let q = 0; q < 5; q++) { x.beginPath(); x.ellipse(Math.sin(q * 1.2566) * h * .11, -Math.cos(q * 1.2566) * h * .11, h * .085, h * .085, 0, 0, 7); x.fill(); } x.fillStyle = '#f3bf52'; x.beginPath(); x.arc(0, 0, h * .065, 0, 7); x.fill(); x.restore(); } }
 }
+// Which way the camera faces. Up on the dial is straight ahead, and it says so in words too. The map runs x east, z south.
+const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+const DIAL = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="l" r="33"/><path class="at" d="M0-44l5-8h-10z"/><g>${Array.from({ length: 24 }, (_, i) => `<path class="l" d="M0-33v${i % 6 ? 4 : 0}" transform="rotate(${i * 15})"/>`).join('')}<path class="n" d="M0-15l5 15h-10z"/><path class="s" d="M0 15l5-15h-10z"/>${['N', 'E', 'S', 'W'].map((k, i) => `<g transform="rotate(${i * 90}) translate(0 -33)"><circle class="bg" r="9"/><text class="${k}">${k}</text></g>`).join('')}</g></svg><span></span>`;
+let faced = null;
+function compass() {
+  const c = cur.peek?.().cam, el = $('rway'), off = !c || !cur.s.town || c.dist > 3e3; if (el.hidden !== off) el.hidden = off; if (off) return;
+  const d = Math.round(c.yaw * 572.958) / 10; if (d === faced) return; faced = d; const g = el.querySelector('svg>g'); g.setAttribute('transform', `rotate(${d})`); for (const q of g.querySelectorAll('text')) q.setAttribute('transform', `rotate(${-d - 'NESW'.indexOf(q.textContent) * 90})`);
+  put(el.lastChild, 'Facing ' + WAYS[((Math.round(-d / 45) % 8) + 8) % 8]);
+}
 function frame(t) {
-  if (!cur) return; requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); if (dt < .03) return; last = t;
+  if (!cur) return; requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); if (dt < .03) return; last = t; compass();
   const q = target(), f = q ? Math.min(1, cur.s.laid / q[0]) : 0, c = cur.s.coins; fill += (f - fill) * Math.min(1, dt * 1.6); if (Math.abs(f - fill) < .0005 || still.matches) fill = f;
   if (c > coins + .5) puff = Math.min(1, puff + dt * 3); else puff = Math.max(0, puff - dt); coins += (c - coins) * Math.min(1, dt * 7); if (Math.abs(c - coins) < 1) coins = c; put($('rcoins'), fmt(coins));
   const T = still.matches ? 0 : t / 1000; if (still.matches) puff = 0; const S = $('rsmall').clientWidth; ring($('rsmall'), S / 2 - 24, 96, S < 150 ? 14 : 17, fill, T);
@@ -77,8 +86,8 @@ function tell() {
 window.Ring = {
   get on() { return !!cur; },
   start(g) {
-    cur = g; best = bought = goal = listed = ''; dry = 0; ready = null; fresh = {}; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rtrips">Towns</button>'); $('rtrips').onclick = () => cur?.trips(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
+    cur = g; best = bought = goal = listed = ''; dry = 0; faced = null; ready = null; fresh = {}; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rtrips">Towns</button><div id="rway" hidden>' + DIAL + '</div>'); $('rtrips').onclick = () => cur?.trips(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<button id="rbest"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"></svg><small></small><span></span><em></em><i></i></button><div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; wrap.append(list); S.prepend(head, wrap);
