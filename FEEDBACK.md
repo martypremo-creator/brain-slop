@@ -2,6 +2,15 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.10
+
+- **"im not clicking my next town btw its just kinda happening"** The last press you made while laying sod was still remembered when the view reached space, and counted as clicking a town. Zooming in could also land you somewhere new. Now only a click made in space picks a town, it asks first, and scrolling in always brings you home.
+- **"i wouldve picked my home to start"** and **"i dont even know how to go back"** "Go to a town" finds any town by name and lists the ones you have been to. You can leave any time, and unfinished towns wait.
+- **"I think the grass could look better too, since it's like a main concept of the game"** New blades that bend, catch light on both sides and move in the wind, with lighter and darker patches and a few daisies.
+- **"Everything's gray, brown" / "turn off the dots"** Different dirt in deserts, tropics, steppe and tundra, and a button that hides the dots. Pulling back to space no longer unwinds old turns.
+- **"I'm still gaining coins off of my other guys, right?"** Yes, and a line now says how many are working and where.
+- **"H to call the helper over should be a whistle"** It is. The cursor also shows the wider roll.
+
 ## 0.0.9
 
 - **"you gootta make that update button more obvious"** A banner across the top of the page, over every game: which version is ready, what changed, and one big button (or U). Open tabs check every minute.
