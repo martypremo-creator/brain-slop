@@ -2,6 +2,14 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.17
+
+- **"the child labor is starting to look a little wieird"**, **"it does have a racial undertone now i can see"** Both fair. The helpers are now a present-day landscaping crew of grown-ups: company shirts, vests, caps, beanies, all kinds of people, and you are one of them, with a cart. Everyone already hired carries over.
+- **"building the wolrd sf by sd"**, **"turf the world is also kinda an idea"** In Denver, press G to switch between laying grass and laying what is really there: street, sidewalk, parking lot, lawn, flower bed. Both count. Grass already laid stays grass.
+- **"where thigns are still hidden in the terrains"** Real ground gives things up. No more said here.
+- **"i little too spooky on the musi"** Birds, a breeze and a few plucked notes instead.
+- Grass far from the middle of town now draws properly.
+
 ## 0.0.16
 
 - **"oof that character model is harsh"** A small storybook gardener instead: big straw hat, coat, scarf and boots. The kids match, smaller.

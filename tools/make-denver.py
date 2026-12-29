@@ -49,6 +49,16 @@ for r in T('seg'):
         c = [(round(x), round(z)) for x, z in l.simplify(.8).coords]; Rs.append([w * (-1 if r['class'] in ('footway', 'cycleway', 'path', 'steps', 'pedestrian') else 1)] + flat(c))
 pts = lambda rows: flat(sorted({(round(g.x), round(g.y)) for g in rows if g.geom_type == 'Point' and max(abs(g.x), abs(g.y)) < 2040}, key=lambda p: (p[0] // 64, p[1])))
 trees = pts([geo(r) for r in T('land') if r['class'] == 'tree']); lamps = pts([geo(r) for r in T('infra') if r['class'] == 'street_lamp'])
+# What the land is, painted in this order under the streets: 4 paved lot, 3 plaza, 5 grass, 12 pitch or playground, 6 garden, 9 woods, 7 water.
+CODE = {'parking': 4, 'pedestrian': 3, 'park': 5, 'grass': 5, 'pitch': 12, 'playground': 12, 'garden': 6, 'flowerbed': 6, 'wood': 9, 'pond': 7, 'basin': 7, 'swimming_pool': 7}; Gs = []
+for n in ('infra', 'use', 'land', 'water'):
+    for r in T(n):
+        k = CODE.get(r.get('class'))
+        if not k: continue
+        g = geo(r).intersection(box)
+        for p in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if p.geom_type == 'Polygon' and p.area > 40: Gs.append(((4, 3, 5, 12, 6, 9, 7).index(k) + (.5 if r['class'] == 'grass' else 0), [k] + flat(ring(p, 1))))
+Gs = [g for _, g in sorted(Gs, key=lambda q: q[0])]
 dv = [r for r in T('div') if nm(r) == 'Denver'][0]; dg = wkb.loads(dv['geometry']); area = round(geo(dv).area); parts_ = list(dg.geoms) if hasattr(dg, 'geoms') else [dg]
 edge = [[round(v, 4) for p in q.simplify(.0006).exterior.coords for v in p] for q in parts_]
 # What you can see of the mountains: for each compass step, how far above level the land rises, in three distance bands.
@@ -71,6 +81,6 @@ for lo_, hi in ((9, 28), (28, 55), (55, 135)):
             best = max(best, math.degrees(math.atan2(el(la, lo) - me - (d * 1000) ** 2 / (2 * 6371000 * 7 / 6), d * 1000)))
         row.append(max(0, round(best * 100)))
     sky.append(row)
-o = {'la': la0, 'lo': lo0, 'dx': OX, 'dz': OZ, 'area': area, 'edge': edge, 'b': Bs, 'r': Rs, 't': trees, 'l': lamps, 'far': far, 'm': marks, 'sky': sky}
+o = {'la': la0, 'lo': lo0, 'dx': OX, 'dz': OZ, 'area': area, 'edge': edge, 'b': Bs, 'r': Rs, 'g': Gs, 't': trees, 'l': lamps, 'far': far, 'm': marks, 'sky': sky}
 s = '// Made by tools/make-denver.py. Map data (c) OpenStreetMap contributors (ODbL) by way of Overture Maps. Elevation: Terrain Tiles on AWS.\nwindow.REAL = { "39.74,-104.98": ' + json.dumps(o, separators=(',', ':')) + ' };\n'
 open(OUT, 'w').write(s); print(len(s), 'bld', len(Bs), 'roads', len(Rs), 'trees', len(trees) // 2, 'lamps', len(lamps) // 2, 'far', len(far), 'marks', [(m['n'], len(m['parts'])) for m in marks], 'area', area, 'edge', [len(e) for e in edge], 'sky max', [max(r) for r in sky], 'west', [r[540] for r in sky])

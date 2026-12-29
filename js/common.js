@@ -120,11 +120,17 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
   note(t, midi, d, type, v) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02); },
   pad(t, midi, d, v, up = 3) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = 440 * 2 ** ((midi - 69) / 12); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + up); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .05); },
+  bird(t) { const a = Sfx.ac, f = 2400 + Math.random() * 1500, n = 2 + Math.random() * 4 | 0, up = Math.random() < .5 ? 1.18 : .86; for (let k = 0; k < n; k++) { const o = a.createOscillator(), g = a.createGain(), b = t + k * (.1 + Math.random() * .05); o.frequency.setValueAtTime(f, b); o.frequency.exponentialRampToValueAtTime(f * up, b + .07); g.gain.setValueAtTime(.0001, b); g.gain.linearRampToValueAtTime(.011, b + .015); g.gain.exponentialRampToValueAtTime(.0001, b + .085); o.connect(g).connect(this.out); o.start(b); o.stop(b + .1); } },
+  breeze(t, d) { const a = Sfx.ac; if (!this.air) { this.air = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const q = this.air.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; } const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); n.buffer = this.air; n.loop = true; f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 500; f.Q.value = .5; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.012, t + d * .4); g.gain.linearRampToValueAtTime(.0001, t + d); n.connect(f).connect(g).connect(this.out); n.start(t); n.stop(t + d + .1); },
   tick() {
     const a = Sfx.ac, s = this.song; if (!a || a.state !== 'running' || !s || !this.on || document.hidden) { this.next = 0; return; }
     if (!this.out) { this.out = a.createGain(); this.out.gain.value = 1.5; const k = a.createDynamicsCompressor(); this.out.connect(k).connect(a.destination); }
     if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
     while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
+      if (s.sun) { // an afternoon outdoors: a light breeze, birds, and a few plucked notes with long gaps
+        if (i % 64 === 0) { for (const n of [12, 16, 19]) this.pad(t, s.root + s.ch[(i >> 6) % 4] + n, 11, .011, 4); this.breeze(t, 13); }
+        if (i % 8 === 0 && Math.random() < .2) { const n = Math.random() * 4 | 0; [0, 1, 2].slice(0, 1 + Math.random() * 3 | 0).forEach(k => this.note(t + k * six * 2, s.root + 24 + s.sc[(n + k) % 5] + (n + k > 4 ? 12 : 0), 1.6, 'triangle', .035)); }
+        if (i % 16 === 5 && Math.random() < .3) this.bird(t); continue; }
       if (s.amb) { // slow air instead of a tune: a held chord, and now and then one far note
         if (i % 32 === 0) for (const n of this.dark ? [-12, -5.9] : [0, 7, 14]) this.pad(t, s.root + s.ch[(i >> 5) % 4] + n, 9, this.dark ? .06 : .035 + .02 * this.heat);
         if (!this.dark && i % 8 === 4 && Math.random() < .3) this.pad(t, s.root + 24 + s.sc[Math.random() * 5 | 0], 3.5, .025, .4); continue; }
