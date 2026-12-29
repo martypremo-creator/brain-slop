@@ -1,0 +1,70 @@
+// The lie of the land. Real heights lift everything in a real town: the ground, the grass, the houses, the people and the mountains.
+// The game itself stays flat: every square is still just x and z, so nothing anyone laid can move. Only the drawing goes up and down.
+// The person stands at height 0 and the world is drawn relative to them.
+{
+const T3 = THREE, S1 = 1024, blank = () => { const t = new T3.DataTexture(new Float32Array(1), 1, 1, T3.RedFormat, T3.FloatType); t.needsUpdate = true; return t; }, none = blank(), bare = new T3.DataTexture(new Uint8Array(4), 1, 1); bare.needsUpdate = true;
+const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) } };
+// lA: where you are (x, z), the ground there, and how much of the relief is showing. lB and lC: corner, spacing and size of the middle and far grids. lR: middle of the fine grid, 1 if there is one, 1 for real-town haze. lD: middle of the wide picture, 1 if there is one, the town's height above the sea.
+const GLSL = `uniform sampler2D lN,lM,lF;uniform vec4 lA,lB,lC,lR;
+float lGrid(sampler2D t,vec2 u,int n){vec2 i=floor(u),f=u-i;ivec2 a=clamp(ivec2(i),ivec2(0),ivec2(n-1)),b=clamp(ivec2(i)+1,ivec2(0),ivec2(n-1));return mix(mix(texelFetch(t,a,0).r,texelFetch(t,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(t,ivec2(a.x,b.y),0).r,texelFetch(t,b,0).r,f.x),f.y);}
+float lNear(vec2 u){vec2 i=floor(u),f=u-i;ivec2 a=ivec2(i)&127,b=(ivec2(i)+1)&127;return mix(mix(texelFetch(lN,a,0).r,texelFetch(lN,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(lN,ivec2(a.x,b.y),0).r,texelFetch(lN,b,0).r,f.x),f.y);}
+float lHigh(vec2 p){if(lA.w<=0.)return 0.;vec2 q=abs(p-lR.xy);float d=max(q.x,q.y),w=lR.z*(1.-smoothstep(1500.,1950.,d)),h=0.;if(w>0.)h=lNear(p/32.)*w;
+if(w<1.){vec2 e=(p-lB.xy)/lB.z,o=abs(e/lB.w-.5);float v=1.-smoothstep(.37,.47,max(o.x,o.y)),m=0.;if(v>0.)m=lGrid(lM,e,int(lB.w))*v;if(v<1.){vec2 g=(p-lC.xy)/lC.z,s=abs(g/lC.w-.5);m+=(1.-v)*lGrid(lF,g,int(lC.w))*(1.-smoothstep(.4,.49,max(s.x,s.y)));}h+=m*(1.-w);}return h*lA.w;}
+`;
+const Land = window.Land = { U, on: false, GLSL, map: null,
+  // Ground height in feet above the town's first square, the same as the picture shows.
+  height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
+  lift(x, z) { return this.height(x, z) - U.lA.value.z; },
+  // The sheet of ground: rings a foot wide at your feet, a few miles wide at the horizon, and the rest of the Earth after that. The hills get three times as many spokes as your feet do. With `edge`, just the middle, so shadows lie exactly on it.
+  sheet(R, edge = 1e99) { const P = [], D = [], N = [], I = [], rows = [], put = (th, n) => { const q = Math.sin(th / 2), y = -2 * q * q, s = Math.sin(th); rows.push([P.length / 3, n]); for (let a = 0; a <= n; a++) { const f = a / n * 6.283185307, x = s * Math.cos(f), z = s * Math.sin(f); P.push(x * R, y * R, z * R); D.push(x, y, z); N.push(0, 1, 0); } }; put(0, 128); let r = 1; for (; r < Math.min(edge, 700); r *= 1.07) put(2 * Math.asin(r / 2 / R), 128); if (edge > 700) { for (; r < 4.2e5; r *= 1.05) put(2 * Math.asin(r / 2 / R), 384); const last = Math.log(2 * Math.asin(r / 2 / R)); for (let i = 0; i <= 50; i++) put(Math.min(Math.PI, Math.exp(last + (Math.log(Math.PI) - last) * i / 50)), 128); }
+    for (let i = 1; i < rows.length; i++) { const [p, n] = rows[i - 1], [q, m] = rows[i]; for (let a = 0; a < Math.min(n, m); a++) { if (n === m) I.push(p + a, p + a + 1, q + a, p + a + 1, q + a + 1, q + a); else if (n < m) { for (let k = 0; k < 3; k++) I.push(p + a, q + a * 3 + k + 1, q + a * 3 + k); I.push(p + a, p + a + 1, q + a * 3 + 3); } else { for (let k = 0; k < 3; k++) I.push(p + a * 3 + k, p + a * 3 + k + 1, q + a); I.push(p + a * 3 + 3, q + a + 1, q + a); } } }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('d', new T3.Float32BufferAttribute(D, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; },
+  // Pieces for the ground shader in walk.js. `vert` moves the sheet and works out which way the ground leans; `frag` paints the town and the hills beyond the streets around you.
+  vars: 'varying vec3 vn;varying float va;', vert: `vec3 lp=position;vn=vec3(0.,1.,0.);va=0.;if(lA.w>0.&&abs(lp.x)<4.4e5&&abs(lp.z)<4.4e5&&lp.y>-1e5){vec2 w=lp.xz+lA.xy;float h=lHigh(w),e=max(24.,length(lp.xz)*.045);vn=normalize(vec3(h-lHigh(w+vec2(e,0.)),e,h-lHigh(w+vec2(0.,e))));va=h;lp.y+=h-lA.z;}`,
+  pars: `uniform sampler2D lW;uniform vec4 lA,lD,lR;varying vec3 vn;varying float va;
+float lh(vec2 p){return fract(sin(dot(mod(p,997.),vec2(12.9898,78.233)))*43758.5453);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);}
+vec3 lPaint(vec3 c,vec2 p,float d,float px,vec2 at){vec3 n=normalize(vn);float s=1.-n.y;if(d<900.&&s<.05)return c;float z=ln(p/900.)*.55+ln(p/240.)*.3+ln(p/61.)*.15*(1.-smoothstep(20.,80.,px)),far=smoothstep(900.,5200.,d);vec2 e=abs(p-at),o=abs(p-lD.xy)/${MapTiles.WIDTH}.;float out1=smoothstep(1960.,2036.,max(e.x,e.y)),has=lD.z*(1.-smoothstep(.45,.495,max(o.x,o.y)));vec4 w=has>0.?texture2D(lW,(p-lD.xy)/${MapTiles.WIDTH}.+.5)/.988:vec4(0.);
+float wood=mix(smoothstep(.42,.6,z+s*.4),clamp(w.a,0.,1.)*(.55+.45*smoothstep(.25,.5,z)),has);vec3 wild=mix(mix(vec3(.37,.32,.21),vec3(.45,.37,.25),ln(p/1700.)),vec3(.14,.19,.10),wood);wild*=.86+.28*ln(p/33.+9.)*(1.-smoothstep(10.,40.,px))+.14*smoothstep(10.,40.,px);
+vec3 rock=mix(vec3(.43,.35,.29),vec3(.34,.30,.29),ln(vec2(va*.03+z*3.,p.x*.0007)))*(.8+.35*ln(vec2(p.x+p.y,va*3.)*.05));wild=mix(wild,rock,smoothstep(.16,.34,s+z*.07));wild=mix(wild,vec3(.84,.83,.89),smoothstep(10600.,12400.,va/max(lA.w,.001)+lD.w+z*1500.)*(1.-smoothstep(.35,.6,s)));
+c=mix(c,wild,max(far*.86,smoothstep(.1,.24,s)*.8));if(has>0.){float k=out1*has;c=mix(c,mix(vec3(.29,.25,.23),vec3(.46,.38,.33),lh(floor(p/90.))),clamp(w.g*1.5,0.,.92)*k);c=mix(c,vec3(.21,.205,.215),smoothstep(.08,.6,w.r)*.95*k);c=mix(c,vec3(.13,.23,.31),smoothstep(.25,.7,w.b)*k);}return c;}
+float lHaze(float r){return 1.-exp(-r/9e4-r*r/9e10);}`,
+  // Give any of the game's own materials the same lift. Things that stand on the ground ride on it; `LAND_BASE` marks houses, which stay level and carry their own height.
+  dress(s) { Object.assign(s.uniforms, U); s.vertexShader = GLSL + 'float lUp;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
+    #ifdef USE_INSTANCING
+    mvPosition=instanceMatrix*mvPosition;vec3 lo=mvPosition.xyz-instanceMatrix[3].xyz;vec2 lq=(modelMatrix*vec4(instanceMatrix[3].xyz+lo*min(1.,1.3/max(1.3,length(lo.xz))),1.)).xz;mvPosition=modelMatrix*mvPosition;
+    #else
+    mvPosition=modelMatrix*mvPosition;vec2 lq=mvPosition.xz;
+    #endif
+    #ifdef LAND_BASE
+    lUp=base*lA.w-lA.z;
+    #else
+    lUp=lA.w>0.&&abs(lq.x)<4.4e5&&abs(lq.y)<4.4e5?lHigh(lq+lA.xy)-lA.z:0.;
+    #endif
+    lUp-=dot(lq,lq)/4.18e7*lA.w;if(lA.w<=0.)lUp=0.;mvPosition.y+=lUp;mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+    #if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
+    worldPosition.y+=lUp;
+    #endif`); s.fragmentShader = 'uniform vec4 lR;\n' + s.fragmentShader.replace('#include <fog_fragment>', `#ifdef USE_FOG
+    float lf=lR.w>.5?1.-exp(-vFogDepth/9e4-vFogDepth*vFogDepth/9e10):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
+    #endif`); },
+  // Where a line of sight from (0, 0, 0)-relative `o` along `d` meets the ground, in feet from you. Null if it only finds sky.
+  hit(x, z, o, d) { const M = this.map; if (!M) return null; const f = t => o[1] + d[1] * t - this.lift(x + o[0] + d[0] * t, z + o[2] + d[2] * t); let a = 0, b = 0, s = .5; if (f(0) < 0) return null; for (let i = 0; i < 260; i++) { b = a + s; if (f(b) < 0) { for (let k = 0; k < 26; k++) { const m = (a + b) / 2; f(m) < 0 ? b = m : a = m; } return [o[0] + d[0] * b, o[2] + d[2] * b]; } a = b; s = Math.max(.4, Math.min(f(b) * .4, a * .06 + .5)); if (a > 2e5) break; } return null; },
+  // How steeply the camera must look down so no hill comes between it and you. `yaw` as in walk.js, `ty` the height of your head.
+  clear(x, z, yaw, d, ty) { if (!this.map) return -9; let p = -9; for (let i = 1; i <= 14; i++) { const t = d * i / 14; p = Math.max(p, Math.atan2(this.lift(x + Math.sin(yaw) * t, z + Math.cos(yaw) * t) + Math.min(1.6, t * .3) - ty, t)); } return p; },
+  // Called every frame. The relief eases in when it arrives after the town does, and flattens out again when you rise toward space.
+  step(M, x, z, dist, dt) { const real = M && !M.sky0 ? M : null; if (this.map !== real) { this.map = real; this.was = null; U.lM.value = U.lF.value = none; U.lW.value = bare; U.lD.value.z = 0; if (this.near) this.near.held.fill(null); if (real) real.rise ??= real.grid ? 1 : 0; } U.lR.value.w = real ? 1 : 0; if (!real) { U.lA.value.set(x, z, 0, 0); U.lR.value.z = 0; return; }
+    if (real.grid && real.rise < 1) real.rise = Math.min(1, real.rise + dt / 6); const e = real.rise * real.rise * (3 - 2 * real.rise), high = Math.min(1, Math.max(0, (Math.log(dist) - Math.log(6e4)) / Math.log(8))), up = e * (1 - high); real.up = real.grid ? up : 0;
+    const w = this.was ||= {}; if (real.grid && w.grid !== real.grid) { w.grid = real.grid; put('lM', 'lB', real.grid.mid, w); put('lF', 'lC', real.grid.far, w); fine(this, real, true); } if (real.wide && w.wide !== real.wide) { w.wide = real.wide; const o = U.lW.value, n = Math.sqrt(real.wide.pic.length / 4), t = new T3.DataTexture(real.wide.pic, n, n); t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; U.lW.value = t; if (o !== bare) o.dispose(); U.lD.value.set(real.wide.x, real.wide.z, 1, real.grid?.far.up || 0); w.see = 0; } if (w.wide) { w.see = Math.min(1, (w.see ?? 0) + dt / 3); U.lD.value.z = w.see; } if (real.grid) U.lD.value.w = real.grid.far.up;
+    this.ring(real, x, z); U.lA.value.set(x, z, real.height(x, z), real.up); },
+  ring(M, x, z) { if (!M.grid) return; const n = this.near ||= { t: null, held: Array(16).fill(null) }; const a = Math.round(x / S1) - 2, b = Math.round(z / S1) - 2; U.lR.value.set((a + 2) * S1, (b + 2) * S1, 1, 1); fine(this, M); },
+};
+function put(t, v, g) { const o = U[t].value, q = new T3.DataTexture(g.H, g.n, g.n, T3.RedFormat, T3.FloatType); q.needsUpdate = true; U[t].value = q; if (o !== none) o.dispose(); U[v].value.set(g.x0, g.z0, g.step, g.n); }
+// The fine grid, 32 feet between points, for the sixteen game tiles around you. It wraps, so walking on only swaps the tiles that changed.
+function fine(L, M, all) { const n = L.near ||= { t: null, held: Array(16).fill(null) }; if (!n.t) { n.t = new T3.DataTexture(new Float32Array(128 * 128), 128, 128, T3.RedFormat, T3.FloatType); } if (all) n.held.fill(null); U.lN.value = n.t; const a = U.lR.value.x / S1 - 2, b = U.lR.value.y / S1 - 2; let did = false; for (let i = 0; i < 16; i++) { const X = a + (i & 3), Z = b + (i >> 2), s = (Z & 3) * 4 + (X & 3), t = M.tiles.get(X + ',' + Z), k = X + ',' + Z + (t?.H ? 1 : 0); if (n.held[s] === k) continue; n.held[s] = k; did = true; for (let v = 0; v < 32; v++) for (let u = 0; u < 32; u++) n.t.image.data[((Z & 3) * 32 + v) * 128 + (X & 3) * 32 + u] = t?.H ? t.H[v * 33 + u] : M.coarse(X * S1 + u * 32, Z * S1 + v * 32); } if (did) n.t.needsUpdate = true; }
+const grid = (g, x, z) => { const u = Math.max(0, Math.min(g.n - 1.001, (x - g.x0) / g.step)), v = Math.max(0, Math.min(g.n - 1.001, (z - g.z0) / g.step)), i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * g.n + i; return (g.H[k] * (1 - p) + g.H[k + 1] * p) * (1 - q) + (g.H[k + g.n] * (1 - p) + g.H[k + g.n + 1] * p) * q; }, soft = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+// Heights for one place, from its grids and its tiles.
+Land.of = M => { M.coarse = (x, z) => { const { mid: m, far: f } = M.grid, w = m.step * m.n, v = 1 - soft(.37, .47, Math.max(Math.abs((x - m.x0) / w - .5), Math.abs((z - m.z0) / w - .5))); return (v > 0 ? grid(m, x, z) * v : 0) + (v < 1 ? grid(f, x, z) * (1 - v) : 0); };
+  M.solid = (x, z) => { if (!M.grid) return 0; const t = M.tiles.get(Math.floor(x / S1) + ',' + Math.floor(z / S1)); if (!t?.H) return M.coarse(x, z); const u = x / 32 - Math.floor(x / S1) * 32, v = z / 32 - Math.floor(z / S1) * 32, i = Math.min(31, u | 0), j = Math.min(31, v | 0), p = u - i, q = v - j, k = j * 33 + i, H = t.H; return (H[k] * (1 - p) + H[k + 1] * p) * (1 - q) + (H[k + 33] * (1 - p) + H[k + 34] * p) * q; };
+  M.height = (x, z) => M.grid && (M.up ?? 1) ? M.solid(x, z) * (M.up ?? 1) : 0; };
+// Every built-in material made while a town is showing gets the lift by itself, shadows included.
+const proto = T3.Material.prototype, plain = function () {}; Object.defineProperty(proto, 'onBeforeCompile', { configurable: true, get() { const f = this._made || plain; if (!Land.on || this.isShaderMaterial) return f; return this._land?.f === f ? this._land : (this._land = Object.assign(function (s, r) { f.call(this, s, r); Land.dress(s); }, { f, toString: () => 'land' + f })); }, set(f) { this._made = f; } });
+}
