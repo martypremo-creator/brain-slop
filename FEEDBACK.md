@@ -2,6 +2,13 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.3
+
+- **"the water and lakes and river are so damn wrong"** They were made up. Lakes and rivers now come from Natural Earth, and a test checks real places (Great Lakes, Nile, Amazon, Danube). The ice line is closer to real too.
+- **"get a button for resetting"** Every game has a reset with a confirm. It wipes that game only.
+- **"the camera needs easier movement like right click"** Right-drag, WASD or arrows, and scroll zooms to the cursor.
+- **Old lawn: "big circle no moving map, cants see any of the npcs"** The menu now leads with the planet, and the old lawn sits under "Older sketches". On the planet, two kids start with you, carry sod and leave a strip behind them. The soil changes color by region.
+
 ## 0.0.2
 
 **"the music is making me want to die"** Music is off unless you turn it on, with its own button. The planet gets slow ambient sound instead of a tune.

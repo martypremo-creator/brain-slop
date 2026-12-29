@@ -4,7 +4,7 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 | Game | The itch | File |
 | --- | --- | --- |
-| **Turf the Planet** | A 3D Earth of 115,092 bare patches. Plant a seed, it spreads in a chain, and where you plant matters. | `js/planet.js` |
+| **Turf the Planet** | A 3D Earth of 114,425 bare patches with real lakes and rivers. Plant a seed, it spreads in a chain, and where you plant matters. | `js/planet.js` |
 | One Million Crumbs | Mice bounce around a cheese of exactly 1,000,000 crumbs. One is golden. | `js/cheese.js` |
 | Good Boy Digs a Hole | A dog digs down, naps, and trades what he finds. Something is at the bottom. | `js/dog.js` |
 | Pop Goes Everything | Tap one kernel and start a chain reaction. | `js/popcorn.js` |
@@ -30,4 +30,4 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 ## Credits
 
-Map data is Natural Earth (public domain) through the `world-atlas` package. `tools/make-world.js` rebuilds `js/world.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.
+Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.

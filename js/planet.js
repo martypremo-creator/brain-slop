@@ -3,7 +3,9 @@
 const RAD = Math.PI / 180, TOTAL = 400000, GAP = Math.sqrt(4 * Math.PI / TOTAL); // GAP: average space between patches, in radians
 const SOIL = 0, PUFF = 1, RIVER = 2, FROZEN = 3, CLOVER = 4, MARK = 5, DRY = 6;
 // Atlas order. The shader below uses these positions.
-const ATLAS = ['clod', 'puff', 'pool', 'frost', 'clover', 'tuft1', 'tuft2', 'flower', 'cut', 'sand'];
+const ATLAS = ['clod', 'puff', 'pool', 'frost', 'clover', 'tuft1', 'tuft2', 'flower', 'cut', 'sand', 'stones', 'weeds'];
+// Soil changes color from region to region: red, dark, pale. The shader has the same sum.
+const tint = ([x, y, z]) => { const a = Math.sin(x * 6 + Math.sin(z * 5 + y * 3) * 2), b = Math.sin(z * 9 + Math.sin(x * 7 - y * 5) * 1.7); return [1 + a * .1 + b * .13, 1 - a * .07 + b * .13, 1 - a * .16 + b * .12]; };
 const SPOTS = [[48.86, 2.29, 'tower'], [29.98, 31.13, 'pyramid'], [40.69, -74.04, 'statue'], [51.5, -.12, 'clock'], [-33.86, 151.21, 'opera'], [-22.95, -43.21, 'statue'], [27.17, 78.04, 'temple'], [40.43, 116.57, 'wall'], [35.36, 138.73, 'peak'], [27.99, 86.93, 'peak'], [-3.07, 37.35, 'peak'], [-13.16, -72.55, 'wall'], [37.8, -122.3, 'tower'], [57.3, -4.45, 'monster'], [-25.34, 131.04, 'rock'], [-89.3, 0, 'penguin'], [16.77, -3.01, 'temple'],
   [44, -92, 'gnomeA'], [56, 78, 'gnomeA'], [8, 22, 'gnomeB'], [-18, 126, 'gnomeB'], [-7, -56, 'gnomeC'], [63, 112, 'gnomeC'], [-20, 25, 'gnomeD'], [67, -150, 'gnomeD']];
 const GAT = [.0008, .004, .015, .05, .13, .28, .5, .75, .97];
@@ -20,6 +22,7 @@ function marked(la, lo) {
 }
 const DESERTS = [[23, 5, 13, 30], [21, 46, 8, 13], [42, 105, 6, 15], [-25, 132, 9, 15], [-23, -69, 9, 3], [35, -113, 7, 7], [-23, 18, 7, 6], [40, 60, 7, 11]];
 Object.assign(SPR, {
+  stones: ['........', '........', '...gg...', '..ggGg..', '..gGGG..', '.tb...g.', '.bbB.gGG', '..BBBB..'], weeds: ['........', '.c....c.', '..c.c.c.', '.c.cc.c.', '..cccc..', '..tccb..', '.bbbBBb.', '..BBBB..'],
   clod: ['........', '........', '........', '...t....', '..tbb...', '.tbbbBt.', '.bbbBBb.', '..BBBB..'], sand: ['........', '........', '........', '........', '..cc....', '.cttcc..', 'cttttttc', '.tttttt.'],
   puff: ['..www...', '.wswsw..', 'wwswsww.', '.wswsw..', '..www...', '...n....', '...n.n..', '...nn...'], pool: ['........', '........', '..uuu...', '.uuuuuu.', 'uusuuuuu', 'uuuussuu', '.uuuuuu.', '..uuuu..'],
   frost: ['........', '...w....', '..wsw...', '..wssw..', '.wssssw.', '.wswssw.', 'wsssswsw', '.wwwwww.'], clover: ['..yy.yy.', '.yyyyyyy', '..yyyyy.', '.yyyyyyy', '..yyNyy.', '....N...', '...NN...', '...N....'],
@@ -39,15 +42,22 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { con
 const between = (a, b, t) => { const w = Math.acos(clamp(dot(a, b), -1, 1)); if (w < 1e-5) return b; const s = Math.sin(w), p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return [a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q]; };
 
 // Kernel positions never change, so they are built once.
+const icy = (la, lo) => la < -60 || la > (lo > -10 && lo < 50 ? 74 : lo > -58 && lo < -10 ? (la > 66.6 || lo < -26 ? 59.5 : 99) : 66.5 + 2 * Math.sin(lo * .13));
+// Real lakes and rivers, from Natural Earth.
+let lakeG = null; function lakes() { if (lakeG) return lakeG; lakeG = new Uint8Array(1440 * 720); const b = atob(WATER.lakes); let i = 0, on = 0, m = 0, k = 0; for (let q = 0; q < b.length; q++) { const c = b.charCodeAt(q); m |= (c & 127) << k; if (c & 128) { k += 7; continue; } if (on) lakeG.fill(1, i, i + m); i += m; on ^= 1; m = k = 0; } return lakeG; }
 let K = null; const HS = 104, HC = .02, hk = v => ((v + 1.04) / HC | 0);
 function kernels() {
-  if (K) return K; const land = landGrid(), P = [], ctry = []; for (let i = 0; i < TOTAL; i++) { const y = 1 - 2 * (i + .5) / TOTAL, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653 % 6.283185307, x = Math.cos(a) * r, z = Math.sin(a) * r, la = Math.asin(y) / RAD, lo = Math.atan2(-z, x) / RAD, id = land[clamp((90 - la) * 4 | 0, 0, 719) * 1440 + clamp((lo + 180) * 4 | 0, 0, 1439)]; if (id) { const j = i * .7548776662; P.push(x, y, z); ctry.push(id); } }
-  const n = ctry.length, p = new Float32Array(P), kind = new Uint8Array(n), head = new Int32Array(HS ** 3).fill(-1), next = new Int32Array(n), r = rng(2027), size = new Uint32Array(256), nr = noise(r, 361, 181, 9), nw = noise(r, 361, 181, 4), np = noise(r, 361, 181, 5);
+  if (K) return K; const land = landGrid(), lake = lakes(), P = [], ctry = [], old = []; let lands = 0; for (let i = 0; i < TOTAL; i++) { const y = 1 - 2 * (i + .5) / TOTAL, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653 % 6.283185307, x = Math.cos(a) * r, z = Math.sin(a) * r, la = Math.asin(y) / RAD, lo = Math.atan2(-z, x) / RAD, cell = clamp((90 - la) * 4 | 0, 0, 719) * 1440 + clamp((lo + 180) * 4 | 0, 0, 1439), id = land[cell]; if (id) lands++; if (id && !lake[cell]) { old.push(lands - 1); const j = i * .7548776662; P.push(x, y, z); ctry.push(id); } }
+  const n = ctry.length, p = new Float32Array(P), kind = new Uint8Array(n), skin = new Float32Array(n), head = new Int32Array(HS ** 3).fill(-1), next = new Int32Array(n), r = rng(2027), size = new Uint32Array(256), nw = noise(r, 361, 181, 4), np = noise(r, 361, 181, 5);
   for (let i = 0; i < n; i++) { const q = r(), la = Math.asin(p[i * 3 + 1]) / RAD, lo = Math.atan2(-p[i * 3 + 2], p[i * 3]) / RAD, X = lo + 180, Y = 90 - la;
-    const dry = DESERTS.some(d => ((la - d[0]) / d[2]) ** 2 + ((lo - d[1]) / d[3]) ** 2 < .75 + nw(X, Y) * .5), river = Math.abs(nr(X, Y) * .75 + nw(X, Y) * .25 - .5) < (dry ? .005 : .013); // rivers are made up, but they wind like rivers
-    kind[i] = marked(la, lo) ? MARK : Math.abs(la) > 61 ? (q < .012 ? PUFF : FROZEN) : river ? RIVER : q < .002 ? CLOVER : q < (np(X, Y) > .66 ? .09 : .006) ? PUFF : dry ? DRY : SOIL; // puffballs grow in thickets
-    size[ctry[i]]++; const h = (hk(p[i * 3]) * HS + hk(p[i * 3 + 1])) * HS + hk(p[i * 3 + 2]); next[i] = head[h]; head[h] = i; }
-  return K = { n, p, kind, head, next, ctry, size };
+    const ice = icy(la, lo), dry = DESERTS.some(d => ((la - d[0]) / d[2]) ** 2 + ((lo - d[1]) / d[3]) ** 2 < .75 + nw(X, Y) * .5);
+    kind[i] = marked(la, lo) ? MARK : ice ? (q < .012 ? PUFF : FROZEN) : q < .002 ? CLOVER : q < (np(X, Y) > .66 ? .09 : .006) ? PUFF : dry ? DRY : SOIL; // puffballs grow in thickets
+    skin[i] = kind[i] !== MARK ? kind[i] : ice ? 5.2 : dry ? 5.1 : 5; size[ctry[i]]++; const h = (hk(p[i * 3]) * HS + hk(p[i * 3 + 1])) * HS + hk(p[i * 3 + 2]); next[i] = head[h]; head[h] = i; }
+  // Lay each river along the nearest patches.
+  const wet = (la, lo, max) => { const v = dirOf(la, lo); let b = -1, bd = max * max; const X = hk(v[0]), Y = hk(v[1]), Z = hk(v[2]); for (let x = X - 1; x < X + 2; x++) for (let y = Y - 1; y < Y + 2; y++) for (let z = Z - 1; z < Z + 2; z++) for (let i = head[(x * HS + y) * HS + z] ?? -1; i >= 0; i = next[i]) { const d = (p[i * 3] - v[0]) ** 2 + (p[i * 3 + 1] - v[1]) ** 2 + (p[i * 3 + 2] - v[2]) ** 2; if (d < bd) { bd = d; b = i; } } if (b >= 0 && kind[b] !== MARK) skin[b] = kind[b] = RIVER; };
+  for (const q of WATER.rivers) { let x = q[0] / 10, y = q[1] / 10; for (let i = 2; i < q.length; i += 2) { const a = q[i] / 10, b = q[i + 1] / 10, m = Math.max(1, Math.ceil(Math.hypot(a * Math.cos(y * RAD), b) / .1)); for (let j = 1; j <= m; j++) wet(y + b * j / m, x + a * j / m, GAP * .8); x += a; y += b; } }
+  for (let i = 0; i < WATER.ponds.length; i += 2) wet(WATER.ponds[i + 1] / 10, WATER.ponds[i] / 10, GAP);
+  return K = { n, p, old, lands, skin, kind, head, next, ctry, size };
 }
 
 GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare. You have three seeds. Work in progress.', accent: '#7bcf4a', big: true,
@@ -56,14 +66,14 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
     x.fillStyle = '#6fb7e055'; x.beginPath(); x.arc(cx, cy, R * 1.05, 0, 7); x.fill(); globeArt(x, cx, cy, R, 18, -95 + t * 8);
   },
   make(sv, api) {
-    const D = kernels(), { n, p, kind, head, next, ctry, size } = D, s = Object.assign({ coins: 0, lv: {}, start: null, popped: 0, best: 0, taps: 0, spots: [], gus: 0, marks: 0, rumble: 0, cycle: 0, won: false, t: 0 }, sv?.s);
+    const D = kernels(), { n, p, old, lands, skin, kind, head, next, ctry, size } = D, s = Object.assign({ coins: 0, lv: {}, start: null, popped: 0, best: 0, taps: 0, spots: [], gus: 0, marks: 0, rumble: 0, cycle: 0, won: false, t: 0 }, sv?.s);
     const state = new Uint8Array(n), hp = new Uint8Array(n), popAt = new Float32Array(n).fill(1e9), left = size.slice(), alive = new Int32Array(n), slot = new Int32Array(n); let nAlive = 0, countries = 0;
     const at = i => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]];
     function near(v, r, f) { const x0 = hk(v[0] - r), x1 = hk(v[0] + r), y0 = hk(v[1] - r), y1 = hk(v[1] + r), z0 = hk(v[2] - r), z1 = hk(v[2] + r), r2 = r * r; for (let x = Math.max(0, x0); x <= x1 && x < HS; x++) for (let y = Math.max(0, y0); y <= y1 && y < HS; y++) for (let z = Math.max(0, z0); z <= z1 && z < HS; z++) for (let i = head[(x * HS + y) * HS + z]; i >= 0; i = next[i]) { if (state[i] > 1) continue; const a = p[i * 3] - v[0], b = p[i * 3 + 1] - v[1], c = p[i * 3 + 2] - v[2], d = a * a + b * b + c * c; if (d <= r2) f(i, d); } }
     const closest = (v, max = .5) => { for (let r = GAP * 1.5; r < max; r *= 2.2) { let b = -1, bd = 9; near(v, r, (i, d) => { if (d < bd && i !== gusAt) { bd = d; b = i; } }); if (b >= 0) return b; } return -1; };
     const kill = i => { const k = slot[i], q = alive[--nAlive]; alive[k] = q; slot[q] = k; };
     for (let i = 0; i < n; i++) { alive[i] = i; slot[i] = i; hp[i] = kind[i] === FROZEN ? 2 : 1; } nAlive = n;
-    if (sv?.mask) { const b = atob(sv.mask); for (let i = 0; i < n; i++) if (b.charCodeAt(i >> 3) >> (i & 7) & 1) { state[i] = 2; popAt[i] = -9; kill(i); if (!--left[ctry[i]]) countries++; } } s.popped = n - nAlive;
+    if (sv?.mask) { const b = atob(sv.mask); for (let i = 0; i < n; i++) if (b.charCodeAt(old[i] >> 3) >> (old[i] & 7) & 1) { state[i] = 2; popAt[i] = -9; kill(i); if (!--left[ctry[i]]) countries++; } } s.popped = n - nAlive;
 
     // Things worth finding each stand on one particular patch.
     const spots = SPOTS.map(([la, lo, sp], k) => { const v = dirOf(la, lo); let b = 0, bd = -2; for (let i = 0; i < n; i++) { const d = p[i * 3] * v[0] + p[i * 3 + 1] * v[1] + p[i * 3 + 2] * v[2]; if (d > bd && kind[i] !== MARK) { bd = d; b = i; } } return { sp, k, i: b, v: at(b) }; }), spotOf = new Map(spots.map(q => [q.i, q]));
@@ -76,7 +86,7 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
       else { const i = gusAt; gusAt = -1; state[i] = 1; pop(i, 0); }
     }
 
-    const heatN = () => 4 + lvl(g, 'heat'), range = () => GAP * (1.55 + .11 * lvl(g, 'fling')), bitsN = () => 3 + lvl(g, 'bits'), val = () => 1.3 ** lvl(g, 'butter') * (1 + (s.cycle || 0)), maxM = () => 3 + lvl(g, 'match'), wait = () => 2.6 * .87 ** lvl(g, 'quick');
+    const crew = () => 2 + lvl(g, 'kid'), heatN = () => 4 + lvl(g, 'heat'), range = () => GAP * (1.55 + .11 * lvl(g, 'fling')), bitsN = () => 3 + lvl(g, 'bits'), val = () => 1.3 ** lvl(g, 'butter') * (1 + (s.cycle || 0)), maxM = () => 3 + lvl(g, 'match'), wait = () => 2.6 * .87 ** lvl(g, 'quick');
     let matches = 3, mT = 0, chain = 0, chainT = 0, now = 0, tm = 0, flag = null, kids = [], guns = 0, dread = 0, jolt = 0, dim = 0, end = 0, glasses = false; const rise = new Map();
     // Growth lands in coarse time slots, which is quicker than a sorted queue and sounds the same.
     const SL = 128, slots = Array.from({ length: SL }, () => []); let slotI = 0, slotT = 0; const later = (i, e, d) => { state[i] = 1; slots[(slotI + Math.min(SL - 1, Math.max(1, d / .02 | 0))) % SL].push(i, e); };
@@ -107,19 +117,20 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
         { id: 'butter', name: 'Compost', desc: () => 'Each patch pays 30% more.', base: 80, mul: 3, cur: 'coins', max: 30 },
         { id: 'match', name: 'Seed pouch', desc: () => `Hold ${maxM()} seeds at once.`, base: 150, mul: 4.5, cur: 'coins', max: 7 },
         { id: 'quick', name: 'Quick hands', desc: () => `A new seed every ${wait().toFixed(1)} seconds.`, base: 120, mul: 3.4, cur: 'coins', max: 9 },
-        { id: 'kid', name: 'Neighbor kid', desc: () => lvl(g, 'kid') ? `You have ${lvl(g, 'kid')}. They follow your flag.` : 'Lays sod near your flag.', base: 200, mul: 1.9, cur: 'coins', max: 24 },
+        { id: 'kid', name: 'Neighbor kid', desc: () => `You have ${crew()}. They lay sod around your flag.`, base: 200, mul: 1.9, cur: 'coins', max: 24 },
         { id: 'bits', name: 'Thicker growth', desc: () => `Each patch spreads to ${bitsN()} more.`, base: 1500, mul: 20, cur: 'coins', max: 4 },
         { id: 'gun', name: 'Crop duster', desc: () => 'Seeds a bare patch somewhere far away.', base: 20000, mul: 3, cur: 'coins', max: 16, show: () => s.popped > 1500 },
         { id: 'glass', name: 'Old glasses', desc: () => 'Left in the grass. Press G to wear them.', base: 60000, mul: 1, cur: 'coins', max: 1, show: () => s.popped > n * .25, on: () => { glasses = true; } },
       ],
+      drag(dx, dy) { spin(dx, dy); cam.dx = cam.dx * .4 + dx * .6; cam.dy = cam.dy * .4 + dy * .6; goal = anchor = null; dragT = .06; },
       key(k) { if (k === 'g' && lvl(g, 'glass')) glasses = !glasses; },
       dark: () => dread > 0 || end > 0,
       heat: () => .15 + s.popped / n * .8 + Math.min(.4, lately / 300),
       hud: () => s.start ? [`${fmt(s.coins)} coins`, `${(n - s.popped).toLocaleString('en-US')} patches to go`, `${(s.popped / n * 100).toFixed(s.popped < n * .1 ? 2 : 1)}% grown`, ...(chain > 5 ? [`Chain ${chain.toLocaleString('en-US')}`] : [])] : [`${n.toLocaleString('en-US')} bare patches`],
-      hint: () => !s.start ? 'Spin the Earth, then tap where you want to start.' : s.taps < 2 ? 'Tap bare ground to plant. Drag to move, scroll to zoom.' : s.taps < 6 ? 'Rivers carry grass a long way. Puffballs throw it. Sand soaks it up.' : '',
+      hint: () => !s.start ? 'Spin the Earth, then tap where you want to start.' : s.taps < 2 ? 'Click bare ground to plant. Move with right-drag, left-drag or WASD. Scroll to zoom.' : s.taps < 6 ? 'Rivers carry grass a long way. Puffballs throw it. Sand soaks it up.' : '',
       stats: () => ({ minutes: +(s.t / 60).toFixed(1), popped: s.popped, pct: +(s.popped / n * 100).toFixed(2), countries, found: s.spots.length, marks: s.marks, cycle: s.cycle, bestChain: s.best, won: s.won, lv: s.lv }),
       tools: [['Whole planet', () => { want = 3.1; }], ['Back to the flag', () => { want = .3; if (flag) goal = flag; }]],
-      wheel(x, y, d) { want = clamp((want ?? cam.alt) * (d > 0 ? 1.18 : .85), .1, 3.6); },
+      wheel(x, y, d) { const v = under(x, y); anchor = v && { x, y, v }; goal = null; want = clamp((want ?? cam.alt) * (d > 0 ? 1.18 : .85), .1, 3.6); },
       step(dt) {
         now += dt; tm += dt; lately *= Math.exp(-dt * 6); control(dt); if (!s.start) return; s.t += dt;
         if (matches < maxM()) { if ((mT += dt) >= wait()) { mT = 0; matches++; } } else mT = 0;
@@ -127,8 +138,9 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
         if ((chainT += dt) > 1.3 && chain) { chain = 0; }
         for (let i = bits.length; i--;) if ((bits[i][2] += dt) > bits[i][3]) { bits[i] = bits[bits.length - 1]; bits.pop(); }
         for (let i = rockets.length; i--;) { const r = rockets[i]; if ((r.t += dt) > r.d) { rockets.splice(i, 1); let c = -1, bd = 9; near(r.b, GAP * 3, (q, d) => { if (d < bd && !state[q]) { bd = d; c = q; } }); if (c >= 0) { if (c === gusAt) meetGus(); else { hp[c] = 1; heat(c, r.e, .02); } } } }
-        while (kids.length < lvl(g, 'kid')) kids.push({ a: flag || dirOf(...s.start), b: null, t: 0, d: 1, i: -1, f: 1 });
-        for (const k of kids) { if (k.stare > 0) { k.stare -= dt; continue; } if (!k.b) { const base = flag || dirOf(...s.start), r = GAP * (2 + Math.random() * 14), t = norm(cross(base, norm([Math.random() - .5, Math.random() - .5, Math.random() - .5]))); let i = closest(norm([base[0] + t[0] * r, base[1] + t[1] * r, base[2] + t[2] * r]), .4); if (i < 0) i = pickAlive(); if (i < 0) continue; k.i = i; k.b = at(i); k.t = 0; k.d = 3.2 + Math.random() * 2; }
+        while (kids.length < crew()) kids.push({ a: flag || dirOf(...s.start), b: null, t: 0, d: 1, i: -1, f: 1 });
+        for (const k of kids) { if (k.stare > 0) { k.stare -= dt; continue; } if (!k.b) { const base = flag || dirOf(...s.start); if (dot(k.a, base) < Math.cos(GAP * 40)) k.a = base; const r = GAP * (2 + Math.random() * 14), t = norm(cross(base, norm([Math.random() - .5, Math.random() - .5, Math.random() - .5]))); let i = closest(norm([base[0] + t[0] * r, base[1] + t[1] * r, base[2] + t[2] * r]), .4); if (i < 0) i = pickAlive(); if (i < 0) continue; k.i = i; k.b = at(i); k.t = 0; k.d = 2 + Math.random() * 1.6; k.lay = .3; }
+          if ((k.lay -= dt) < 0) { k.lay = .45; const j = closest(between(k.a, k.b, k.t / k.d), GAP * 1.5); if (j >= 0 && !state[j] && kind[j] !== MARK) heat(j, 1, .02); } // a strip of sod behind them
           if ((k.t += dt) >= k.d) { k.a = k.b; k.b = null; if (kind[k.i] === MARK) { k.stare = 14; k.a = k.a; } if (state[k.i] === 0) strike(k.i, Math.max(2, Math.ceil(heatN() * .55))); } }
         const G = lvl(g, 'gun'); if (G) { guns += dt * G; while (guns > 9) { guns -= 9; const i = pickAlive(); if (i >= 0) rocket(flag || dirOf(...s.start), Math.max(2, Math.ceil(heatN() * .6)), at(i)); } }
         dread = Math.max(0, dread - dt); jolt = Math.max(0, jolt - dt); dim = Math.max(0, dim - dt);
@@ -139,24 +151,28 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
         if (!nAlive && !s.won) { s.won = true; end = .001; goal = null; kids = []; flag = null; Sfx.tune([523, 659, 784, 1047]); }
         if (end > 0) { const was = end; end += dt; if (was < 1.5) want = 4.4; if (was < 3 && end >= 3) Sfx.motor(9, .3); if (was < 13 && end >= 13) { api.win(`${n.toLocaleString('en-US')} patches`, `${Math.round(s.t / 60)} minutes.`); again(); } }
       },
-      draw, save() { const b = new Uint8Array(Math.ceil(n / 8)); for (let i = 0; i < n; i++) if (state[i] === 2) b[i >> 3] |= 1 << (i & 7); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return { s, mask: btoa(o) }; },
+      draw, save() { const b = new Uint8Array(Math.ceil(lands / 8)); for (let i = 0; i < n; i++) if (state[i] === 2) b[old[i] >> 3] |= 1 << (old[i] & 7); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return { s, mask: btoa(o) }; },
       dispose() { if (gl) { gl.dom.remove(); gl.scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.(); }); gl.r.dispose(); gl.r.forceContextLoss(); gl = null; } },
       bot() { if (!s.start) begin(39.7, -105); if (matches > 0) { const f = flag || dirOf(...s.start), i = Math.random() < .7 ? closest(f, .6) : pickAlive(); light(i >= 0 ? i : pickAlive()); } },
-      peek: () => ({ nAlive, matches, n, cam, gusAt, state }), begin: (a, b) => begin(a, b), lightAt: i => light(i),
+      peek: () => ({ nAlive, matches, n, cam, gusAt, state, p, kind }), begin: (a, b) => begin(a, b), lightAt: i => light(i),
     };
     const pickAlive = () => { for (let q = 0; q < 20 && nAlive; q++) { const i = alive[Math.random() * nAlive | 0]; if (!state[i] && i !== gusAt) return i; } for (let q = 0; q < nAlive; q++) if (!state[alive[q]] && alive[q] !== gusAt) return alive[q]; return -1; };
     function light(i) { if (i < 0) { if (nAlive === 1 && gusAt >= 0) meetGus(); return; } if (matches <= 0) return Sfx.blip(120, .08, 'triangle', .06); matches--; s.taps++; flag = at(i); strike(i, heatN()); Sfx.blip(520, .08, 'sine', .08, 0); }
     function begin(la, lo) { s.start = [la, lo]; route(); const v = dirOf(la, lo); flag = v; goal = v; want = .24; matches = maxM(); }
     function again() { // it all starts over, and pays a bit better
       Object.assign(s, { coins: 0, lv: lvl(g, 'glass') ? { glass: 1 } : {}, start: null, popped: 0, spots: [], gus: 0, marks: 0, rumble: 0, won: false, last: 0, cycle: (s.cycle || 0) + 1, t: 0 });
-      state.fill(0); popAt.fill(1e9); left.set(size); countries = 0; nAlive = n; for (let i = 0; i < n; i++) { alive[i] = i; slot[i] = i; hp[i] = kind[i] === FROZEN ? 2 : 1; aKind[i] = kind[i]; } dirty = kDirty = true; end = 0; gusAt = -1; want = 2.6; }
+      state.fill(0); popAt.fill(1e9); left.set(size); countries = 0; nAlive = n; for (let i = 0; i < n; i++) { alive[i] = i; slot[i] = i; hp[i] = kind[i] === FROZEN ? 2 : 1; aKind[i] = skin[i]; } dirty = kDirty = true; end = 0; gusAt = -1; want = 2.6; }
 
     // Camera: hangs over a point, tilts toward the horizon when low.
-    const cam = { v: s.start ? dirOf(...s.start) : dirOf(25, -95), alt: s.start ? 1.4 : 2.6, dx: 0, dy: 0 }; let want = s.start ? .3 : null, goal = null, was = false, px = 0, py = 0, moved = 0, view = [800, 600], basis = null;
+    const cam = { v: s.start ? dirOf(...s.start) : dirOf(25, -95), alt: s.start ? 1.4 : 2.6, dx: 0, dy: 0 }; let anchor = null, dragT = 0, want = s.start ? .3 : null, goal = null, was = false, px = 0, py = 0, moved = 0, view = [800, 600], basis = null;
     function control(dt) {
-      const P = g.ptr; if (P.down && !was) { px = P.x; py = P.y; moved = 0; } if (P.down) { const dx = P.x - px, dy = P.y - py; moved += Math.abs(dx) + Math.abs(dy); px = P.x; py = P.y; if (moved > 7) { cam.dx = cam.dx * .4 + dx * .6; cam.dy = cam.dy * .4 + dy * .6; spin(dx, dy); goal = null; } }
+      const P = g.ptr, H = g.held || new Set(), on = (a, b) => H.has(a) || H.has(b) ? 1 : 0, kx = on('a', 'arrowleft') - on('d', 'arrowright'), ky = on('w', 'arrowup') - on('s', 'arrowdown'); if (kx || ky) { goal = anchor = null; cam.dx = cam.dy = 0; spin(kx * dt * 520, ky * dt * 520); } if (H.has('q') || H.has('e')) { anchor = null; want = clamp((want ?? cam.alt) * (1 + (H.has('q') ? 1 : -1) * dt * 1.4), .1, 3.6); }
+      if (dragT > 0) { dragT -= dt; was = P.down; return zoom(dt); } if (P.down && !was) { px = P.x; py = P.y; moved = 0; } if (P.down) { const dx = P.x - px, dy = P.y - py; moved += Math.abs(dx) + Math.abs(dy); px = P.x; py = P.y; if (moved > 7) { cam.dx = cam.dx * .4 + dx * .6; cam.dy = cam.dy * .4 + dy * .6; spin(dx, dy); goal = anchor = null; } }
       else { if (was && moved <= 7) click(P.x, P.y); if (Math.abs(cam.dx) + Math.abs(cam.dy) > .1) { spin(cam.dx * dt * 40, cam.dy * dt * 40); cam.dx *= Math.exp(-dt * 4); cam.dy *= Math.exp(-dt * 4); } else if (!s.start) spin(-dt * 14, 0); } was = P.down;
-      if (goal) { cam.v = norm(between(cam.v, goal, 1 - Math.exp(-dt * 2.6))); if (dot(cam.v, goal) > .99999) goal = null; } if (want != null) { cam.alt *= Math.exp(Math.log(want / cam.alt) * (1 - Math.exp(-dt * 2.2))); if (Math.abs(cam.alt / want - 1) < .004) want = null; }
+      if (goal) { cam.v = norm(between(cam.v, goal, 1 - Math.exp(-dt * 2.6))); if (dot(cam.v, goal) > .99999) goal = null; } zoom(dt);
+    }
+    function zoom(dt) { if (want != null) { cam.alt *= Math.exp(Math.log(want / cam.alt) * (1 - Math.exp(-dt * 2.2))); if (Math.abs(cam.alt / want - 1) < .004) want = null;
+        if (anchor) { const u = under(anchor.x, anchor.y); if (u) cam.v = norm([0, 1, 2].map(i => cam.v[i] + anchor.v[i] - u[i])); if (want == null) anchor = null; } } // the spot under the cursor stays put
     }
     function frameOf() { const v = cam.v, e = norm(cross([0, 1, 0], v)), nn = cross(v, e), t = clamp(1 - (cam.alt - .12) / 1.3, 0, 1) * .95; return { v, e, n: nn, t }; }
     function spin(dx, dy) { const { v, e, n: N } = frameOf(), k = Math.min(cam.alt, 3.6) * .95 / view[1]; const q = norm([0, 1, 2].map(i => v[i] - e[i] * dx * k + N[i] * dy * k)); if (Math.abs(q[1]) < .995) cam.v = q; else cam.v = norm([0, 1, 2].map(i => v[i] - e[i] * dx * k)); }
@@ -170,7 +186,7 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
       let b = -1, bd = 9; near(v, Math.max(GAP * 5, cam.alt * .05), (i, d) => { if (d < bd && !state[i] && i !== gusAt) { bd = d; b = i; } }); if (b < 0) return api.toast('Nothing bare around there.'); light(b); }
 
     // Three.js draws the ball and the grass. Sprites that walk go on the flat canvas above it.
-    let gl = null, dirty = true, kDirty = false; const aKind = new Float32Array(n); for (let i = 0; i < n; i++) aKind[i] = kind[i];
+    let gl = null, dirty = true, kDirty = false; const aKind = new Float32Array(n); for (let i = 0; i < n; i++) aKind[i] = skin[i];
     function setup() {
       const T = THREE, r = new T.WebGLRenderer({ antialias: true }), dom = r.domElement; dom.id = 'gl'; document.getElementById('cv').before(dom); r.setClearColor('#120e2a'); const scene = new T.Scene(), W = new T.Group(); scene.add(W); const c = new T.PerspectiveCamera(FOV, 1, .01, 60);
       const tex = new T.CanvasTexture(earthMap()); tex.magFilter = T.NearestFilter; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false; tex.colorSpace = T.SRGBColorSpace;
@@ -181,14 +197,14 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
       const NA = ATLAS.length, at2 = document.createElement('canvas'); at2.width = NA * 8; at2.height = 8; const ax = at2.getContext('2d'); ATLAS.forEach((q, i) => ax.drawImage(sprite(q), i * 8, 0)); const atlas = new T.CanvasTexture(at2); atlas.magFilter = atlas.minFilter = T.NearestFilter; atlas.generateMipmaps = false; atlas.flipY = false;
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(p, 3)); const ap = new T.BufferAttribute(popAt, 1).setUsage(T.DynamicDrawUsage), ak = new T.BufferAttribute(aKind, 1); geo.setAttribute('pop', ap); geo.setAttribute('kind', ak); geo.boundingSphere = new T.Sphere(new T.Vector3(), 2);
       const mat = new T.ShaderMaterial({ uniforms: { t: { value: 0 }, f: { value: 1 }, gap: { value: GAP }, map: { value: atlas }, sun: { value: new T.Vector3(1, 0, 0) }, eye: { value: new T.Vector3() }, ax: { value: new T.Vector3(0, 1, 0) }, mow: { value: 9 }, glass: { value: 0 }, dim: { value: 1 } },
-        vertexShader: `attribute float pop,kind;uniform float t,f,gap,glass,dim,mow;uniform vec3 sun,eye,ax;varying float k,l,px,v;
-          void main(){float a=t-pop;bool mk=kind>4.5&&kind<5.5,on=a>=0.&&dot(position,ax)<mow,dry=kind>5.5;float r=fract(sin(dot(position.xz,vec2(12.9898,78.233)))*43758.5453);
+        vertexShader: `attribute float pop,kind;uniform float t,f,gap,glass,dim,mow;uniform vec3 sun,eye,ax;varying float k,l,px,v;varying vec3 tn;
+          void main(){float a=t-pop;bool mk=kind>4.5&&kind<5.5,on=a>=0.&&dot(position,ax)<mow,dry=kind>5.5||(kind>5.05&&kind<5.15),ice=kind>5.15&&kind<5.5;float r=fract(sin(dot(position.xz,vec2(12.9898,78.233)))*43758.5453);
           float g=on&&!mk?min(1.,a*4.)*(1.+max(0.,.35-abs(a-.3))*1.4):1.;float s=gap*(on&&!mk?1.75+r*.6:kind==1.||kind==4.?1.5:kind==2.?1.5:1.05)*g;vec3 w=position*(1.+s*.34);vec4 m=modelViewMatrix*vec4(w,1.);gl_Position=projectionMatrix*m;px=s*f/-m.z;gl_PointSize=clamp(px,on?2.6:2.,150.);
-          k=kind==2.?2.:on?(mk?8.:kind==4.?4.:r>.94?7.:r>.5?5.:6.):mk||kind==0.?0.:dry?9.:kind;v=fract(r*7.3);l=(.62+.5*clamp(dot(position,sun)+.3,0.,1.))*dim;if(mk&&glass>.5){k=20.;l=1.;gl_PointSize=max(gl_PointSize,4.);}
+          k=kind==2.?2.:on?(mk?8.:kind==4.?4.:r>.94?7.:r>.5?5.:6.):dry?9.:ice?3.:mk||kind==0.?(r>.9?11.:r<.08?10.:0.):kind;vec3 q=position;float A=sin(q.x*6.+sin(q.z*5.+q.y*3.)*2.),B=sin(q.z*9.+sin(q.x*7.-q.y*5.)*1.7);tn=k==0.||k>9.5?vec3(1.+A*.1+B*.13,1.-A*.07+B*.13,1.-A*.16+B*.12):k>4.5&&k<7.5?vec3(1.+A*.12,1.+B*.05,1.-A*.1):vec3(1.);v=fract(r*7.3);l=(.62+.5*clamp(dot(position,sun)+.3,0.,1.))*dim;if(mk&&glass>.5){k=20.;l=1.;gl_PointSize=max(gl_PointSize,4.);}
           if(dot(position,eye)<.97)gl_Position=vec4(2.,2.,2.,1.);}`,
-        fragmentShader: `uniform sampler2D map;varying float k,l,px,v;
-          void main(){vec4 c;if(k>19.){c=vec4(.75,.4,1.,1.);}else if(px<5.){c=k>8.5?vec4(.88,.74,.5,1.):k>7.5?vec4(.80,.70,.52,1.):k>6.5?vec4(.72,.80,.42,1.):k>4.5?vec4(.36+v*.1,.68+v*.1,.24+v*.06,1.):k>3.5?vec4(1.,.8,.25,1.):k>2.5?vec4(.84,.91,.96,1.):k>1.5?vec4(.27,.6,.88,1.):k>.5?vec4(.95,.95,.92,1.):vec4(.62+v*.06,.43+v*.05,.27+v*.03,1.);}
-          else{c=texture2D(map,vec2((k+gl_PointCoord.x)/${NA}.,gl_PointCoord.y));if(c.a<.5)discard;if(k>4.5&&k<7.5)c.rgb*=.86+v*.2;}gl_FragColor=vec4(c.rgb*l,1.);}` });
+        fragmentShader: `uniform sampler2D map;varying float k,l,px,v;varying vec3 tn;
+          void main(){vec4 c;if(k>19.){c=vec4(.75,.4,1.,1.);}else if(px<5.){c=k>9.5?vec4(.64,.45,.29,1.):k>8.5?vec4(.88,.74,.5,1.):k>7.5?vec4(.80,.70,.52,1.):k>6.5?vec4(.72,.80,.42,1.):k>4.5?vec4(.36+v*.1,.68+v*.1,.24+v*.06,1.):k>3.5?vec4(1.,.8,.25,1.):k>2.5?vec4(.84,.91,.96,1.):k>1.5?vec4(.27,.6,.88,1.):k>.5?vec4(.95,.95,.92,1.):vec4(.62+v*.06,.43+v*.05,.27+v*.03,1.);}
+          else{c=texture2D(map,vec2((k+gl_PointCoord.x)/${NA}.,gl_PointCoord.y));if(c.a<.5)discard;if(k>4.5&&k<7.5)c.rgb*=.86+v*.2;}gl_FragColor=vec4(c.rgb*tn*l,1.);}` });
       W.add(new T.Points(geo, mat));
       // Something out among the stars. It is a little nearer every time you look.
       const M = c => new T.MeshLambertMaterial({ color: c }), big = new T.Group(), box = (w, h, d, c, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); big.add(m); return m; };
@@ -210,7 +226,7 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
       gl.bg.setDrawRange(0, q); gl.bp.needsUpdate = true; gl.r.render(gl.scene, c);
       const near1 = clamp(.5 / cam.alt, .35, 2.2), lay = [];
       for (const S of spots) if (s.spots.includes(S.k) && !end) { const o = project(S.v, 1.002); if (o) lay.push([o, () => { const u = rise.has(S.k) ? clamp((now - rise.get(S.k)) / .8, 0, 1) : 1; put(x, S.sp, o[0], o[1] - 14 * near1 * u, 4.4 * near1 * (.2 + .8 * u)); }]); }
-      for (const k of kids) { const v = k.b ? between(k.a, k.b, k.t / k.d) : k.a, o = project(v, 1.002); if (o) { const e = k.b && project(k.b, 1.002); if (e && Math.abs(e[0] - o[0]) > 2) k.f = e[0] < o[0] ? -1 : 1; lay.push([o, () => { const y = o[1] - 9 * near1 - (k.stare > 0 ? 0 : Math.abs(Math.sin(now * 9 + k.d * 9)) * 4 * near1); put(x, 'kid', o[0], y, 2 * near1, k.f); if (!(k.stare > 0)) put(x, 'sod', o[0], y - 12 * near1, 2.2 * near1); }]); } }
+      for (const k of kids) { const v = k.b ? between(k.a, k.b, k.t / k.d) : k.a, o = project(v, 1.002); if (o) { const e = k.b && project(k.b, 1.002); if (e && Math.abs(e[0] - o[0]) > 2) k.f = e[0] < o[0] ? -1 : 1; lay.push([o, () => { const y = o[1] - 9 * near1 - (k.stare > 0 ? 0 : Math.abs(Math.sin(now * 9 + k.d * 9)) * 4 * near1); put(x, 'kid', o[0], y - 4 * near1, 2.8 * near1, k.f); if (!(k.stare > 0)) put(x, 'sod', o[0], y - 21 * near1, 3 * near1); }]); } }
       if (flag) { const o = project(flag, 1.002); if (o) lay.push([o, () => put(x, 'flag', o[0] + 6 * near1, o[1] - 9 * near1, 3 * near1)]); }
       if (gusAt >= 0 && s.start && !gusHop && cam.alt < 1.6) { const o = project(at(gusAt), 1.002); if (o) lay.push([o, () => put(x, 'fluff', o[0], o[1] - 11 * near1, 3.4 * near1, 1, 1, Math.sin(now * 2) * .12)]); }
       lay.sort((a, c) => a[0][1] - c[0][1]).forEach(q => q[1]());
@@ -223,5 +239,5 @@ GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare
     return g;
   } };
 
-let em; function earthMap() { if (em) return em; em = document.createElement('canvas'); em.width = 1440; em.height = 720; const G = landGrid(), x = em.getContext('2d'), im = x.createImageData(1440, 720); for (let q = 0; q < G.length; q++) { const id = G[q], v = id * 7919 % 97 / 97, ice = Math.abs(90 - (q / 1440 | 0) / 4) > 62; const c = !id ? [38, 104, 168] : ice ? [206, 219, 228] : [150 + v * 14, 104 + v * 12, 66 + v * 9]; im.data.set([c[0], c[1], c[2], 255], q * 4); } x.putImageData(im, 0, 0); return em; }
+let em; function earthMap() { if (em) return em; em = document.createElement('canvas'); em.width = 1440; em.height = 720; const G = landGrid(), L = lakes(), x = em.getContext('2d'), im = x.createImageData(1440, 720); for (let q = 0; q < G.length; q++) { const id = G[q], v = id * 7919 % 97 / 97, ice = icy(90 - (q / 1440 | 0) / 4, (q % 1440) / 4 - 180); const c = !id || L[q] ? [38, 104, 168] : ice ? [206, 219, 228] : tint(dirOf(90 - (q / 1440 | 0) / 4, (q % 1440) / 4 - 180)).map((m, i) => ([150, 104, 66][i] + v * 8) * m); im.data.set([c[0], c[1], c[2], 255], q * 4); } x.putImageData(im, 0, 0); return em; }
 }

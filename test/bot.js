@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path');
   for (const k of games) {
     const p = await b.newPage({ viewport: { width: 1100, height: 720 } }); p.on('pageerror', e => { bad++; console.log('ERROR', e.message); });
     await p.goto('file://' + path.resolve(__dirname, '../index.html')); if (k === games[0]) { await p.waitForTimeout(700); await p.screenshot({ path: out + '/menu.png' }); }
-    await p.click('#c-' + k); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/${k}-0.png` });
+    await p.$eval('#c-' + k, e => e.click()); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/${k}-0.png` });
     const mins = +(process.env.MINS || 40); let prev = 0, won = 0;
     for (const m of [1, 3, 6, 10, 15, 20, 30, 40, 60].filter(m => m <= mins)) {
       const r = await p.evaluate(([d, pre]) => { window.SLOP_PAUSE = true; const g = SLOP.cur, dt = 1 / 30, log = []; let w0 = performance.now(), gap = 0, maxGap = 0, buys = 0;
