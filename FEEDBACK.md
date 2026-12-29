@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.19
+
+- "i really need you to dive into data and figure out how to parse it or pull as needed": any town now loads its real streets, buildings, water, trees, town line and hills a few seconds after you arrive, straight from Overture Maps. Denver carries on past its old edge.
+- Every square, helper and coin moves onto the real map. Grass that would end up under a real building moves to open ground close by. With no connection, a town stays as it was.
+
 ## 0.0.18
 
 - "i need a fucking crew though omg", "are neighbor kids my only thing": one hire now brings four people who lay a strip eight feet wide, side by side. Another crew for every 10,000 sq ft of grass, up to 12. A yard pro and a sod cutter can be hired too.
