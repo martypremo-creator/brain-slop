@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-1';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-2';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -12,15 +12,25 @@ const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
 const api = {
-  toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
-  win(t, p) { $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
+  toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
+  win(t, p) { mark('marks', 'WON'); $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
+
+// Play log: one document per sitting, so pacing can be read without anyone writing it up.
+let log = null, logKey = '', busy = false, logT = 0;
+const startLog = k => { logKey = 'plays/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); log = { game: k, build: BUILD, started: new Date().toISOString(), resumedAt: cur.stats().minutes, buys: [], marks: [], presses: 0 }; logT = 0; };
+const mark = (list, v) => { if (log && log[list].length < 600) log[list].push([+(cur.s.t / 60).toFixed(2), v]); };
+async function flush(why) {
+  if (!db || !log || !cur || (busy && !why)) return; const doc = JSON.parse(JSON.stringify({ ...log, stats: cur.stats(), hud: cur.hud(), last: why || 'playing', updated: new Date().toISOString() })), key = logKey;
+  busy = true; try { await db.doc(key).set(doc); } catch {} busy = false;
+}
 
 function open(k) {
+  if (cur) close();
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = '';
   let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); cur = G.make(null, api); }
   $('game').style.setProperty('--a', G.accent);
   $('shop').innerHTML = cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('');
-  Music.play(k); size(); shop();
+  Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
   $('hud').innerHTML = cur.hud().map(t => `<span>${t}</span>`).join('');
@@ -29,16 +39,16 @@ function shop() {
   for (const it of cur.shop) { const b = $('b-' + it.id), m = maxed(cur, it), can = canBuy(cur, it); b.hidden = !!(it.show && !it.show() && !lvl(cur, it.id)); b.className = can ? 'can' : m ? 'max' : ''; b.setAttribute('aria-disabled', !can);
     b.children[1].textContent = m ? 'Max' : `${fmt(costOf(cur, it))} ${unit[it.cur]}`; b.children[2].textContent = it.desc(); }
 }
-$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
 const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
-function close() { save(); cur = null; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+function close() { save(); flush('back to menu'); cur = null; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 let snd = load('snd') ?? 0; const setSnd = () => { Music.on = snd === 0; Sfx.on = snd < 2; $('mute').textContent = ['Music on', 'Music off', 'Muted'][snd]; };
 $('mute').onclick = () => { snd = (snd + 1) % 3; store('snd', snd); setSnd(); Sfx.wake(); }; setSnd(); Music.play('menu');
 
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; cur.down?.(cur.ptr.x, cur.ptr.y); };
+cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; if (log) log.presses++; cur.down?.(cur.ptr.x, cur.ptr.y); };
 cv.onpointermove = e => { if (cur) [cur.ptr.x, cur.ptr.y] = at(e); };
 cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = () => { if (cur) cur.ptr.down = false; };
 cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wheel(...at(e), e.deltaY); } }, { passive: false });
@@ -47,12 +57,14 @@ function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(dev
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); } if ((sv += dt) > 8) { sv = 0; save(); } } }
+  if (cur) { if (!$('fb').open && !$('win').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); flush('tab hidden'); } });
+const route = () => { const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
+addEventListener('hashchange', route); route();
 
 // Feedback: saved to the page's own database so the next build can use it.
 $('faces').innerHTML = ['Tickled', 'Fine', 'Boring'].map((f, i) => `<button type="button" id="f${i}" aria-pressed="false">${f}</button>`).join('');

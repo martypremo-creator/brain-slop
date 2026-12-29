@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## poc-2
+
+Added a play log and direct links (`#cheese`, `#dog`, `#popcorn`, `#lawn`), so a sitting can be reviewed afterwards. No game changes.
+
 ## poc-1
 
 First build. No feedback yet. Bot finish times, buying the cheapest upgrade every 3 seconds:

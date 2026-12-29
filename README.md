@@ -12,6 +12,7 @@ Four cute, dumb incremental game prototypes. Open `index.html` in a browser; the
 ## Feedback loop
 
 1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
+   A play log (buys, waits, where you stopped) is also saved for each sitting in the `plays` collection.
 2. Notes get copied into `FEEDBACK.md` with what changed because of them.
 3. The bot replays the changed games so pacing changes are measured, not guessed.
 4. A new build goes out and the loop starts again.
