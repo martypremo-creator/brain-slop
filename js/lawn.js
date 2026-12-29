@@ -192,17 +192,19 @@ GAMES.lawn = { title: 'Lawn, the Whole Planet', blurb: 'Start with one square fo
     return g;
   } };
 
+window.landGrid = () => { world(); return grid; };
+window.globeArt = (x, cx, cy, R, la, lo) => { world(); globe(x, cx, cy, R, la, lo, 100, 100, (q, id) => h2(id, 9) < .35); };
 const flat = (w, h) => { const k = Math.min(w / GW, (h - 60) / GH); return [(w - GW * k) / 2, (h - GH * k) / 2 + 20, k]; };
 const land = id => { const v = h2(id, 5); return [214 + v * 30, 168 + v * 36, 104 + h2(id, 6) * 34]; };
 let fm; function flatMap() { if (fm) return fm; fm = document.createElement('canvas'); fm.width = GW; fm.height = GH; const x = fm.getContext('2d'), im = x.createImageData(GW, GH); for (let q = 0; q < grid.length; q++) { const c = grid[q] ? land(grid[q]) : [63, 147, 207]; im.data.set([c[0], c[1], c[2], 255], q * 4); } x.putImageData(im, 0, 0); return fm; }
 let gc, gi; // Orthographic globe, drawn as chunky pixels: the look is on purpose and it keeps phones happy.
-function globe(x, cx, cy, R, lat, lon, w, h, isDone) {
+function globe(x, cx, cy, R, lat, lon, w, h, isDone, on = GR) {
   const P = w > 200 ? 3 : 1, S = P === 1 ? R / 60 : P, n = Math.ceil((P === 1 ? R * 2 : w) / S), m = Math.ceil((P === 1 ? R * 2 : h) / S), x0 = P === 1 ? cx - R : 0, y0 = P === 1 ? cy - R : 0;
   gc ??= document.createElement('canvas'); if (gc.width !== n || gc.height !== m) { gc.width = n; gc.height = m; gi = null; } const c = gc.getContext('2d'); gi ??= c.createImageData(n, m); const D = new Uint32Array(gi.data.buffer), sl = Math.sin(lat * RAD), cl = Math.cos(lat * RAD);
   for (let j = 0, o = 0; j < m; j++) for (let i = 0; i < n; i++, o++) {
     const X = (x0 + (i + .5) * S - cx) / R, Y = -(y0 + (j + .5) * S - cy) / R, r2 = X * X + Y * Y; if (r2 > 1) { D[o] = r2 < 1.03 ? 0x66f5d68f : 0; continue; }
     const Z = Math.sqrt(1 - r2), la = Math.asin(clamp(Z * sl + Y * cl, -1, 1)) / RAD, lo = lon + Math.atan2(X, Z * cl - Y * sl) / RAD, gx = ((Math.floor((lo + 180) * 4) % GW) + GW) % GW, gy = clamp((90 - la) * 4 | 0, 0, GH - 1), q = gy * GW + gx, id = grid[q], sh = r2 > .8 ? .82 : 1;
-    const k = !id ? [63, 147, 207] : isDone(q, id) ? GR[h2(gx >> 1, gy >> 1) * 3 | 0] : land(id); D[o] = 0xff000000 | k[2] * sh << 16 | (k[1] * sh & 255) << 8 | k[0] * sh;
+    const k = !id ? [63, 147, 207] : isDone(q, id) ? on[h2(gx >> 1, gy >> 1) * 3 | 0] : land(id); D[o] = 0xff000000 | k[2] * sh << 16 | (k[1] * sh & 255) << 8 | k[0] * sh;
   }
   c.putImageData(gi, 0, 0); x.drawImage(gc, x0, y0, n * S, m * S);
 }

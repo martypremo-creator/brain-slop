@@ -87,6 +87,8 @@ const Sfx = { on: true, ac: null, last: 0,
     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type; o.frequency.setValueAtTime(f, t);
     o.frequency.exponentialRampToValueAtTime(f * .6, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
     o.connect(g).connect(a.destination); o.start(); o.stop(t + d); },
+  // A far-off engine that turns over, runs, and stops.
+  motor(d = 3, vol = .1) { const a = this.ac; if (!a || !this.on || a.state !== 'running') return; const t = a.currentTime, o = a.createOscillator(), q = a.createOscillator(), m = a.createGain(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(28, t); o.frequency.linearRampToValueAtTime(58, t + d * .3); o.frequency.linearRampToValueAtTime(34, t + d); q.type = 'square'; q.frequency.setValueAtTime(5, t); q.frequency.linearRampToValueAtTime(17, t + d * .3); q.frequency.linearRampToValueAtTime(4, t + d); m.gain.value = .6; lg.gain.value = .4; f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * 2.4, t + d * .25); g.gain.setValueAtTime(vol * 2.4, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d); q.connect(lg).connect(m.gain); o.connect(m).connect(f).connect(g).connect(a.destination); o.start(t); q.start(t); o.stop(t + d); q.stop(t + d); },
   tune(ns) { ns.forEach((n, i) => setTimeout(() => this.blip(n, .16, 'triangle', .1, 0), i * 90)); } };
 const lvl = (g, id) => g.s.lv[id] || 0;
 const costOf = (g, it) => Math.ceil(it.base * it.mul ** lvl(g, it.id));
@@ -118,6 +120,7 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
       if (q % 8 === 0 || q === 6) { this.note(t, s.root - 12 + c, .28, 'triangle', .2); this.note(t, s.root + c, .16, 'triangle', .09); } // the octave up is for small speakers
       if (this.heat > .12 && q % 4 === 2) for (const n of [0, 7, 12]) this.note(t, s.root + 12 + c + n, .12, 'sine', .06);
       if (this.heat > .4 && q % 2) this.note(t, 100 + i % 3, .025, 'square', .012);
-      const m = this.mel[i % 32]; if (m >= 0 && (i >> 6) % 4 !== 3) this.note(t, s.root + 12 + s.sc[m] + (i % 32 > 27 ? 12 : 0), .22, s.lead, s.lead === 'square' ? .06 : .16);
+      if (this.dark && q === 0) { this.note(t, s.root - 24, 2.4, 'sawtooth', .05); this.note(t, s.root - 17.9, 2.2, 'sine', .07); } // no tune when something is off
+      const m = this.dark ? -1 : this.mel[i % 32]; if (m >= 0 && (i >> 6) % 4 !== 3) this.note(t, s.root + 12 + s.sc[m] + (i % 32 > 27 ? 12 : 0), .22, s.lead, s.lead === 'square' ? .06 : .16);
     } } };
 setInterval(() => Music.tick(), 60);

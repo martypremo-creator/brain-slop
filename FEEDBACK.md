@@ -2,6 +2,16 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## turf-1
+
+One main game now: **Turf the Planet**, a 3D Earth covered in grass. Pop Goes Everything stays as its own game.
+
+- **Lawn: "dont like that its a circle and its just clicking", wants to pull it and see the kids.** Seeds spread along the ground they land on. Rivers carry grass, sand soaks it up, puffballs throw it over the horizon. Kids carry sod to your flag.
+- **Popcorn: liked for the mild strategy.** A dashed ring shows roughly how far a seed reaches, and seeds are limited, so the spot matters.
+- **Cheese journal: "weird".** No written story here. Things hide in the ground, the sky and the sound.
+- The flat lawn sketch also got pulling, visible kids and things to grow over.
+- Pacing: the bot finishes the planet in about 19 to 20 minutes.
+
 ## poc-4
 
 **Pop Goes Everything: Tickled. "Best concept so far."** Also reported: no music in any game, and the Send button is broken.
