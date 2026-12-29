@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.8
+
+- **"he doesnt teleport with me between towns they stey and work outword from their spoots"** Helpers belong to the town they were hired in. They work outward from their own spot, up to 30 feet, at a walking pace, and keep going while you are in another town. H calls the ones in this town over, on foot.
+- **"the new town is he same town but eslewhere"** Each town now has its own layout, colors, house shapes and one tall thing, picked from its place on the map. Towns you leave are kept, so you can go back.
+
 ## 0.0.7
 
 - **"i thiunk maybe actually go back to third for now"** In first person the mouse can't reach the upgrades. Third person is the default again, V still peeks through your eyes.
