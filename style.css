@@ -9,7 +9,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #1769ff;outline-of
 #menu{min-height:100%;display:flex;flex-direction:column}
 #menu header{background:var(--paper);padding:26px 24px 22px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
 #menu h1{font-size:clamp(36px,7vw,52px)}#menu p{margin:0;max-width:46ch}
-#cards{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#more{border-radius:0;background:#f1dfb4}
+#cards{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#cards .big{grid-row:span 2}#old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#more{border-radius:0;background:#f1dfb4}
 #menu #credit{max-width:none;background:var(--paper);padding:8px 24px;font-size:13px}
 .card{position:relative;border-radius:0;min-height:440px;padding:0;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .card.big{min-height:min(66vh,560px)}.card.big div{width:min(400px,calc(100% - 28px));padding:22px}.card.big h2{font-size:38px}.card:not(.big){min-height:280px}.card:not(.big) p{display:none}.card:not(.big) h2{font-size:19px}
@@ -60,5 +60,6 @@ textarea{width:100%;font:600 16px/1.4 Nunito,sans-serif;border:2px solid #c9ae74
 @media(prefers-reduced-motion:reduce){#toasts p{animation:none}}
 .ver{font:800 13px Nunito,sans-serif}#stage .ver{position:absolute;left:12px;bottom:8px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 #shop button.max{order:9;min-height:0;padding:5px 14px}#shop button.max small{display:none}
-#shop button[data-r]{order:10;background:none;text-align:center;display:block;font-size:14px;text-decoration:underline;cursor:pointer}
-#place{position:absolute;left:12px;bottom:68px;color:#fff;font:800 19px Sniglet,Nunito,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;max-width:60%}#place:empty{display:none}
+#shop button.upd{order:10;text-align:center;display:block;margin-top:14px;background:#cfe6f2}#shop button.upd.new{order:-1;margin-top:0;background:#ffc83d}#menu .upd{background:#cfe6f2}#menu .upd.new{background:#ffc83d}
+#shop button[data-r]{order:11;margin-top:18px;background:none;text-align:center;display:block;font-size:14px;text-decoration:underline;cursor:pointer}
+#place{position:absolute;left:12px;bottom:68px;color:#fff;font:800 16px Nunito,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;max-width:60%}#place:empty{display:none}

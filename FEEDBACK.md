@@ -2,6 +2,14 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.6
+
+- **"the liminal terror of this i love, i kinda wish we could keep this"** 0.0.5 is frozen as its own game, "Nobody Home", starting from a copy of the walking save. `js/empty.js` should not change.
+- **"wheres my reset with new version but save progress button?"** Every game has "Update, keep progress". It lights up on its own when a newer version is out. The wipe is now called "Start over" and sits apart from it.
+- **"needs to be probably first person"** A trial: you see through the walker's eyes, click to look, hold to lay sod at the dot. Scroll out for your body and then space. V or "Switch view" brings the old camera back.
+- **"i actually could dig thise"** The slow pace and one-square-foot pieces stay.
+- **Glenwood Springs: "no mountains and a giant chair is interesting though"** Real terrain is next, starting there. The chair stays.
+
 ## 0.0.5
 
 - **"cant zoom in"** Scrolling was ignored in space until a town was picked. Now it goes from space to the ground and back.

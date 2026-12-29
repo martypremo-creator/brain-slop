@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.5';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.6';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -9,9 +9,11 @@ let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null,
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
+// Nobody Home starts from wherever Turf the Planet was when the two split.
+if (load('empty') === null && load('walk')) store('empty', load('walk'));
 // The planet leads, popcorn is second, and the first sketches wait behind a button.
 const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
-$('cards').innerHTML = ['walk', 'popcorn'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
+$('cards').innerHTML = ['walk', 'popcorn', 'empty'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
 $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAttribute('aria-expanded', !$('old').hidden); if (!$('old').hidden) $('old').scrollIntoView({ block: 'end' }); };
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
@@ -33,9 +35,9 @@ async function flush(why) {
 function open(k) {
   if (cur) close();
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
-  let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); cur = G.make(null, api); }
+  let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
   $('game').style.setProperty('--a', G.accent);
-  $('shop').innerHTML = (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-r="1">Reset this game</button>';
+  $('shop').innerHTML = (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
@@ -47,16 +49,22 @@ function shop() {
   for (const it of cur.shop) { const b = $('b-' + it.id), m = maxed(cur, it), can = canBuy(cur, it); b.hidden = !!(it.show && !it.show() && !lvl(cur, it.id)); b.className = can ? 'can' : m ? 'max' : ''; b.setAttribute('aria-disabled', !can);
     b.children[1].textContent = m ? 'Max' : `${fmt(costOf(cur, it))} ${unit[it.cur]}`; b.children[2].textContent = it.desc(); }
 }
-$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.r) { cur.ptr.down = false; $('rt').textContent = `Reset ${GAMES[id].title}?`; return $('rs').showModal(); } if (b.dataset.j) return journal(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.u) return update(); if (b.dataset.r) { cur.ptr.down = false; $('rt').textContent = `Start ${GAMES[id].title} over?`; return $('rs').showModal(); } if (b.dataset.j) return journal(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
 function journal() {
   $('jl').textContent = ''; for (const [h, list] of cur.journal()) { const e = document.createElement('h3'); e.textContent = h; $('jl').append(e); const missing = list.filter(q => !q[2]).length; for (const [d, t, ok] of [...list.filter(q => q[2]), ...(missing ? [['', `${missing} more to find.`, true]] : [])]) { const p = document.createElement('p'); if (d && ok) { const b = document.createElement('b'); b.textContent = d + '. '; p.append(b); } p.append(ok ? t : '???'); $('jl').append(p); } }
   cur.ptr.down = false; $('jr').showModal();
 }
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
 const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
+// Saves, then loads the newest build. The new address gets around the browser's cache.
+let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
+function update() { save(); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
+function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); } }
+async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = (await r.json()).version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; showUpdate(); } } catch {} }
+$('upm').onclick = update; if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
 $('rn').onclick = () => $('rs').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
-function close() { save(); flush('back to menu'); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+function close() { save(); flush('back to menu'); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
@@ -64,18 +72,20 @@ let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; cons
 for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD; }); setSnd(); Music.play('menu');
 
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; if (log) log.presses++; cur.down?.(cur.ptr.x, cur.ptr.y); };
+cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; if (cur.wantLock?.() && e.pointerType === 'mouse' && document.pointerLockElement !== cv) { try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch {} } if (log) log.presses++; cur.down?.(cur.ptr.x, cur.ptr.y); };
 let rx = 0, ry = 0; cv.addEventListener('pointerdown', e => { if (e.button) { rx = e.clientX; ry = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); } });
 cv.oncontextmenu = e => e.preventDefault(); // right-drag moves the camera
-cv.onpointermove = e => { if (!cur) return; [cur.ptr.x, cur.ptr.y] = at(e); if (e.buttons & 6 && !(e.buttons & 1)) { cur.drag?.(e.clientX - rx, e.clientY - ry); rx = e.clientX; ry = e.clientY; } };
-cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = () => { if (cur) cur.ptr.down = false; };
+cv.onpointermove = e => { if (!cur) return; if (document.pointerLockElement === cv) { cur.look?.(e.movementX, e.movementY); return; } [cur.ptr.x, cur.ptr.y] = at(e); if (e.buttons & 6 && !(e.buttons & 1)) { cur.drag?.(e.clientX - rx, e.clientY - ry); rx = e.clientX; ry = e.clientY; } };
+cv.onpointerup = cv.onpointercancel = () => { if (cur) cur.ptr.down = false; };
+cv.onlostpointercapture = () => { if (cur && !cur.wantLock?.()) cur.ptr.down = false; }; // taking the mouse for first person also drops the capture
+addEventListener('blur', () => { if (cur) cur.ptr.down = false; });
 cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wheel(...at(e), e.deltaY); } }, { passive: false });
 
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }
