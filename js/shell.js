@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.4';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.5';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -40,6 +40,7 @@ function open(k) {
 }
 function shop() {
   $('hud').innerHTML = cur.hud().map(t => `<span>${t}</span>`).join('');
+  $('place').textContent = cur.place?.() || '';
   const h = cur.hint(); if ($('hint').textContent !== h) $('hint').textContent = h;
   if (cur.journal) { const all = cur.journal().flatMap(q => q[1]); $('jb').textContent = `Journal ${all.filter(q => q[2]).length}/${all.length}`; }
   const unit = { crumbs: 'crumbs', funk: 'blue', treats: 'treats', coins: 'coins', cash: 'sq ft' };

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.5
+
+- **"cant zoom in"** Scrolling was ignored in space until a town was picked. Now it goes from space to the ground and back.
+- **"did i get to choose my starting point where in the world am i?"** A prompt says to pick a town, the town under the cursor shows its name, and a label on the ground always shows town, region and country.
+
 ## 0.0.4
 
 **"the growth on this is far to much ... we gotta be like a single person walking around"** Turf the Planet starts over as one person laying sod by hand, one square foot at a time, on a full-size Earth. The chain version moved to "Older sketches" as Seed the Planet.

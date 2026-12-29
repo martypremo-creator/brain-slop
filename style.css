@@ -61,3 +61,4 @@ textarea{width:100%;font:600 16px/1.4 Nunito,sans-serif;border:2px solid #c9ae74
 .ver{font:800 13px Nunito,sans-serif}#stage .ver{position:absolute;left:12px;bottom:8px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 #shop button.max{order:9;min-height:0;padding:5px 14px}#shop button.max small{display:none}
 #shop button[data-r]{order:10;background:none;text-align:center;display:block;font-size:14px;text-decoration:underline;cursor:pointer}
+#place{position:absolute;left:12px;bottom:68px;color:#fff;font:800 19px Sniglet,Nunito,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;max-width:60%}#place:empty{display:none}

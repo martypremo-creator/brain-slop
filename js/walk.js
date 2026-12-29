@@ -5,7 +5,8 @@ const RAD = Math.PI / 180, R = 20902231, LAND = 1604e12; // Earth's radius and i
 const dirOf = (la, lo) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.sin(la * RAD), -Math.cos(la * RAD) * Math.sin(lo * RAD)];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const h2 = (x, y, s = 0) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
-let towns = null; const allTowns = () => towns ??= TOWNS.split(';').map(t => { const [name, la, lo, pop] = t.split('|'); return { name, la: la / 100, lo: lo / 100, pop: pop * 100, v: dirOf(la / 100, lo / 100) }; });
+const land = c => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c); } catch { return c; } }, where = t => t.place ??= [t.name, t.region, t.cc && land(t.cc)].filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
+let towns = null; const allTowns = () => { if (towns) return towns; const rg = REGIONS.split(';'); return towns = TOWNS.split(';').map(t => { const [name, la, lo, pop, cc, r] = t.split('|'); return { name, cc, region: rg[parseInt(r, 36)], la: la / 100, lo: lo / 100, pop: pop * 100, v: dirOf(la / 100, lo / 100) }; }); };
 const CURIOS = ['sock', 'duck', 'boot', 'key', 'remote', 'mug', 'bell', 'tooth', 'ball', 'bone', 'fish', 'helmet', 'skull', 'lamp', 'stick'];
 const BARE = 0, GRASS = 1, STRAW = 2, ROCK = 3, HOUSE = 4, C = 32, WM = 1024; // WM: size of the turf map the ground shader reads
 Object.assign(SPR, { sodroll: ['.nnnnn.', 'nNnnnNn', 'bnnnnnb', '.bbbbb.'] });
@@ -58,7 +59,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       return true;
     }
     function finish() { s.done.push([T.la, T.lo, T.name]); const b = 150 * 1.6 ** (s.done.length - 1); s.coins += b; Sfx.tune([523, 659, 784, 1047]); api.toast(`${T.name} is done. +${fmt(b)}`); s.free = true; }
-    function nearTowns(la, lo, n) { const v = dirOf(la, lo), d = new Set(s.done.map(q => q[0] + ',' + q[1])); return allTowns().filter(t => !d.has(t.la + ',' + t.lo)).map(t => [dot(t.v, v), t]).sort((a, b) => b[0] - a[0]).slice(0, n).map(q => q[1]); }
+    function nearTowns(la, lo, n, here) { const v = dirOf(la, lo), d = new Set(here ? [] : s.done.map(q => q[0] + ',' + q[1])); return allTowns().filter(t => !d.has(t.la + ',' + t.lo)).map(t => [dot(t.v, v), t]).sort((a, b) => b[0] - a[0]).slice(0, n).map(q => q[1]); }
     const alt = () => out ? 1 : clamp((Math.log(cam.dist) - Math.log(3e4)) / (Math.log(3e6) - Math.log(3e4)), 0, 1);
     const g = { s, ptr: { x: 0, y: 0, down: false },
       shop: [
@@ -71,18 +72,22 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       ],
       tools: [['Look from space', () => { if (!s.town) return; want = cam.dist > 5e4 ? 17 : 4.2e7; }]],
       dark: () => dread > 0, heat: () => clamp(s.done.length / 10, .1, 1),
-      hud: () => s.town ? [`${fmt(s.coins)} coins`, `${s.total.toLocaleString('en-US')} sq ft of grass`, `${(LAND - s.total).toLocaleString('en-US')} to go`, `${T.name}: ${lit()} of ${plan.houses.length} homes`] : [`${LAND.toLocaleString('en-US')} sq ft of dirt`],
-      hint: () => !s.town ? 'Spin the Earth. Click the town you want to start in.' : s.free ? 'Look from space and click a white dot to walk somewhere new.' : s.laid < 6 ? 'Hold the mouse on dirt next to grass. You walk over and lay sod.' : s.laid < 16 ? 'WASD walks. Right-drag looks around. Scroll all the way out if you dare.' : s.sod < 1 && s.laid < 60 ? 'Out of sod. Stand on your grass to cut more.' : !s.lit?.length && s.laid < 110 ? 'Put grass around a house and see who is home.' : '',
+      place: () => s.town ? where(T) : '',
+      hud: () => s.town ? [`${fmt(s.coins)} coins`, `${s.total.toLocaleString('en-US')} sq ft of grass`, `${(LAND - s.total).toLocaleString('en-US')} to go`, `${lit()} of ${plan.houses.length} homes lit`] : [`${LAND.toLocaleString('en-US')} sq ft of dirt`],
+      hint: () => !s.town ? 'Pick your starting town. Drag to spin the Earth, scroll to zoom, click to land.' : s.free ? 'Look from space and click a white dot to walk somewhere new.' : s.laid < 6 ? 'Hold the mouse on dirt next to grass. You walk over and lay sod.' : s.laid < 16 ? 'WASD walks. Right-drag looks around. Scroll all the way out if you dare.' : s.sod < 1 && s.laid < 60 ? 'Out of sod. Stand on your grass to cut more.' : !s.lit?.length && s.laid < 110 ? 'Put grass around a house and see who is home.' : '',
       stats: () => ({ minutes: +(s.t / 60).toFixed(1), town: T?.name, laid: s.laid, total: s.total, homes: lit(), of: plan?.houses.length, done: s.done.length, found: s.found.length, picked: s.got?.length || 0, won: s.won, lv: s.lv }),
       drag(dx, dy) { if (cam.dist > 3e5 || !s.town) { const k = clamp((cam.dist - 1e5) / 4e7, .02, 1) * .28; cam.lo -= dx * k / Math.max(.3, Math.cos(cam.la * RAD)); cam.la = clamp(cam.la + dy * k, -80, 80); } else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, .1, 1.45); } },
-      wheel(x, y, d) { if (!s.town) return; const c = want ?? cam.dist, f = c > 200 ? 1.7 : 1.18; want = clamp(c * (d > 0 ? f : 1 / f), 6, 4.2e7); },
+      wheel(x, y, d) {
+        if (fly) return; const c = want ?? cam.dist, f = c > 200 ? c > 3e6 ? 1.3 : 1.7 : 1.18; want = clamp(c * (d > 0 ? f : 1 / f), 6, 4.2e7); const choosing = !s.town || s.free;
+        if (d < 0 && cam.dist > 3e5 && choosing) { const v = under(x, y); if (v) { const la = Math.asin(v[1]) / RAD, lo = Math.atan2(-v[2], v[0]) / RAD, dl = ((lo - cam.lo) % 360 + 540) % 360 - 180; cam.la += (la - cam.la) * .25; cam.lo += dl * .25; } if (want < 9e5) { want = null; land0(nearTowns(cam.la, cam.lo, 1, true)[0]); } } // keep scrolling and you land
+      },
       down(x, y) { drag0 = { x, y, m: 0 }; },
       step(dt) {
         now += dt; s.t += dt; dread = Math.max(0, dread - dt); const space = !s.town || cam.dist > 3e5, P = g.ptr;
         if (want != null) { cam.dist *= Math.exp(Math.log(want / cam.dist) * (1 - Math.exp(-dt * 3))); if (Math.abs(cam.dist / want - 1) < .003) { cam.dist = want; want = null; } }
-        if (!s.town) { cam.dist = 4.2e7; if (!P.down && !drag0?.m) cam.lo -= dt * 3; }
+        if (!s.town && !fly && cam.dist > 3.6e7 && !P.down && !drag0?.m) cam.lo -= dt * 2;
         if (s.town && !space && !fly) { const k = 1 - Math.exp(-dt * 4); cam.la += (T.la - cam.la) * k; cam.lo += (T.lo - cam.lo) * k; }
-        if (fly) { const u = Math.min(1, (fly.t += dt) / 2.2), e = u * u * (3 - 2 * u); cam.la = fly.a[0] + (fly.b.la - fly.a[0]) * e; cam.lo = fly.a[1] + fly.dl * e; if (u >= 1) { arrive(fly.b, true); s.free = false; fly = null; cam.dist = 4e6; want = 17; } return; }
+        if (fly) { const u = Math.min(1, (fly.t += dt) / 2.2), e = u * u * (3 - 2 * u); cam.la = fly.a[0] + (fly.b.la - fly.a[0]) * e; cam.lo = fly.a[1] + fly.dl * e; if (u >= 1) { arrive(fly.b, true); s.free = false; fly = null; cam.dist = Math.min(cam.dist, 4e6); want = 17; } return; }
         if (space) { if (P.down && drag0) { const dx = P.x - drag0.x, dy = P.y - drag0.y; drag0.m += Math.abs(dx) + Math.abs(dy); drag0.x = P.x; drag0.y = P.y; if (drag0.m > 6) g.drag(dx, dy); } else if (drag0) { if (drag0.m <= 6) pick(P.x, P.y); drag0 = null; } return; }
         // Walking: keys first, otherwise toward whatever you are holding the mouse on.
         const H = g.held || new Set(), on = (a, b) => H.has(a) || H.has(b) ? 1 : 0; let kx = on('d', 'arrowright') - on('a', 'arrowleft'), kz = on('s', 'arrowdown') - on('w', 'arrowup'), mx = 0, mz = 0, togo = 1; if (H.has('q')) cam.yaw += dt * 2; if (H.has('e')) cam.yaw -= dt * 2;
@@ -127,13 +132,16 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
     // Local axes at the point under the camera, for the globe.
     const axes = () => { const v = dirOf(cam.la, cam.lo), e = norm(cross([0, 1, 0], v)); return { v, e, n: cross(v, e) }; };
     const onGlobe = q => { const A = axes(), b = B || basis(), p = [dot(q, A.e) * R, (dot(q, A.v) - 1) * R, -dot(q, A.n) * R], d = p.map((v, i) => v - b.pos[i]), z = dot(d, b.fw); if (z < 1 || dot([p[0], p[1] + R, p[2]], [b.pos[0], b.pos[1] + R, b.pos[2]]) < R * R) return null; return [view[0] / 2 + dot(d, b.rt) / z * b.f, view[1] / 2 - dot(d, b.up) / z * b.f]; };
+    // Which spot on the Earth is under the cursor.
+    function under(x, y) { const o = ray(x, y), c = [B.pos[0], B.pos[1] + R, B.pos[2]], b = dot(c, o), q = b * b - dot(c, c) + R * R; if (q < 0) return null; const t = -b - Math.sqrt(q), h = norm(c.map((v, i) => v + o[i] * t)), A = axes(); return norm([0, 1, 2].map(i => A.e[i] * h[0] + A.v[i] * h[1] - A.n[i] * h[2])); }
+    function land0(best) { if (s.town && best.la === T.la && best.lo === T.lo) { want = 17; return; } if (s.done.some(q => q[0] === best.la && q[1] === best.lo)) best = nearTowns(best.la, best.lo, 1)[0]; const dl = ((best.lo - cam.lo) % 360 + 540) % 360 - 180; fly = { a: [cam.la, cam.lo], b: best, dl, t: 0 }; Sfx.tune([330, 440, 660]); api.toast(where(best)); }
+    let tip = null, tipK = ''; // the town you would get if you clicked now
     function pick(x, y) {
-      if (s.town && !s.free) return; const o = ray(x, y), c = [B.pos[0], B.pos[1] + R, B.pos[2]], b = dot(c, o), q = b * b - dot(c, c) + R * R; if (q < 0) return; const t = -b - Math.sqrt(q), h = norm(c.map((v, i) => v + o[i] * t)), A = axes(), v = norm([0, 1, 2].map(i => A.e[i] * h[0] + A.v[i] * h[1] - A.n[i] * h[2]));
-      let best = null; if (s.free) { let bd = 40; for (const p of pins) { const e = onGlobe(p.v); if (e && Math.hypot(e[0] - x, e[1] - y) < bd) { bd = Math.hypot(e[0] - x, e[1] - y); best = p; } } } if (!best) best = nearTowns(Math.asin(v[1]) / RAD, Math.atan2(-v[2], v[0]) / RAD, 1)[0]; if (dot(best.v, v) < .985) return api.toast('Nobody lives there.');
-      const dl = ((best.lo - cam.lo) % 360 + 540) % 360 - 180; fly = { a: [cam.la, cam.lo], b: best, dl, t: 0 }; Sfx.tune([330, 440, 660]); api.toast(best.name);
+      if (s.town && !s.free) return; const v = under(x, y); if (!v) return;
+      let best = null; if (s.free) { let bd = 40; for (const p of pins) { const e = onGlobe(p.v); if (e && Math.hypot(e[0] - x, e[1] - y) < bd) { bd = Math.hypot(e[0] - x, e[1] - y); best = p; } } } if (!best) best = nearTowns(Math.asin(v[1]) / RAD, Math.atan2(-v[2], v[0]) / RAD, 1)[0]; if (dot(best.v, v) < .985) return api.toast('Nobody lives there.'); land0(best);
     }
 
-    if (s.town) { const t = allTowns().find(q => q.la === s.town[0] && q.lo === s.town[1]) || { name: 'Here', la: s.town[0], lo: s.town[1], v: dirOf(...s.town) }; const n = s.done.length; if (s.free) s.done.length = n - 1; arrive(t, false); s.done.length = n; if (s.free) s.done[n - 1] = [t.la, t.lo, t.name];
+    if (s.town) { const t = allTowns().find(q => q.la === s.town[0] && q.lo === s.town[1]) || { name: 'Somewhere', la: s.town[0], lo: s.town[1], v: dirOf(...s.town) }; const n = s.done.length; if (s.free) s.done.length = n - 1; arrive(t, false); s.done.length = n; if (s.free) s.done[n - 1] = [t.la, t.lo, t.name];
       for (const [k, q] of Object.entries(sv.grid || {})) { const I = (Math.floor(k / 8192) - 4096) * C, J = (k % 8192 - 4096) * C; for (let i = 0; i < 512; i++) { const v = q.charCodeAt(i) - 48, a = i * 2; for (const [o, w] of [[a, v / 6 | 0], [a + 1, v % 6]]) if (w) set(I + (o >> 5), J + (o & 31), w); } } for (const h of plan.houses) h.y = yard(h); }
     else cam.dist = 4.2e7;
 
@@ -212,11 +220,11 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       view = [w, h]; x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = false; if (!gl) { try { setup(); } catch (e) { console.error(e); x.fillStyle = '#fff'; x.font = '800 18px Nunito'; x.textAlign = 'center'; x.fillText('This one needs 3D graphics (WebGL) turned on in your browser.', w / 2, h / 2); return; } }
       if (gl.W !== w || gl.H !== h) { gl.W = w; gl.H = h; gl.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); gl.r.setSize(w, h, false); gl.c.aspect = w / h; } gl.frame();
       if (!s.town || cam.dist > 3e5) { basis(); const dot2 = (p, r, c) => { x.fillStyle = '#1a1230'; x.beginPath(); x.arc(p[0], p[1], r + 2, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); };
-        if (s.free) { if (!pins.length || pins.for !== T) { pins = nearTowns(T.la, T.lo, 60).filter((t, i) => i % 6 === 0); pins.for = T; } } else pins = []; if (!s.town || s.free) { const p = g.ptr; let best = null, bd = 34; if (s.free) for (const q of pins) { const e = onGlobe(q.v); if (!e) continue; dot2(e, 4 + Math.sin(now * 4) * .8, '#fff'); const d = Math.hypot(e[0] - p.x, e[1] - p.y); if (d < bd) { bd = d; best = [e, q]; } } if (best) label(x, best[0], best[1].name); }
+        if (s.free) { if (!pins.length || pins.for !== T) { pins = nearTowns(T.la, T.lo, 60).filter((t, i) => i % 6 === 0); pins.for = T; } } else pins = []; if (!s.town || s.free) { const p = g.ptr; let best = null, bd = 34; if (s.free) for (const q of pins) { const e = onGlobe(q.v); if (!e) continue; dot2(e, 4 + Math.sin(now * 4) * .8, '#fff'); const d = Math.hypot(e[0] - p.x, e[1] - p.y); if (d < bd) { bd = d; best = [e, q]; } } if (best) label(x, best[0], where(best[1])); else if (!s.town && !fly && !p.down) { const k = [p.x, p.y, cam.la.toFixed(2), cam.lo.toFixed(2), cam.dist.toFixed(0)].join(); if (k !== tipK && now - (tip?.at || 0) > .08) { tipK = k; const v = p.x || p.y ? under(p.x, p.y) : null, t = v && nearTowns(Math.asin(v[1]) / RAD, Math.atan2(-v[2], v[0]) / RAD, 1)[0]; tip = { at: now, t: t && dot(t.v, v) > .985 ? t : null }; } const e = tip?.t && onGlobe(tip.t.v); if (e) { dot2(e, 5, '#ffd65c'); label(x, e, 'Start in ' + where(tip.t)); } } }
         for (const [la, lo, nm] of s.done) { const e = onGlobe(dirOf(la, lo)); if (e) { dot2(e, 5, '#8fe35a'); x.fillStyle = `rgba(255,210,122,${.35 + .2 * Math.sin(now * 3 + la)})`; x.beginPath(); x.arc(e[0], e[1], 11, 0, 7); x.fill(); if (Math.hypot(e[0] - g.ptr.x, e[1] - g.ptr.y) < 14) label(x, e, nm); } } if (s.town && !s.free) { const e = onGlobe(T.v || dirOf(T.la, T.lo)); if (e) { dot2(e, 3, '#7bcf4a'); label(x, e, 'You'); } } }
       else { const N = Math.min(carry(), 14); for (let i = 0; i < N; i++) { x.globalAlpha = i < s.sod ? 1 : .25; put(x, 'sodroll', w - 24 - i * 26, h - 24, 3); } x.globalAlpha = 1; }
     }
-    const label = (x, e, t) => { x.font = '800 15px Nunito, sans-serif'; x.textAlign = 'left'; const w = x.measureText(t).width; x.fillStyle = '#2b1a10'; x.beginPath(); x.roundRect(e[0] + 12, e[1] - 14, w + 18, 28, 9); x.fill(); x.fillStyle = '#fff6df'; x.fillText(t, e[0] + 21, e[1] + 5); };
+    const label = (x, e, t) => { x.font = '800 15px Nunito, sans-serif'; x.textAlign = 'left'; const w = x.measureText(t).width; if (e[0] + w + 34 > view[0]) e = [Math.max(0, e[0] - w - 42), e[1]]; x.fillStyle = '#2b1a10'; x.beginPath(); x.roundRect(e[0] + 12, e[1] - 14, w + 18, 28, 9); x.fill(); x.fillStyle = '#fff6df'; x.fillText(t, e[0] + 21, e[1] + 5); };
     return g;
   } };
 // The Earth picture, with deserts and rivers drawn on.
