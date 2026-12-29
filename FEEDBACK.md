@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next: real light, weather and stars
+
+- "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.
+- Storms never flash. All changes fade, and nights stay bright enough to lay sod. "Real sky" in the menu holds it at daytime instead.
+
 ## 0.0.25
 
 From an hour of play in Bloomfield, Glenwood, Basalt, Las Vegas, Cancun, Tulum, New York and Paris:

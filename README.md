@@ -41,6 +41,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
+- `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
 - `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places` or `world` to run one part.
 
 ## Real maps anywhere
@@ -59,7 +60,15 @@ Heights come from the same free elevation pictures as before, on three grids: 32
 
 Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
 
+## The sky
+
+`js/sky.js` works out where the sun, moon, five planets and 5,044 stars (`js/stars.js`, made by `tools/make-stars.js`) are over the town right now, and asks Open-Meteo for the weather there every 20 minutes. It hands one light to everything: `Heavens.kit(T3)` holds the uniforms the ground and buildings read (`sd` where the light comes from, `sc` its color, `am` the light of the whole sky, `snow`, `wet`, `night`). Don't type a light direction into a shader. Building shadows are drawn into one 4,096 ft picture and redrawn only when the light has moved.
+
+Nothing here may flash: no lightning, and every change fades. "Real sky" in the menu holds the sun at mid morning for anyone who would rather not play in the dark. For pictures, `SLOP.cur.sky()` takes `clock` (a time in ms) and `force` (weather), then `snap()`.
+
 ## Credits
+
+Weather is from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). Stars and the Milky Way are from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).
 
 Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`.
 Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.
