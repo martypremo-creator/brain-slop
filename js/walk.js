@@ -8,7 +8,7 @@ const h2 = (x, y, s = 0) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668
 const land = c => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c); } catch { return c; } }, where = t => t.place ??= [t.name, t.region, t.cc && land(t.cc)].filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
 let towns = null; const allTowns = () => { if (towns) return towns; const rg = REGIONS.split(';'); return towns = TOWNS.split(';').map(t => { const [name, la, lo, pop, cc, r] = t.split('|'); return { name, cc, region: rg[parseInt(r, 36)], la: la / 100, lo: lo / 100, pop: pop * 100, v: dirOf(la / 100, lo / 100) }; }); };
 const CURIOS = ['sock', 'duck', 'boot', 'key', 'remote', 'mug', 'bell', 'tooth', 'ball', 'bone', 'fish', 'helmet', 'skull', 'lamp', 'stick'];
-const BARE = 0, GRASS = 1, STRAW = 2, ROCK = 3, HOUSE = 4, REAL = 6, C = 32, WM = 1024; // WM: size of the turf map the ground shader reads
+const BARE = 0, GRASS = 1, STRAW = 2, ROCK = 3, HOUSE = 4, REAL = 6, MARK = 7, C = 32, WM = 1024; // MARK: bare ground at a landmark, to walk on but never turf. WM: size of the turf map the ground shader reads
 Object.assign(SPR, { sodroll: ['.nnnnn.', 'nNnnnNn', 'bnnnnnb', '.bbbbb.'] });
 Music.SONGS.walk = { bpm: 66, root: 55, ch: [0, 5, 0, 7], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 71, sun: true };
 
@@ -59,7 +59,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
     let mox = 0, moz = 0; const paint = (i, j, v) => { const mi = i - mox, mj = j - moz; if (mi >= -WM / 2 && mj >= -WM / 2 && mi < WM / 2 && mj < WM / 2) { mask[((mj + WM / 2) * WM + mi + WM / 2) * 4] = v === GRASS ? 255 : v === STRAW && SCARY ? 128 : 0; if (v === GRASS) mask[((mj + WM / 2) * WM + mi + WM / 2) * 4 + 1] = motif(i, j) * 255; mask[((mj + WM / 2) * WM + mi + WM / 2) * 4 + 2] = v === REAL ? 255 : 0; maskDirty = true; } };
     const center = () => { mox = Math.round(s.x / 128) * 128; moz = Math.round(s.z / 128) * 128; mask.fill(0); maskDirty = true; for (const [k, c] of chunks) { const I = (Math.floor(k / 8192) - 4096) * C, J = (k % 8192 - 4096) * C; if (Math.abs(I - mox) < 560 && Math.abs(J - moz) < 560) for (let q = 0; q < 1024; q++) if (c[q]) paint(I + (q >> 5), J + (q & 31), c[q]); } }; // the grass picture covers about a thousand feet around you
     const rock = (i, j) => i * i + j * j > 30 && h2(i, j, plan.seed) < (plan.map ? .003 : .018) && !plan.map?.cell(i, j), hits = new Map();
-    const get = (i, j) => { const c = chunks.get(key(i, j)), v = c ? c[idx(i, j)] : 0; if (v) return v === 5 || (v === STRAW && !SCARY) ? BARE : v; if (plan) { if (plan.map) { if (plan.map.cell(i, j) === 1) return HOUSE; } else for (const h of plan.houses) if (i >= h.x && i < h.x + h.w && j >= h.z && j < h.z + h.l) return HOUSE; if (rock(i, j)) return ROCK; } return BARE; };
+    const get = (i, j) => { const c = chunks.get(key(i, j)), v = c ? c[idx(i, j)] : 0; if (v) return v === 5 || (v === STRAW && !SCARY) ? BARE : v; if (plan) { if (plan.map) { if (plan.map.cell(i, j) === 1) return HOUSE; if (plan.map.bare(i, j)) return MARK; } else for (const h of plan.houses) if (i >= h.x && i < h.x + h.w && j >= h.z && j < h.z + h.l) return HOUSE; if (rock(i, j)) return ROCK; } return BARE; };
     const set = (i, j, v) => { const k = key(i, j); let c = chunks.get(k); if (!c) chunks.set(k, c = new Uint8Array(1024)); c[idx(i, j)] = v; paint(i, j, v); dirty = true; };
     // Two long strips where nothing takes. They keep going.
     const track = (i, j) => { if (!SCARY) return false; const t = plan.track, u = (i + .5) * Math.cos(t.a) + (j + .5) * Math.sin(t.a), v = (j + .5) * Math.cos(t.a) - (i + .5) * Math.sin(t.a), a = Math.abs(u - t.d), b = Math.abs(u - t.d - 26); return Math.min(a, b) < 2.6 && ((v % 4) + 4) % 4 < 2.7; };
@@ -185,7 +185,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       step(dt) {
         for (const k in s.towns) { const q = s.towns[k]; if (q.homes?.length) { const a = Math.floor(q.owe); q.owe += dt * rate(q) / 3; const n = Math.floor(q.owe) - a; s.total += n; s.coins += n * 1.5 * (1 + .12 * s.done.length); } }
         if (cam.dist < 3e3) cam.yaw = Math.atan2(Math.sin(cam.yaw), Math.cos(cam.yaw)); // so pulling back to space never unwinds a pile of old turns
-        if (s.town && !fly && (tick = (tick || 0) + 1) % 20 === 0) { if (plan.map) plan.map.want(s.x, s.z, s.homes); else if (tick % 600 === 0) pull(T); }
+        if (s.town && !fly && (tick = (tick || 0) + 1) % 20 === 0) { if (plan.map) { plan.map.want(s.x, s.z, s.homes); if (plan.map.known(Math.floor(s.x), Math.floor(s.z)) && get(Math.floor(s.x), Math.floor(s.z)) === HOUSE) [s.x, s.z] = plan.map.free(s.x, s.z); } else if (tick % 600 === 0) pull(T); }
         now += dt; s.t += dt; dread = Math.max(0, dread - dt); gloom += clamp((dread > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? .62 : 1) - gloom, -.12 * dt, .12 * dt); const space = !s.town || cam.dist > 3e5, P = g.ptr;
         if (want != null) { cam.dist *= Math.exp(Math.log(want / cam.dist) * (1 - Math.exp(-dt * 3))); if (Math.abs(cam.dist / want - 1) < .003) { cam.dist = want; want = null; } }
         if (!s.town && !fly && cam.dist > 3.6e7 && !P.down && !drag0?.m) cam.lo -= dt * 2;

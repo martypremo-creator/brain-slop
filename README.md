@@ -36,11 +36,13 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
 
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks` or `world` to run one part.
 
 ## Real maps anywhere
 
 `js/tiles.js` reads Overture Maps' public PMTiles files straight from the browser with byte-range requests: no key, no server, no build step. It runs as a worker, cuts the data into 1,024 ft tiles in feet from the town's origin, and keeps what it fetched in the browser. Overture deletes releases after 60 days, so it looks up the newest one. `js/real.js` keeps the tiles around the player and draws them. Denver's middle (`js/denver.js`) ships with the game, so it works at once and offline. Opened as a file, the game doesn't fetch maps unless the address has `?live`.
+
+Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 
