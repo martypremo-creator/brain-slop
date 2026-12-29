@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.8';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.9';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -58,10 +58,12 @@ $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hi
 const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
 // Saves, then loads the newest build. The new address gets around the browser's cache.
 let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
+let news = '', told = '';
 function update() { save(); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
-function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); } }
-async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = (await r.json()).version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; showUpdate(); } } catch {} }
-$('upm').onclick = update; if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
+function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
+  const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
+async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
+$('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !$('bar').hidden && !e.ctrlKey && !e.metaKey && !/TEXTAREA|INPUT/.test(e.target.tagName)) update(); }); if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
 $('rn').onclick = () => $('rs').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
 function close() { save(); flush('back to menu'); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }

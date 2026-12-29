@@ -67,15 +67,17 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
     function outward(homes) { const c = new Map(), out = [], G = new Set(); for (const [hx, hz] of homes) { const X = Math.floor(hx), Z = Math.floor(hz); for (let i = X - REACH; i <= X + REACH; i++) for (let j = Z - REACH; j <= Z + REACH; j++) { const d = Math.hypot(i + .5 - hx, j + .5 - hz), k = i + ',' + j; if (d <= REACH && !(c.get(k)?.[2] <= d) && get(i, j) === BARE && !track(i, j)) c.set(k, [i, j, d]); } }
       let rest = [...c.values()].sort((a, b) => a[2] - b[2]), n = -1; while (rest.length !== n) { n = rest.length; rest = rest.filter(q => { const [i, j] = q; if (!nb(i, j) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => G.has((i + a) + ',' + (j + b)))) return true; G.add(i + ',' + j); out.push(q); return false; }); } return out; }
     // Towns stay as you left them, except where a helper has been working.
-    function leave() { if (!T) return; const homes = s.homes || []; (s.towns ||= {})[id(T)] = { g: squeeze(pack()), n: s.n, pv: s.pv, laid: s.laid, found: s.found, got: s.got, lit: s.lit, homes, owe: 0, room: homes.length ? outward(homes).length : 0 }; }
+    function leave() { if (!T) return; const homes = s.homes || []; (s.towns ||= {})[id(T)] = {  g: squeeze(pack()), n: s.n, pv: s.pv, laid: s.laid, found: s.found, got: s.got, lit: s.lit, homes, owe: 0, room: homes.length ? outward(homes).length : 0 }; }
     function arrive(t, fresh) {
       if (fresh) leave(); T = t; const old = fresh && s.towns?.[id(t)], di = s.done.findIndex(q => q[0] === t.la && q[1] === t.lo), was = fresh && !old && di >= 0; if (fresh) { s.n = old ? old.n : was ? di : s.done.length; s.pv = old ? old.pv : was ? 1 : 2; } else { s.n ??= Math.max(0, s.done.length - (s.free ? 1 : 0)); s.pv ??= 1; }
       plan = townPlan(t, s.n, s.pv); s.town = [t.la, t.lo]; chunks = new Map(); mask.fill(0); hits.clear(); rise.length = wither.length = team.length = 0; goal = hover = self.route = null;
-      if (fresh) { s.x = .5; s.z = 3.4; cam.yaw = 0; s.sod = carry(); s.laid = old ? old.laid : 1; s.homes = old ? old.homes : []; s.found = old?.found || []; s.got = old?.got || []; s.lit = old?.lit || []; s.free = di >= 0;
-        if (old) { unpack(swell(old.g)); const n = Math.floor(old.owe); if (n) { for (const [i, j] of outward(s.homes).slice(0, n)) set(i, j, GRASS); s.laid += n; api.toast(`${n.toLocaleString('en-US')} sq ft laid here since you left`); } delete s.towns[id(t)]; } else { set(0, 0, GRASS); s.total++; }
-        if (was) { s.lit = plan.houses.map(h => h.k); for (const h of plan.houses) for (let i = h.x - 2; i < h.x + h.w + 2; i++) for (let j = h.z - 2; j < h.z + h.l + 2; j++) if (get(i, j) === BARE) { set(i, j, GRASS); s.laid++; } } } // finished before towns were kept
+      if (fresh) { s.x = .5; s.z = 3.4; cam.yaw = 0; s.sod = carry(); s.laid = old ? old.laid : 1; s.homes = old ? old.homes : []; s.found = old?.found || []; s.got = old?.got || []; s.lit = old?.lit || []; s.free = di >= 0; const raise = () => { s.lit = plan.houses.map(h => h.k); set(0, 0, GRASS); for (const h of plan.houses) for (let i = h.x - 2; i < h.x + h.w + 2; i++) for (let j = h.z - 2; j < h.z + h.l + 2; j++) if (get(i, j) === BARE) { set(i, j, GRASS); s.laid++; } }; // for towns finished before their grass was kept
+        if (old) { if (!old.g) raise(); unpack(swell(old.g)); const n = Math.floor(old.owe); if (n) { for (const [i, j] of outward(s.homes).slice(0, n)) set(i, j, GRASS); s.laid += n; api.toast(`${n.toLocaleString('en-US')} sq ft laid here since you left`); } delete s.towns[id(t)]; } else if (was) raise(); else { set(0, 0, GRASS); s.total++; } }
       for (const h of plan.houses) { h.on = s.lit?.includes(h.k) || false; h.y = yard(h); } cam.la = t.la; cam.lo = t.lo; gl?.build(); dirty = true;
     }
+    // 0.0.7 carried every helper along to the next town and stood them in a small circle. Those ones go back to the last town.
+    function sendHome() { const last = s.done.filter(q => q[0] !== T.la || q[1] !== T.lo).at(-1); if (s.pv !== 1 || !last || !s.homes?.length) return; const back = s.homes.filter(([x, z], k) => Math.hypot(x - .5 - Math.cos(k * 2.4) * 3, z - .5 - Math.sin(k * 2.4) * 3) < .01); if (!back.length) return;
+      s.homes = s.homes.filter(q => !back.includes(q)); const k = last[0] + ',' + last[1], q = (s.towns ||= {})[k] ||= { n: s.done.findIndex(d => d === last), pv: 1, laid: 1, homes: [], owe: 0, room: 0 }; q.homes.push(...back); q.room = Math.max(q.room, 900 + 300 * (q.homes.length - 1)); api.toast(`Your helpers walked back to ${last[2]}`); }
     const REACH = 30, team = [], rise = [];
     function lay(i, j, free) {
       const v = get(i, j); if (v === ROCK) { const k = i + ',' + j, n = (hits.get(k) || 0) + 1; hits.set(k, n); Sfx.blip(190 - n * 25, .08, 'square', .06, 0); if (n < 3) return false; set(i, j, 5); gl?.build(); s.coins += 4; return false; }
@@ -184,7 +186,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       let best = null; if (s.free) { let bd = 40; for (const p of [...pins, ...s.done.map(q => allTowns().find(t => t.la === q[0] && t.lo === q[1])).filter(Boolean)]) { const e = onGlobe(p.v); if (e && Math.hypot(e[0] - x, e[1] - y) < bd) { bd = Math.hypot(e[0] - x, e[1] - y); best = p; } } } if (!best) best = nearTowns(Math.asin(v[1]) / RAD, Math.atan2(-v[2], v[0]) / RAD, 1)[0]; if (dot(best.v, v) < .985) return api.toast('Nobody lives there.'); land0(best);
     }
 
-    if (s.town) { const t = allTowns().find(q => q.la === s.town[0] && q.lo === s.town[1]) || { name: 'Somewhere', la: s.town[0], lo: s.town[1], v: dirOf(...s.town) }; arrive(t, false); unpack(sv.grid); for (const h of plan.houses) h.y = yard(h); cam.dist = HOME(); cam.pitch = s.first ? .7 : .5; }
+    if (s.town) { const t = allTowns().find(q => q.la === s.town[0] && q.lo === s.town[1]) || { name: 'Somewhere', la: s.town[0], lo: s.town[1], v: dirOf(...s.town) }; arrive(t, false); unpack(sv.grid); for (const h of plan.houses) h.y = yard(h); sendHome(); cam.dist = HOME(); cam.pitch = s.first ? .7 : .5; }
     else cam.dist = 4.2e7;
 
     // Drawing.

@@ -63,3 +63,9 @@ textarea{width:100%;font:600 16px/1.4 Nunito,sans-serif;border:2px solid #c9ae74
 #shop button.upd{order:10;text-align:center;display:block;margin-top:14px;background:#cfe6f2}#shop button.upd.new{order:-1;margin-top:0;background:#ffc83d}#menu .upd{background:#cfe6f2}#menu .upd.new{background:#ffc83d}
 #shop button[data-r]{order:11;margin-top:18px;background:none;text-align:center;display:block;font-size:14px;text-decoration:underline;cursor:pointer}
 #place{position:absolute;left:12px;bottom:68px;color:#fff;font:800 16px Nunito,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;max-width:60%}#place:empty{display:none}
+#bar{position:fixed;inset:0 0 auto;height:76px;z-index:20;background:var(--a);display:flex;align-items:center;justify-content:center;gap:12px 28px;padding:8px 18px;border-bottom:4px solid var(--ink)}
+#bar p{margin:0;line-height:1.25}#bar b{display:block;font:800 23px/1.1 Sniglet,sans-serif}#bar button{background:var(--ink);color:var(--paper);font-size:19px;min-height:52px;padding:8px 28px;flex:none;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #fff6df}}
+body.bar{padding-top:76px}body.bar #game{height:calc(100vh - 76px);height:calc(100dvh - 76px)}
+@media(max-width:640px){#bar span{font-size:13px}#bar b{font-size:18px}#bar button{padding:8px 14px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){#bar button{animation:none}}

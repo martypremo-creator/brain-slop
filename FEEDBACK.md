@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.9
+
+- **"you gootta make that update button more obvious"** A banner across the top of the page, over every game: which version is ready, what changed, and one big button (or U). Open tabs check every minute.
+- **"oh no, my kids came with me to the new town"** Helpers that 0.0.7 dragged along go back to the town before, and none are lost.
+
 ## 0.0.8
 
 - **"he doesnt teleport with me between towns they stey and work outword from their spoots"** Helpers belong to the town they were hired in. They work outward from their own spot, up to 30 feet, at a walking pace, and keep going while you are in another town. H calls the ones in this town over, on foot.
