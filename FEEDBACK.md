@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.12
+
+- **"in every zone there is a door ... damn dude i wanyt more"** The doors care about grass now. No more said here.
+
 ## 0.0.11
 
 - **"it lost all my stuff first off"** Versions before 0.0.8 threw a town's grass away when you left. The Glenwood squares held in the Nobody Home copy are put back, and lost towns are filled back to at least the number of squares the total says were laid there. Every game's save is now copied aside before a new version touches it (`slop.<game>.before`).
