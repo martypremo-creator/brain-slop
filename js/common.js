@@ -55,6 +55,16 @@ const SPR = {
   popc: ['..ttt..', '.tttttt', 'ttbtttt', 'ttttytt', '.ttyyt.', '.tbttt.', '..tt...'],
   pop1: ['..www..', '.wwwwww', 'wwcwwww', 'wwwwyww', '.wwyyw.', '.wcwww.', '..ww...'],
   pop2: ['.ww.ww.', 'wwwwwww', 'wwywwcw', '.wyyww.', 'wwwwwww', 'wcw.ww.'],
+  kid: ['.bbbb.', '.bttb.', '.tttt.', '.tktk.', 'rrrrr.', '.rrrrt', '.uuuu.', '.u..u.', '.k..k.'],
+  roller: ['...r....', '...r....', 'rrrrr...', 'rkkrr.gg', 'rrrrrggg', 'rrrrrggG', '.kk..gGG'],
+  truck: ['nnnnn....', 'nnnnn.uu.', 'bbbbbusu.', 'bbbbbuuuu', 'bbbbbuuuu', '.kk...kk.'],
+  gnome: ['..r..', '.rrr.', 'rrrrr', '.tkt.', 'wwwww', '.www.', '.uuu.', '.k.k.'],
+  plane: ['...yyyyy..', '.....k....', 'y...ykyy..', 'yyyyyyyyyr', '.yyyyyyyy.', '...yyyyy..'],
+  goat: ['......k.k', '......www', 'w....wwkw', 'wwwwwwwww', 'wwwwwww.w', 'wwwwwww..', '.w.w.w...'],
+  cloud: ['...www...', '.wwwwwww.', 'wwwwwwwww', 'wssswwsss', '.n..n..n.', 'n..n..n..'],
+  whale: ['u........', 'uu..uuuu.', '.uuuuuuuu', '.uuuuuuku', '..ucccccu', '...ccccc.'],
+  moon: ['..nnn..', '.nnnnn.', 'nnNnnnn', 'nnnnnNn', 'nNnnnnn', '.nnnNn.', '..nnn..'],
+  idea: ['..n..', '.nnn.', 'nnwnn', '.nnn.', '..n..'],
   house: ['....RRRRRR....', '...RRRRRRRR...', '..RRRRRRRRRR..', '.RRRRRRRRRRRR.', '..rrrrrrrrrr..', '..rrrkkkkrrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..'],
 };
 const _spr = {};
