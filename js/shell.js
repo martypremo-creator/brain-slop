@@ -1,10 +1,12 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-3';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-4';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
+// Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
+const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 $('cards').innerHTML = Object.entries(GAMES).map(([k, g]) => `<button class="card" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`).join('');
@@ -86,6 +88,7 @@ const pack = () => ({ game: fbFor, build: BUILD, face, tags: [...chips], note: $
 const statsOf = v => v?.s ? { minutes: +(v.s.t / 60).toFixed(1), won: v.s.won, lv: v.s.lv } : {};
 $('fbf').onsubmit = async e => {
   e.preventDefault(); const p = pack(); if (!p.face && !p.note && !p.tags.length) { $('fbs').textContent = 'Pick a face or write something first.'; return; }
+  if (!hosted) { store('notes', [...(load('notes') || []), p].slice(-50)); try { await navigator.clipboard.writeText(JSON.stringify(p)); $('fbs').textContent = 'Copied. Now paste it in our chat.'; } catch { $('fbs').textContent = 'Kept in this browser. Copying is blocked, so tell me in the chat that you left a note.'; } return; }
   $('fbgo').disabled = true; $('fbs').textContent = 'Saving...';
   try { if (!db) throw 0; await Promise.race([db.doc('feedback/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set(p), new Promise((_, n) => setTimeout(n, 10000))]); $('fbs').textContent = 'Saved. Thank you!'; setTimeout(() => $('fb').close(), 900); }
   catch { $('fbs').textContent = 'That did not save. Copy it and paste it in the chat.'; $('fbc').hidden = false; $('fbgo').disabled = false; }

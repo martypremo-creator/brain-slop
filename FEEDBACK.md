@@ -2,6 +2,17 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## poc-4
+
+**Pop Goes Everything: Tickled. "Best concept so far."** Also reported: no music in any game, and the Send button is broken.
+
+- Music was running but far too quiet. It is several times louder now, with notes small speakers can play.
+- The public web page has nowhere to store notes, so its button now copies the note.
+- Two more pans (Volcano, The Moon), four special kernels, 14 hidden prizes, and unpopped kernels that talk. Their lines tell a story.
+- A pan needs three good batches before the next one. The bot now takes about 8 minutes, up from about 5.
+
+**Lawn, the Whole Planet: Tickled. Too slow, would play for hours.** Wants to pull the lawn in a direction and see the kids working. Next up.
+
 ## poc-3
 
 **One Million Crumbs: Tickled. Too fast, more things to find.** Marty liked how 10 Million Pixels hides things and slowly tells you more, and asked whether the blue did anything (it was only currency).

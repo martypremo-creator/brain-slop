@@ -48,6 +48,11 @@ const SPR = {
   tooth: ['wwwwwww', 'wwwwwww', 'wwwwwww', '.wwwww.', '.ww.ww.', '.w...w.'],
   mug: ['rrrrr..', 'rrrrrrr', 'rrrrr.r', 'rrrrrrr', 'rrrrr..'],
   corn: ['.yyy.', 'yyyyy', 'ywyyy', 'yyyyY', '.yYY.', '..c..'],
+  rocket: ['.rrr.', 'rrrrr', 'rwrrr', 'rrrrR', '.rRR.', '.yYy.'],
+  caramel: ['.ttt.', 'ttttt', 'twttt', 'ttttb', '.tbb.', '..b..'],
+  grump: ['.ggg.', 'gkgkg', 'ggggg', 'gkkkG', '.gGG.', '..G..'],
+  golden: ['.www.', 'wyyyw', 'ywyyy', 'yyyyw', 'wyyyw', '.www.'],
+  popc: ['..ttt..', '.tttttt', 'ttbtttt', 'ttttytt', '.ttyyt.', '.tbttt.', '..tt...'],
   pop1: ['..www..', '.wwwwww', 'wwcwwww', 'wwwwyww', '.wwyyw.', '.wcwww.', '..ww...'],
   pop2: ['.ww.ww.', 'wwwwwww', 'wwywwcw', '.wyyww.', 'wwwwwww', 'wcw.ww.'],
   house: ['....RRRRRR....', '...RRRRRRRR...', '..RRRRRRRRRR..', '.RRRRRRRRRRRR.', '..rrrrrrrrrr..', '..rrrkkkkrrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..'],
@@ -97,12 +102,12 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02); },
   tick() {
     const a = Sfx.ac, s = this.song; if (!a || a.state !== 'running' || !s || !this.on || document.hidden) { this.next = 0; return; }
-    if (!this.out) { this.out = a.createGain(); this.out.gain.value = .5; this.out.connect(a.destination); }
+    if (!this.out) { this.out = a.createGain(); this.out.gain.value = 1.5; const k = a.createDynamicsCompressor(); this.out.connect(k).connect(a.destination); }
     if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
     while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
-      if (q % 8 === 0 || q === 6) this.note(t, s.root - 12 + c, .28, 'triangle', .16);
-      if (this.heat > .12 && q % 4 === 2) for (const n of [0, 7, 12]) this.note(t, s.root + 12 + c + n, .12, 'sine', .035);
+      if (q % 8 === 0 || q === 6) { this.note(t, s.root - 12 + c, .28, 'triangle', .2); this.note(t, s.root + c, .16, 'triangle', .09); } // the octave up is for small speakers
+      if (this.heat > .12 && q % 4 === 2) for (const n of [0, 7, 12]) this.note(t, s.root + 12 + c + n, .12, 'sine', .06);
       if (this.heat > .4 && q % 2) this.note(t, 100 + i % 3, .025, 'square', .012);
-      const m = this.mel[i % 32]; if (m >= 0 && (i >> 6) % 4 !== 3) this.note(t, s.root + 12 + s.sc[m] + (i % 32 > 27 ? 12 : 0), .22, s.lead, s.lead === 'square' ? .028 : .075);
+      const m = this.mel[i % 32]; if (m >= 0 && (i >> 6) % 4 !== 3) this.note(t, s.root + 12 + s.sc[m] + (i % 32 > 27 ? 12 : 0), .22, s.lead, s.lead === 'square' ? .06 : .16);
     } } };
 setInterval(() => Music.tick(), 60);
