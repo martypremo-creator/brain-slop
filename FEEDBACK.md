@@ -6,6 +6,8 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "i really need you to dive into data and figure out how to parse it or pull as needed": any town now loads its real streets, buildings, water, trees, town line and hills a few seconds after you arrive, straight from Overture Maps. Denver carries on past its old edge.
 - Every square, helper and coin moves onto the real map. Grass that would end up under a real building moves to open ground close by. With no connection, a town stays as it was.
+- "yard pros are hard borken": they only knew about a handful of buildings, and froze when a real wall stood between them and one far away. Now they take the nearest building wherever they are hired, go all the way around it, then on to the next. Yard pros already hired start working on their own.
+- New test/crew.js hires every kind of helper in two towns, near and far, and fails if anyone stands around.
 
 ## 0.0.18
 
