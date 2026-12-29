@@ -31,6 +31,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/bot.js dog` plays one game at high speed and prints progress. Run games in parallel to save time.
 - `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
+- `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
@@ -39,3 +40,5 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`.
 Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.
+
+Denver (`js/denver.js`, built by `tools/make-denver.py`): streets, buildings, trees and the city line are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through [Overture Maps](https://overturemaps.org). Mountains come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). Ground and wall photos (`js/tex.js`, built by `tools/make-textures.py`) are from [Poly Haven](https://polyhaven.com), CC0.

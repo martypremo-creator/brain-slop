@@ -2,6 +2,15 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.15
+
+- **"honestly i think real mpas and real zones are crticial"** Denver is real now: about 4,000 feet around Colfax and Pearl, with its streets, paths, 1,348 buildings, street trees and lamps, the Capitol, the Cathedral and the Molly Brown House, downtown and the mountains to the west. The city line shows from high up.
+- **"i dont think a town is finished by buildings it by landmass on a map"** Denver counts real land: 4,312,629,512 sq ft.
+- **"that roblox feel scuks lol"** Real dirt, asphalt, brick and roof textures, a low sun with long shadows, and people with human proportions, in every town.
+- Grass laid in the placeholder Denver keeps its exact spot. Squares that would be under a building are laid again nearby, so the count never drops.
+- **"this is a lot, as well as the bar is a lot"** Coins and the town's progress stay on screen. Everything else is behind Menu.
+- **"i wanted this more as a whimshical historically accruate geohrapgical exploration"** The scares are switched off here. Nobody Home keeps them.
+
 ## 0.0.14
 
 - **"its basically a seizure issue"** Right. The fast flicker is gone from every game, including Nobody Home (the one change made there). Light only fades, over seconds, at most once in 25 minutes of play, and not at all when the computer asks for less motion.
