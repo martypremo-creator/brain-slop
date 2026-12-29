@@ -22,6 +22,7 @@ Four cute, dumb incremental game prototypes. Open `index.html` in a browser; the
 Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installed globally, and create `/tmp/shots` (or set `SHOTS`).
 
 - `node test/bot.js dog` plays one game at high speed and prints progress. Run games in parallel to save time.
+- `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
 
 ## Credits

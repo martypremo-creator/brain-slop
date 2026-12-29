@@ -13,7 +13,7 @@
 <section id="game" hidden>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="top"><button id="back">Back</button><div id="hud"></div><button id="mute">Music on</button><button id="rate">Rate it</button></div>
-    <div id="hint"></div><div id="toasts" aria-live="polite"></div>
+    <div id="hint"></div><div id="story" hidden role="status"><b id="nt"></b><p id="np"></p><button id="nx">Okay</button></div><div id="toasts" aria-live="polite"></div>
   </div>
   <aside id="shop"></aside>
 </section>
@@ -27,6 +27,7 @@
   <p id="fbs" role="status"></p>
   <div class="row end"><button type="button" id="fbx">Close</button><button type="button" id="fbc" hidden>Copy it instead</button><button class="go" id="fbgo">Send</button></div>
 </form></dialog>
+<dialog id="jr"><h2>Journal</h2><div id="jl"></div><div class="row end"><button class="go" id="jx">Back to it</button></div></dialog>
 <dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
 <script src="js/common.js"></script>
 <script src="js/cheese.js"></script>

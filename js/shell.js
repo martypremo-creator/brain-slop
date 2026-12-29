@@ -1,10 +1,10 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-2';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-3';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
-let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0;
+let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 $('cards').innerHTML = Object.entries(GAMES).map(([k, g]) => `<button class="card" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`).join('');
@@ -13,6 +13,7 @@ cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
 const api = {
   toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
+  note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   win(t, p) { mark('marks', 'WON'); $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
 
 // Play log: one document per sitting, so pacing can be read without anyone writing it up.
@@ -26,20 +27,26 @@ async function flush(why) {
 
 function open(k) {
   if (cur) close();
-  Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = '';
+  Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
   let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); cur = G.make(null, api); }
   $('game').style.setProperty('--a', G.accent);
-  $('shop').innerHTML = cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('');
+  $('shop').innerHTML = (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('');
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
   $('hud').innerHTML = cur.hud().map(t => `<span>${t}</span>`).join('');
   const h = cur.hint(); if ($('hint').textContent !== h) $('hint').textContent = h;
+  if (cur.journal) { const all = cur.journal().flatMap(q => q[1]); $('jb').textContent = `Journal ${all.filter(q => q[2]).length}/${all.length}`; }
   const unit = { crumbs: 'crumbs', funk: 'blue', treats: 'treats', coins: 'coins', cash: 'sq ft' };
   for (const it of cur.shop) { const b = $('b-' + it.id), m = maxed(cur, it), can = canBuy(cur, it); b.hidden = !!(it.show && !it.show() && !lvl(cur, it.id)); b.className = can ? 'can' : m ? 'max' : ''; b.setAttribute('aria-disabled', !can);
     b.children[1].textContent = m ? 'Max' : `${fmt(costOf(cur, it))} ${unit[it.cur]}`; b.children[2].textContent = it.desc(); }
 }
-$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.j) return journal(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+function journal() {
+  $('jl').textContent = ''; for (const [h, list] of cur.journal()) { const e = document.createElement('h3'); e.textContent = h; $('jl').append(e); for (const [d, t, ok] of list) { const p = document.createElement('p'); if (d && ok) { const b = document.createElement('b'); b.textContent = d + '. '; p.append(b); } p.append(ok ? t : '???'); $('jl').append(p); } }
+  cur.ptr.down = false; $('jr').showModal();
+}
+$('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
 const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
 function close() { save(); flush('back to menu'); cur = null; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
@@ -57,7 +64,7 @@ function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(dev
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }

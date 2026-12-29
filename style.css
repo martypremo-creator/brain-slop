@@ -25,6 +25,8 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #1769ff;outline-of
 #hud{flex:1;display:flex;flex-wrap:wrap;gap:6px}
 #hud span{background:var(--ink);color:var(--paper);border-radius:10px;padding:6px 11px;font-weight:800;font-variant-numeric:tabular-nums}
 #hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--paper);border-radius:12px;padding:9px 15px;width:max-content;max-width:90%;text-align:center;pointer-events:none}
+#story{position:absolute;left:14px;bottom:14px;width:min(330px,calc(100% - 28px));background:#fff;border-radius:6px 18px 18px 18px;padding:15px 17px;box-shadow:0 6px 0 #2b1a1055;z-index:2}#story b{font:800 19px Sniglet,sans-serif}#story p{margin:6px 0 12px}#story button{background:var(--a)}
+#jl{max-height:55vh;overflow-y:auto}#jl h3{font-size:19px;margin:14px 0 4px}#jl p{margin:0 0 8px}
 #hint:empty{display:none}
 #toasts{position:absolute;left:0;right:0;top:74px;display:grid;justify-items:center;gap:6px;pointer-events:none}
 #toasts p{margin:0;background:var(--a);border-radius:12px;padding:9px 16px;font-weight:800;max-width:90%;animation:in .25s}
@@ -36,7 +38,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #1769ff;outline-of
 #shop button.can{background:var(--a)}
 #shop button:not(.can){cursor:default}
 #shop button.max i{opacity:.7}
-#shop button.can[data-t]{background:var(--ink);color:var(--paper);text-align:center;display:block}
+#shop button.can:is([data-t],[data-j]){background:var(--ink);color:var(--paper);text-align:center;display:block}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;width:min(440px,92vw)}
 dialog::backdrop{background:#2b1a10b0}
 dialog h2{font-size:27px;margin-bottom:12px}
