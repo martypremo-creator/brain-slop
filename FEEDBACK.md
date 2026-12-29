@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.21
+
+- "in denver do the building still light if i circle them ingrass?", "i think some sort of pgress with the buildsing is fun": every real building wakes up now, not just eight. Turf 15% of the two-foot strip around one and the porch light comes on, half and the windows follow, 90% and flowers come up out front. Lights fade up over a few seconds.
+- Coins go by the size of the building, with a little extra at 5, 10, 25, 50, 100 lit and so on. Landmarks count too, from the grass around their bare ground.
+- Lights already on stay on. New test/wake.js.
+
 ## 0.0.20
 
 - "i really need you to dive into data and figure out how to parse it or pull as needed": any town now loads its real streets, buildings, water, trees, town line and hills a few seconds after you arrive, straight from Overture Maps. Denver carries on past its old edge.
@@ -11,7 +17,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 ## 0.0.19
 
 - "yard pros are hard borken": they only knew about a handful of buildings, and froze when a real wall stood between them and one far away. Now they take the nearest building wherever they are hired, go all the way around it, then on to the next. Yard pros already hired start working on their own.
-- New test/crew.js hires every kind of helper in two towns, near and far, and fails if anyone stands around.
+- Nobody gets stuck behind a building any more. New test/crew.js hires every kind of helper in two towns, near and far, and fails if anyone stands around.
 
 ## 0.0.18
 
