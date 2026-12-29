@@ -12,7 +12,7 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 | Pop Goes Everything | Tap one kernel and start a chain reaction. | `js/popcorn.js` |
 | Lawn, the Whole Planet | Grass over real coastlines and borders, from one square foot up. | `js/lawn.js` |
 
-Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a wheel. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the wheel by itself; add a drawing for it to `ART`.
+Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
 ## Feedback loop
 
@@ -40,6 +40,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
+- `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills` or `world` to run one part.
 
 ## Real maps anywhere

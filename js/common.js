@@ -108,6 +108,16 @@ function buy(g, it) {
 }
 // Tiny generated chiptunes, one per game. No audio files. Layers join in as you progress.
 const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
+  // What plays while you lay sod: the same slow afternoon, seven ways. Which one comes next is left to chance.
+  PIECES: [
+    { root: 55, ch: [0, 5, 0, 7], pad: [12, 16, 19], sc: [0, 2, 4, 7, 9], up: 24, every: 8, odds: .2, run: 3, gap: 2, ring: 1.6, voice: 'triangle', v: .035 }, // the first one
+    { root: 50, ch: [0, 9, 5, 7], pad: [12, 19, 24], sc: [0, 4, 7, 9, 11], up: 24, every: 16, odds: .42, run: 4, gap: 3, ring: 3.2, voice: 'sine', v: .04, follow: 0 },
+    { root: 57, ch: [0, 5, 3, 5], pad: [7, 12, 15], sc: [0, 3, 5, 7, 10], up: 12, every: 16, odds: .34, run: 3, gap: 4, ring: 2.8, voice: 'triangle', v: .034 },
+    { root: 52, ch: [0, 7, 5, 0], pad: [12, 16, 23], sc: [0, 2, 4, 7, 9], up: 36, every: 12, odds: .24, run: 5, gap: 1, ring: 1.3, voice: 'sine', v: .024, down: true },
+    { root: 53, ch: [0, 2, 0, 5], pad: [12, 18, 19], sc: [0, 2, 4, 6, 7, 11], up: 24, every: 16, odds: .4, run: 3, gap: 4, ring: 3.4, voice: 'sine', v: .036, bell: true },
+    { root: 48, ch: [0, 5, 9, 7], pad: [12, 19, 28], sc: [0, 2, 4, 7, 9], up: 24, every: 32, odds: .7, run: 6, gap: 2, ring: 2.2, voice: 'triangle', v: .03, follow: 1 },
+    { root: 55, ch: [0, 10, 5, 0], pad: [12, 16, 22], sc: [0, 2, 4, 5, 7, 10], up: 12, every: 16, odds: .3, run: 4, gap: 3, ring: 2.4, voice: 'triangle', v: .036, down: true },
+  ],
   SONGS: {
     menu: { bpm: 96, root: 57, ch: [0, 5, 3, 7], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 3 },
     cheese: { bpm: 112, root: 55, ch: [0, 9, 5, 7], sc: [0, 2, 4, 7, 9], lead: 'square', seed: 11 },
@@ -127,10 +137,11 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
     if (!this.out) { this.out = a.createGain(); this.out.gain.value = 1.5; const k = a.createDynamicsCompressor(); this.out.connect(k).connect(a.destination); }
     if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
     while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
-      if (s.sun) { // an afternoon outdoors: a light breeze, birds, and a few plucked notes with long gaps
+      if (s.sun) { // an afternoon outdoors: a light breeze, birds, and a few plucked notes with long gaps. A different piece every few minutes, with a quiet spell in between.
+        if (this.piece == null || t > this.turn) { const was = this.piece; do this.piece = Math.random() * this.PIECES.length | 0; while (this.piece === was); if (was != null) this.hush = t + 14; this.turn = t + 210 + Math.random() * 120; }
         if (Date.now() < (this.rest || 0)) continue;
-        if (i % 64 === 0) { for (const n of [12, 16, 19]) this.pad(t, s.root + s.ch[(i >> 6) % 4] + n, 11, .011, 4); this.breeze(t, 13); }
-        if (i % 8 === 0 && Math.random() < .2) { const n = Math.random() * 4 | 0; [0, 1, 2].slice(0, 1 + Math.random() * 3 | 0).forEach(k => this.note(t + k * six * 2, s.root + 24 + s.sc[(n + k) % 5] + (n + k > 4 ? 12 : 0), 1.6, 'triangle', .035)); }
+        const P = this.PIECES[this.piece]; if (i % 64 === 0) { if (t > (this.hush || 0)) for (const n of P.pad) this.pad(t, P.root + P.ch[(i >> 6) % P.ch.length] + n, 11, .011, 4); this.breeze(t, 13); } if (t < (this.hush || 0)) { if (i % 16 === 5 && Math.random() < .3) this.bird(t); continue; }
+        if (i % P.every === 0 && Math.random() < P.odds) { const n = Math.random() * 4 | 0, L = P.sc.length; for (let k = 0, m = 1 + Math.random() * P.run | 0; k < m; k++) { const j = P.down ? n + m - k : n + k, at = t + k * six * P.gap, f = P.root + P.up + P.ch[(i >> 6) % P.ch.length] * (P.follow || 0) + P.sc[j % L] + 12 * (j / L | 0); this.note(at, f, P.ring, P.voice, P.v); if (P.bell) this.note(at, f + 12, P.ring * .6, 'sine', P.v * .4); } }
         if (i % 16 === 5 && Math.random() < .3) this.bird(t); continue; }
       if (s.amb) { // slow air instead of a tune: a held chord, and now and then one far note
         if (i % 32 === 0) for (const n of this.dark ? [-12, -5.9] : [0, 7, 14]) this.pad(t, s.root + s.ch[(i >> 5) % 4] + n, 9, this.dark ? .06 : .035 + .02 * this.heat);
