@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.18';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.19';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
@@ -61,7 +61,7 @@ function shop() {
   for (const it of cur.shop) { const b = $('b-' + it.id), m = maxed(cur, it), can = canBuy(cur, it); b.hidden = !!(it.show && !it.show() && !lvl(cur, it.id)); b.className = can ? 'can' : m ? 'max' : ''; b.setAttribute('aria-disabled', !can);
     b.children[1].textContent = m ? 'Max' : fmt(costOf(cur, it)) + (Ring.on ? '' : ' ' + unit[it.cur]); b.children[2].textContent = it.desc(); }
 }
-$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.u) return update(); if (b.dataset.r) { cur.ptr.down = false; $('rt').textContent = `Start ${GAMES[id].title} over?`; return $('rs').showModal(); } if (b.dataset.j) return journal(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.u) return update(); if (b.dataset.r) { cur.ptr.down = false; $('rt').textContent = `Start ${GAMES[id].title} over?`; return $('rs').showModal(); } if (b.dataset.j) return journal(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (!b.dataset.i) return; if (buy(cur, cur.shop[b.dataset.i])) { mark('buys', cur.shop[b.dataset.i].id); Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
 function journal() {
   $('jl').textContent = ''; for (const [h, list] of cur.journal()) { const e = document.createElement('h3'); e.textContent = h; $('jl').append(e); const missing = list.filter(q => !q[2]).length; for (const [d, t, ok] of [...list.filter(q => q[2]), ...(missing ? [['', `${missing} more to find.`, true]] : [])]) { const p = document.createElement('p'); if (d && ok) { const b = document.createElement('b'); b.textContent = d + '. '; p.append(b); } p.append(ok ? t : '???'); $('jl').append(p); } }
   cur.ptr.down = false; $('jr').showModal();

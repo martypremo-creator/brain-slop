@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.19
+
+- "yard pros are hard borken": they only knew about a handful of buildings, and froze when a real wall stood between them and one far away. Now they take the nearest building wherever they are hired, go all the way around it, then on to the next. Yard pros already hired start working on their own.
+- New test/crew.js hires every kind of helper in two towns, near and far, and fails if anyone stands around.
+
 ## 0.0.18
 
 - "i need a fucking crew though omg", "are neighbor kids my only thing": one hire now brings four people who lay a strip eight feet wide, side by side. Another crew for every 10,000 sq ft of grass, up to 12. A yard pro and a sod cutter can be hired too.

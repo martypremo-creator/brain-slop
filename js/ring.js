@@ -38,15 +38,15 @@ function ring(c, R, n, h, upto, t) {
 }
 function frame(t) {
   if (!cur) return; requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); if (dt < .03) return; last = t;
-  const q = target(), f = q ? Math.min(1, cur.s.laid / q[0]) : 0, c = cur.s.coins; fill += (f - fill) * Math.min(1, dt * 1.6); if (Math.abs(f - fill) < .0005) fill = f;
+  const q = target(), f = q ? Math.min(1, cur.s.laid / q[0]) : 0, c = cur.s.coins; fill += (f - fill) * Math.min(1, dt * 1.6); if (Math.abs(f - fill) < .0005 || still.matches) fill = f;
   if (c > coins + .5) puff = Math.min(1, puff + dt * 3); else puff = Math.max(0, puff - dt); coins += (c - coins) * Math.min(1, dt * 7); if (Math.abs(c - coins) < 1) coins = c; put($('rcoins'), fmt(coins));
-  const T = still.matches ? 0 : t / 1000; if (still.matches) puff = 0; const small = innerWidth < 700, S = $('rsmall').clientWidth; ring($('rsmall'), S / 2 - 24, 96, S < 150 ? 14 : 17, fill, T); if (open()) { const B = $('rbig').clientWidth; ring($('rbig'), B / 2 - 32, 250, small ? 15 : 22, fill, T); }
+  const T = still.matches ? 0 : t / 1000; if (still.matches) puff = 0; const small = innerWidth <= 700, S = $('rsmall').clientWidth; ring($('rsmall'), S / 2 - 24, 96, S < 150 ? 14 : 17, fill, T); if (open()) { const B = $('rbig').clientWidth; ring($('rbig'), B / 2 - 32, 250, small ? 15 : 22, fill, T); }
 }
 const open = () => $('game').classList.contains('open');
 const shown = () => cur.shop.filter(it => !$('b-' + it.id).hidden).sort((a, b) => PEOPLE.includes(b.id) - PEOPLE.includes(a.id));
 
 function place() { // spread whatever is for sale evenly around the big ring
-  const W = $('stage').clientWidth, H = $('stage').clientHeight, small = W < 700, L = shown(), key = [W, H, ...L.map(q => q.id)].join(); if (key === order || !W) return; order = key;
+  const W = $('stage').clientWidth, H = $('stage').clientHeight, small = W <= 700, L = shown(), key = [W, H, ...L.map(q => q.id)].join(); if (key === order || !W) return; order = key;
   const size = small ? Math.min(58, H * .085) : Math.min(84, H * .11), ry = small ? Math.min(H * .25, 230) : Math.min(H * .355, 330), rx = small ? W / 2 - size / 2 - 8 : Math.min(ry * 1.14, (W - 250 - size) / 2 - 12), R = small ? Math.min(rx, ry) - size * .5 - 20 : Math.min(rx, ry) - size * .5 - Math.min(62, H * .077), cx = small ? W / 2 : Math.min(W / 2, W - 246 - rx - size / 2), cy = small ? ry + size * .5 + 26 : H / 2, st = $('shop').style;
   st.setProperty('--cx', cx + 'px'); st.setProperty('--cy', cy + 'px'); st.setProperty('--R', R + 'px'); st.setProperty('--size', size + 'px'); st.setProperty('--foot', cy + ry + size * .5 + 26 + 'px');
   const lead = L.filter(q => PEOPLE.includes(q.id)).length; L.forEach((it, i) => { const a = (i - (lead - 1) / 2) / L.length * 6.28318 - 1.5708, b = $('b-' + it.id); b.style.left = cx + Math.cos(a) * rx + 'px'; b.style.top = cy + Math.sin(a) * ry + 'px'; });
