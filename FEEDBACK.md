@@ -2,6 +2,15 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.26
+
+From a walk down Colfax and Broadway in Denver:
+
+- "there an occasional weird grass tear", "It's when I turn", "screen tearing going on the buildings too": two causes found. Turning beside a building swung the camera through the wall for a moment, so walls and grass were sliced open. The camera now never enters a wall. Also, every few hundred feet the grass picture sat in the wrong place for a fraction of a second. Both have a test now (`test/steady.js`).
+- "You got trees in the road": real trees and lamps that land on a street are moved to the curb, or left out if there is no curb near. The streets are drawn a little wider than some really are.
+- "I can't look up": right-drag now goes all the way up, for towers and the sky.
+- "which way is souuth lol": a small compass, top left.
+
 ## 0.0.25
 
 From an hour of play in Bloomfield, Glenwood, Basalt, Las Vegas, Cancun, Tulum, New York and Paris:
