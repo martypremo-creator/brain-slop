@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.16
+
+- **"oof that character model is harsh"** A small storybook gardener instead: big straw hat, coat, scarf and boots. The kids match, smaller.
+- **"lol whats with the chair" ... "not on this one"** No more chairs here. Nobody Home keeps its own.
+
 ## 0.0.15
 
 - **"honestly i think real mpas and real zones are crticial"** Denver is real now: about 4,000 feet around Colfax and Pearl, with its streets, paths, 1,348 buildings, street trees and lamps, the Capitol, the Cathedral and the Molly Brown House, downtown and the mountains to the west. The city line shows from high up.
