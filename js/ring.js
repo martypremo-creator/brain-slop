@@ -72,7 +72,7 @@ window.Ring = {
   stop() { if (!cur) return; cur = null; document.body.classList.remove('ring'); $('game').classList.remove('open'); $('top').append($('pane'), $('mute'), $('snd'), $('rate')); $('top').prepend($('back')); $('pane').textContent = ''; $('pane').removeAttribute('aria-label'); $('pane').removeAttribute('aria-expanded'); put($('barb'), 'Update now'); },
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
-    put($('rtown').lastChild, !s.town ? 'All dirt so far. Pick a town.' : `${num(s.laid)} sq ft${q ? `, next ${q[1]}` : ' of grass'}`);
+    put($('rtown').lastChild, !s.town ? 'All dirt so far. Pick a town.' : q ? `${num(s.laid)} of ${num(q[0])} sq ft, ${q[1]}` : `${num(s.laid)} sq ft of grass`);
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }

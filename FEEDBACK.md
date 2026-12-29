@@ -2,6 +2,19 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.23
+
+"you should spend some time reviewing the game yourself and upodate as needed". Played new and long saves in several towns, and fixed:
+
+- Backing up to a building put the camera inside the bricks. Now it climbs and looks down over your head, and roofs right above you open up.
+- Two crews hired in one spot stood on top of each other. Now each takes the next plot over, and everyone still comes when called.
+- New hires start beside you and walk to their ground. Nobody can start inside a wall, squeeze between two touching buildings, or come back from a reload somewhere they weren't.
+- Finds and lights paid 1.5 times more for every finished town, which ran away to absurd numbers without a map connection. They now grow by a steady amount.
+- The first whole crew costs 800, a yard pro 500 and a sod cutter 1,600.
+- A new town waits for its real map before you land, up to nine seconds, instead of swapping out made-up houses around you.
+- People are drawn as a few pieces instead of forty, so a big crew costs about a quarter as much to draw.
+- Lost things on the ground are solid objects with shadows. The ring says how far along you are: 201 of 320 sq ft, a school bus.
+
 ## 0.0.22
 
 - "ui looks like trasdh btw", "i know ive said that", "but its terrible": a whole new screen for Turf the Planet, in the look Marty picked. A small ring of grass holds the coins. Click it, or press E, and it opens into a wheel for hiring and upgrades. The other games keep the old screen.
