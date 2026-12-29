@@ -65,7 +65,7 @@ GAMES.popcorn = { title: 'Pop Goes Everything', blurb: 'Tap one kernel. Watch it
       hud: () => [`${fmt(s.coins)} coins`, `${PANS[s.pan][0]}`, `${Math.round(pop / ks.length * 100)}% popped`, `Good batches ${Math.min(s.good, NEED)}/${NEED}`],
       hint: () => st === 'ready' ? s.batches < 3 ? 'Tap a kernel to start the chain. Pop 90% for a good batch.' : '' : taps > 0 && st === 'go' ? `${taps} tap${taps > 1 ? 's' : ''} left` : '',
       stats: () => ({ minutes: +(s.t / 60).toFixed(1), pan: PANS[s.pan][0], batches: s.batches, prizes: s.prizes.length, words: s.heard.length, popped: s.popped, won: s.won, lv: s.lv }),
-      down(x, y) { tap((x - view[0] / 2) / scale, (y - view[1] / 2) / scale); if (st === 'done' && idle > .3) idle = 9; },
+      down(x, y) { tap((x - view[0] / 2) / scale, (y - view[1] / 2 - 32) / scale); if (st === 'done' && idle > .3) idle = 9; },
       journal: () => [['Last words of the unpopped', WORDS.flatMap((w, p) => w.map((t, i) => [PANS[p][0], t, s.heard.includes(p * 10 + i)]))], ['Prizes from the bottom of the bag', PRIZES.map(([id, t]) => ['', t, s.prizes.includes(id)])]],
       step(dt) {
         s.t += dt; shake *= Math.exp(-dt * 9); let live = shards.length;
@@ -76,16 +76,16 @@ GAMES.popcorn = { title: 'Pop Goes Everything', blurb: 'Tap one kernel. Watch it
         if (lvl(g, 'auto') && !live && st !== 'done' && taps > 0 && (auto += dt) > .9) { auto = 0; const a = Math.random() * 6.283, d = Math.random() * RAD() * .5; tap(Math.cos(a) * d, Math.sin(a) * d); }
       },
       draw(x, w, h) {
-        view = [w, h]; const R = RAD(); scale = Math.min(w, h - 70) / (R * 2 + 14); x.imageSmoothingEnabled = false;
+        view = [w, h]; const R = RAD(); scale = Math.min(w, h - 76) / (R * 2 + 14); x.imageSmoothingEnabled = false;
         x.fillStyle = '#d93a2b'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8503f'; for (let i = 0; i < w; i += 96) x.fillRect(i, 0, 48, h);
-        x.save(); x.translate(w / 2 + (Math.random() - .5) * shake, h / 2 + (Math.random() - .5) * shake); x.scale(scale, scale);
+        x.save(); x.translate(w / 2 + (Math.random() - .5) * shake, h / 2 + 32 + (Math.random() - .5) * shake); x.scale(scale, scale);
         x.fillStyle = '#3b3a40'; x.beginPath(); x.arc(0, 0, R + 4, 0, 7); x.fill(); x.fillStyle = '#55535c'; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
-        for (const k of ks) if (k.p < 2) put(x, LOOK[k.type], k.x + (k.p ? (Math.random() - .5) * 1.6 : 0), k.y, k.big ? 2 : 1, 1, 1, k.r);
         for (const k of ks) if (k.p === 2) put(x, k.type === CARAMEL ? 'popc' : k.r > 3 ? 'pop1' : 'pop2', k.x, k.y, (k.big ? 3 : 1.45) * (1 + .7 * Math.max(0, 1 - k.t * 6)), 1, 1, k.r);
+        for (const k of ks) if (k.p < 2) put(x, LOOK[k.type], k.x + (k.p ? (Math.random() - .5) * 1.6 : 0), k.y, k.big ? 2 : 1, 1, 1, k.r);
         x.fillStyle = '#ffd65c'; for (const b of shards) x.fillRect(b[0] - .9, b[1] - .9, 1.8, 1.8);
         x.restore();
         if (say && idle > .5) { // the survivor speaks
-          const [k, t] = say, X = clamp(w / 2 + k.x * scale, 20, w - 20), Y = h / 2 + k.y * scale, bw = Math.min(300, w - 30); x.font = '800 17px Nunito, sans-serif'; x.textAlign = 'left'; const ls = ['']; for (const q of t.split(' ')) { const l = ls[ls.length - 1]; if (x.measureText(l + ' ' + q).width > bw - 32 && l) ls.push(q); else ls[ls.length - 1] = l ? l + ' ' + q : q; }
+          const [k, t] = say, X = clamp(w / 2 + k.x * scale, 20, w - 20), Y = h / 2 + 32 + k.y * scale, bw = Math.min(300, w - 30); x.font = '800 17px Nunito, sans-serif'; x.textAlign = 'left'; const ls = ['']; for (const q of t.split(' ')) { const l = ls[ls.length - 1]; if (x.measureText(l + ' ' + q).width > bw - 32 && l) ls.push(q); else ls[ls.length - 1] = l ? l + ' ' + q : q; }
           const bh = ls.length * 23 + 22, bx = clamp(X - bw / 2, 12, w - bw - 12), up = Y - bh - 30 > 70, by = up ? Y - bh - 26 : Y + 26; put(x, LOOK[k.type], X, Y, Math.max(4, scale), 1, 1, Math.sin(idle * 9) * .15);
           x.fillStyle = '#fff'; x.beginPath(); x.roundRect(bx, by, bw, bh, 14); x.moveTo(X - 9, up ? by + bh - 1 : by + 1); x.lineTo(X, up ? Y - 16 : Y + 16); x.lineTo(X + 9, up ? by + bh - 1 : by + 1); x.fill(); x.fillStyle = '#2b1a10'; ls.forEach((l, i) => x.fillText(l, bx + 16, by + 29 + i * 23)); }
         if (floats[0] && !(say && idle > .5)) { x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 10; x.strokeStyle = '#2b1a10'; x.fillStyle = '#fff'; x.font = '800 44px Sniglet, sans-serif'; x.strokeText(floats[0][0], w / 2, h / 2); x.fillText(floats[0][0], w / 2, h / 2); x.fillStyle = '#ffd65c'; x.font = '800 32px Sniglet, sans-serif'; x.strokeText(floats[0][1], w / 2, h / 2 + 42); x.fillText(floats[0][1], w / 2, h / 2 + 42); }

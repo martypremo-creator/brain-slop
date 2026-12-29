@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'turf-1';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.2';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -53,8 +53,9 @@ const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
 function close() { save(); flush('back to menu'); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
-let snd = load('snd') ?? 0; const setSnd = () => { Music.on = snd === 0; Sfx.on = snd < 2; $('mute').textContent = ['Music on', 'Music off', 'Muted'][snd]; };
-$('mute').onclick = () => { snd = (snd + 1) % 3; store('snd', snd); setSnd(); Sfx.wake(); }; setSnd(); Music.play('menu');
+// Music starts off. It has its own switch, apart from the sound effects.
+let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
+for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD; }); setSnd(); Music.play('menu');
 
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; if (log) log.presses++; cur.down?.(cur.ptr.x, cur.ptr.y); };

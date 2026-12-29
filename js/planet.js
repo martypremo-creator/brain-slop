@@ -33,7 +33,7 @@ Object.assign(SPR, {
   opera: ['....w.....', '.w..ww..w.', '.ww.www.ww', '.wwwwwwwww', 'wwwwwwwwww', 'gggggggggg'], temple: ['....y....', '...www...', '..wwwww..', '..wwwww..', 'w.wwkww.w', 'w.wkkkw.w', 'wwwkkkwww'],
   wall: ['g.g.g.g.g.', 'gggggggggg', 'gGggGggGgg', 'gggggggggg', 'ggGggGggGg'], peak: ['....w....', '...www...', '..wwwww..', '..gwgwg..', '.ggggggg.', 'ggggggggg'],
   monster: ['.nn.......', 'nknn......', '..nn..nn..', '..nn.nnnn.', '..nnnnnnnn', 'uuuuuuuuuu'], rock: ['...rrrrr..', '.rrRrrRrr.', 'rrrRrrRrrr', 'RRRRRRRRRR'], penguin: ['..kkk..', '.kwkwk.', '.kkykk.', '.kwwwk.', 'kkwwwkk', '.kwwwk.', '..y.y..'] });
-Music.SONGS.planet = { bpm: 88, root: 52, ch: [0, 7, 9, 5], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 71 };
+Music.SONGS.planet = { bpm: 88, root: 52, ch: [0, 7, 9, 5], sc: [0, 2, 4, 7, 9], lead: 'sine', seed: 71, amb: true };
 const dirOf = (la, lo) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.sin(la * RAD), -Math.cos(la * RAD) * Math.sin(lo * RAD)];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const between = (a, b, t) => { const w = Math.acos(clamp(dot(a, b), -1, 1)); if (w < 1e-5) return b; const s = Math.sin(w), p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return [a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q]; };
@@ -50,7 +50,7 @@ function kernels() {
   return K = { n, p, kind, head, next, ctry, size };
 }
 
-GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare. You have three seeds.', accent: '#7bcf4a', big: true,
+GAMES.planet = { title: 'Turf the Planet', blurb: 'All the land on Earth is bare. You have three seeds. Work in progress.', accent: '#7bcf4a', big: true,
   poster(x, w, h, t) {
     x.fillStyle = '#191338'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff3d0'; for (let i = 0; i < 90; i++) x.fillRect((i * 7919 % 997) / 997 * w, (i * 104729 % 991) / 991 * h, 2, 2); const R = Math.min(h * .43, w * .4), cx = w > 640 ? w * .68 : w / 2, cy = w > 640 ? h * .5 : h * .36;
     x.fillStyle = '#6fb7e055'; x.beginPath(); x.arc(cx, cy, R * 1.05, 0, 7); x.fill(); globeArt(x, cx, cy, R, 18, -95 + t * 8);

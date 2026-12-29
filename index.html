@@ -4,16 +4,16 @@
 <meta name="claude:search" content="Brain Slop is a small set of silly incremental games. The main one, Turf the Planet, covers a spinning 3D Earth in grass: plant seeds, set off spreading chains, hire kids, and notice what the grass will not cover. Also a popcorn chain-reaction game and earlier sketches with mice, a dog and a flat lawn.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Sniglet:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=0.0.2"></head>
 <body>
 <main id="menu">
-  <header><h1>Brain Slop</h1><p>Turf the planet, pop some corn, or poke at the older sketches.</p></header>
+  <header><h1>Brain Slop</h1><p>Turf the planet, pop some corn, or poke at the older sketches.</p><p class="ver"></p></header>
   <div id="cards"></div>
 <p id="credit">Map data: Natural Earth. Up close, the ground is made up.<span id="lognote" hidden> A play log (what you buy, when, and where you stop) is saved with this page to help tune the games.</span></p></main>
 <section id="game" hidden>
   <div id="stage"><canvas id="cv"></canvas>
-    <div id="top"><button id="back">Back</button><div id="hud"></div><button id="mute">Music on</button><button id="rate">Rate it</button></div>
-    <div id="hint"></div><div id="story" hidden role="status"><b id="nt"></b><p id="np"></p><button id="nx">Okay</button></div><div id="toasts" aria-live="polite"></div>
+    <div id="top"><button id="back">Back</button><div id="hud"></div><button id="mute">Music off</button><button id="snd">Sound on</button><button id="rate">Rate it</button></div>
+    <div class="ver"></div><div id="hint"></div><div id="story" hidden role="status"><b id="nt"></b><p id="np"></p><button id="nx">Okay</button></div><div id="toasts" aria-live="polite"></div>
   </div>
   <aside id="shop"></aside>
 </section>
@@ -29,13 +29,13 @@
 </form></dialog>
 <dialog id="jr"><h2>Journal</h2><div id="jl"></div><div class="row end"><button class="go" id="jx">Back to it</button></div></dialog>
 <dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
-<script src="js/common.js"></script>
-<script src="js/cheese.js"></script>
-<script src="js/dog.js"></script>
-<script src="js/popcorn.js"></script>
-<script src="js/world.js"></script>
-<script src="js/lawn.js"></script>
-<script src="js/three.min.js"></script>
-<script src="js/planet.js"></script>
-<script src="js/shell.js"></script>
+<script src="js/common.js?v=0.0.2"></script>
+<script src="js/cheese.js?v=0.0.2"></script>
+<script src="js/dog.js?v=0.0.2"></script>
+<script src="js/popcorn.js?v=0.0.2"></script>
+<script src="js/world.js?v=0.0.2"></script>
+<script src="js/lawn.js?v=0.0.2"></script>
+<script src="js/three.min.js?v=0.0.2"></script>
+<script src="js/planet.js?v=0.0.2"></script>
+<script src="js/shell.js?v=0.0.2"></script>
 </body></html>

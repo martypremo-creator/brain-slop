@@ -112,11 +112,15 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
     this.mel = Array.from({ length: 32 }, (_, i) => r() < (i % 4 === 0 ? .85 : i % 2 === 0 ? .5 : .16) ? r() * 5 | 0 : -1); for (let i = 16; i < 28; i++) this.mel[i] = this.mel[i - 16]; },
   note(t, midi, d, type, v) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02); },
+  pad(t, midi, d, v, up = 3) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = 440 * 2 ** ((midi - 69) / 12); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + up); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .05); },
   tick() {
     const a = Sfx.ac, s = this.song; if (!a || a.state !== 'running' || !s || !this.on || document.hidden) { this.next = 0; return; }
     if (!this.out) { this.out = a.createGain(); this.out.gain.value = 1.5; const k = a.createDynamicsCompressor(); this.out.connect(k).connect(a.destination); }
     if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
     while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
+      if (s.amb) { // slow air instead of a tune: a held chord, and now and then one far note
+        if (i % 32 === 0) for (const n of this.dark ? [-12, -5.9] : [0, 7, 14]) this.pad(t, s.root + s.ch[(i >> 5) % 4] + n, 9, this.dark ? .06 : .035 + .02 * this.heat);
+        if (!this.dark && i % 8 === 4 && Math.random() < .3) this.pad(t, s.root + 24 + s.sc[Math.random() * 5 | 0], 3.5, .025, .4); continue; }
       if (q % 8 === 0 || q === 6) { this.note(t, s.root - 12 + c, .28, 'triangle', .2); this.note(t, s.root + c, .16, 'triangle', .09); } // the octave up is for small speakers
       if (this.heat > .12 && q % 4 === 2) for (const n of [0, 7, 12]) this.note(t, s.root + 12 + c + n, .12, 'sine', .06);
       if (this.heat > .4 && q % 2) this.note(t, 100 + i % 3, .025, 'square', .012);

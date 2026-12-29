@@ -2,7 +2,13 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## turf-1
+## 0.0.2
+
+**"the music is making me want to die"** Music is off unless you turn it on, with its own button. The planet gets slow ambient sound instead of a tune.
+
+**Popcorn (poc-4): Tickled. "grows way out of control", things get small, buttons get buried, "100% on first click almost every time".** The pan now sits below the top bar, unpopped kernels draw on top, and bought-out upgrades fold away. Tuning so the early game's choices last is next.
+
+Every game shows its version number.
 
 One main game now: **Turf the Planet**, a 3D Earth covered in grass. Pop Goes Everything stays as its own game.
 
