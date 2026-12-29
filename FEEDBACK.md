@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.11
+
+- **"it lost all my stuff first off"** Versions before 0.0.8 threw a town's grass away when you left. The Glenwood squares held in the Nobody Home copy are put back, and lost towns are filled back to at least the number of squares the total says were laid there. Every game's save is now copied aside before a new version touches it (`slop.<game>.before`).
+- **"i dont think a town is finished by buildings it by landmass on a map"** Grass around the houses now only means every light is on. Finishing a town by its real land area comes with the real map data.
+- Arriving in a town no longer puts a roof between the camera and you.
+
 ## 0.0.10
 
 - **"im not clicking my next town btw its just kinda happening"** The last press you made while laying sod was still remembered when the view reached space, and counted as clicking a town. Zooming in could also land you somewhere new. Now only a click made in space picks a town, it asks first, and scrolling in always brings you home.

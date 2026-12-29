@@ -1,9 +1,11 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.10';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.11';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
+const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
+// The first time a new version opens a save, the old one is set aside untouched.
+const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) localStorage.setItem('slop.' + k + '.before', raw); localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 // Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
@@ -38,7 +40,7 @@ async function flush(why) {
 function open(k) {
   if (cur) close();
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
-  let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
+  keep(k); let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
   $('game').style.setProperty('--a', G.accent);
   $('shop').innerHTML = (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
