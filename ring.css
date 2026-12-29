@@ -1,0 +1,76 @@
+/* Turf the Planet's screen. Everything is scoped to body.ring, so the other games keep theirs. */
+body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1}
+.ring :is(button,h1,h2,h3,input,textarea,.ver,#place){font-family:Fraunces,Georgia,serif}
+.ring #game{color:var(--cream);font-weight:500;font-variant-numeric:lining-nums;display:block!important;position:relative}
+.ring #stage{height:100%}
+.ring #stage::after{content:'';position:absolute;left:0;bottom:0;width:620px;max-width:100%;height:330px;pointer-events:none;background:radial-gradient(75% 95% at 10% 94%,rgba(var(--dusk),.82),rgba(var(--dusk),.45) 50%,rgba(var(--dusk),0))}
+.ring #game :is(#hud,#place){display:none}
+.ring #game button{background:none!important;color:var(--cream);border-radius:0;font-weight:500}
+.ring #game :is(#rtown,#hint,#toasts,#rtrips,.ver,#shop){text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
+.ring :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ring #top{position:static;display:block}
+/* the small ring */
+.ring #game #pane{position:absolute;z-index:6;left:16px;bottom:18px;width:178px;height:178px;padding:0;border-radius:50%;display:block}
+#pane canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring #pane::before{content:'';position:absolute;inset:20px;border-radius:50%;opacity:0;transition:opacity 1.2s;background:radial-gradient(rgba(255,195,106,.42),rgba(255,195,106,0) 70%)}.ring #pane.buy::before{opacity:1}
+#pane>span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;text-shadow:0 1px 4px rgb(var(--dusk))}
+#pane b{font-weight:500;font-size:28px;line-height:1;font-variant-numeric:lining-nums tabular-nums}.coin{width:24px;height:24px;display:block;flex:none}
+#rtown,#rsod,#rtrips{display:none}
+.ring #rtown{display:block;position:absolute;z-index:5;left:212px;bottom:66px;pointer-events:none}
+#rtown b{display:block;font-size:44px;line-height:1.05;font-weight:500;font-style:italic}#rtown span{display:block;font-size:18px;margin-top:4px}
+.ring #rtrips{display:block;position:absolute;z-index:6;right:22px;top:14px;font-size:20px;font-style:italic;padding:8px 6px}
+.ring #stage .ver{left:auto;right:28px;bottom:16px;font-size:15px;font-weight:500;color:var(--cream);z-index:5}
+.ring #rsod{display:flex;gap:5px;position:absolute;right:28px;bottom:48px;z-index:4;pointer-events:none}
+#rsod i{width:16px;height:9px;border-radius:2px 2px 1px 1px;border:1px solid rgba(255,244,220,.55);opacity:.75}#rsod i.on{opacity:1;border-color:#d9f59a;background:linear-gradient(#b4e35a 0 50%,#7a4a2b 50%)}
+.ring #hint{left:50%;bottom:auto;top:26px;background:radial-gradient(closest-side,rgba(var(--dusk),.62),rgba(var(--dusk),0));padding:18px 70px;font-size:20px;font-style:italic;max-width:min(960px,96vw);color:var(--cream)}
+.ring #toasts{top:112px}.ring #toasts p{background:none;color:var(--gold);font-weight:500;font-size:25px;padding:0;animation:rin .5s}
+@keyframes rin{from{transform:translateY(10px);opacity:0}}
+/* the wheel */
+.ring #game #shop{display:none;position:absolute;inset:0;z-index:4;padding:0;overflow:hidden;background:radial-gradient(circle at var(--cx) var(--cy),rgba(var(--dusk),.9),rgba(var(--dusk),.8) 300px,rgba(var(--dusk),.5) 600px,rgba(var(--dusk),.34))}
+.ring #game.open #shop{display:block;animation:rfade .25s}@keyframes rfade{from{opacity:0}}
+.ring #game.open :is(#rtown,#rtrips,#hint,#rsod){opacity:0;pointer-events:none}.ring #game.open #stage{position:static}.ring #game.open #pane{z-index:7}.ring #game.open #toasts{z-index:8;top:22px}
+#rmid{position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--R)*2);height:calc(var(--R)*2);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#rbig{position:absolute;inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);pointer-events:none}
+#rmid h2{font-size:36px;font-weight:500;font-style:italic}#rmid p{margin:0;max-width:78%}#rdesc{font-size:17px;line-height:1.32;margin:10px 0 12px!important}#rcost{display:flex;gap:8px;align-items:center;font-size:25px;line-height:1}#rcost.no{opacity:.6}#rcost.max{font-size:18px}#rcost.max .coin{display:none}#rown{font-size:15px;opacity:.8;margin-top:8px!important}#rown:empty{display:none}
+.ring #shop button[data-i]{position:absolute;order:0;transform:translate(-50%,-50%);width:max-content;min-width:calc(var(--size) + 16px);min-height:0;padding:4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.5;transition:opacity .3s}
+.ring #shop button[data-i].can{opacity:1}
+#shop button[data-i][hidden]{display:none}
+.ring #shop button[data-i]>:is(span,small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ring #shop button[data-i] i{order:2;font-size:19px;line-height:1.1}
+.art{width:var(--size);height:var(--size);overflow:visible;transition:transform .3s ease-out,filter .3s;filter:drop-shadow(0 3px 5px rgba(12,7,20,.7))}
+.art :is(path,circle,ellipse){fill:rgba(42,26,58,.85);stroke:url(#rgold);stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}.art .l{fill:none;stroke-width:.9}.art .g{fill:url(#rgrass);stroke:#d9f59a;stroke-width:.5}.art .y{fill:#ffcf6b}
+.ring #shop [data-on]{opacity:.75}.ring #shop [data-on].can{opacity:1}[data-on] .art{transform:scale(1.16);filter:drop-shadow(0 0 13px rgba(255,195,106,.75))}[data-on].can i{color:var(--gold)}
+/* everything else, as plain words down the right */
+#rside{position:absolute;right:28px;top:20px;bottom:44px;width:220px;display:flex;flex-direction:column;align-items:flex-end;overflow-y:auto;scrollbar-width:none}
+.ring #game #rside button{display:block;order:0;width:auto;min-height:36px;padding:5px 0;margin:0;font-size:18px;text-align:right;text-decoration:none;opacity:.88;flex:none}.ring #game #rside button[hidden]{display:none}.ring #game #rside button:hover{opacity:1;color:var(--gold)}
+.ring #game #rside #mute{margin-top:16px}.ring #game #rside .upd{margin-top:16px}.ring #game #rside .upd.new{color:var(--gold);opacity:1}.ring #game #rside [data-r]{margin-top:auto;font-size:15px;opacity:.7}
+.ring #extra{text-align:right;font:500 15px/1.4 Fraunces,Georgia,serif;opacity:.82;margin:0 0 12px}
+/* a new version: a lit edge and one line, no slab */
+body.ring.bar{padding-top:0}body.ring.bar #game{height:100vh;height:100dvh}
+.ring #bar{height:auto;padding:16px 18px 60px;border:0;background:linear-gradient(rgba(214,120,44,.92),rgba(214,120,44,.6) 45%,rgba(214,120,44,0));color:#fff;pointer-events:none;gap:4px 22px;text-shadow:0 0 12px #5a2508,0 1px 3px #3d1804}
+.ring #bar::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--gold);box-shadow:0 0 22px 4px #ffcf7a}
+.ring #bar b{font:500 27px/1.1 Fraunces,Georgia,serif}.ring #bar span{font-size:15px}.ring #bar button{pointer-events:auto;animation:none;background:none;color:#fff;font-size:25px;font-weight:600;border-radius:0;padding:4px 2px;min-height:44px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-shadow:inherit}
+body.ring.bar :is(#hint,#rtrips,#toasts){margin-top:84px}body.ring.bar #rside{top:100px}
+/* windows: towns, start over, rate it */
+.ring dialog{background:rgba(var(--dusk),.95);color:var(--cream);border-radius:4px;padding:28px 30px;box-shadow:0 24px 70px rgba(0,0,0,.55);font-weight:500}.ring dialog::backdrop{background:rgba(var(--dusk),.55)}
+.ring dialog h2{font-weight:500;font-style:italic;font-size:32px}
+.ring dialog button{background:none;color:var(--cream);font-weight:500;font-size:17px;border-radius:0;padding:8px 4px;margin-right:12px}.ring dialog button:hover{color:var(--gold)}.ring dialog .end button{margin:0 0 0 18px}
+.ring dialog :is(.go,[aria-pressed=true]){background:none;color:var(--gold);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.ring :is(#tq,#note){background:none;color:var(--cream);border:0;border-bottom:1px solid var(--gold);border-radius:0;padding:8px 2px;font-weight:500}.ring dialog ::placeholder{color:#cdbfae}
+.ring #tl{gap:0;scrollbar-color:#e9b87288 transparent;scrollbar-width:thin}.ring #tl button{border-bottom:1px solid rgba(255,227,163,.2);margin:0;padding:11px 2px;font-size:20px;width:100%}.ring #tl small{font:500 14px/1.35 Fraunces,Georgia,serif;opacity:.8}.ring #tl summary{font-weight:500;color:var(--gold);padding:10px 2px}.ring #ts button{font-size:16px}
+@media(max-width:1000px),(max-height:660px){
+ .ring #game #pane{left:8px;bottom:10px;width:132px;height:132px}#pane b{font-size:21px}#pane .coin{width:19px;height:19px}
+ .ring #rtown{left:146px;bottom:44px}#rtown b{font-size:34px}#rtown span{font-size:16px}
+}
+@media(max-width:700px){
+ .coin{width:19px;height:19px}
+ .ring #rtown{right:12px}#rtown b{font-size:30px}#rtown span{font-size:15px}
+ .ring #stage .ver{right:12px;bottom:8px;font-size:13px}.ring #rsod{right:12px;bottom:auto;top:64px;gap:3px}#rsod i{width:11px;height:7px}
+ .ring #hint{top:74px;font-size:17px;padding:16px 34px;width:100%}.ring #toasts{top:170px}.ring #toasts p{font-size:21px;text-align:center}.ring #rtrips{right:12px;top:8px}
+ #rmid h2{font-size:23px}#rdesc{font-size:13.5px;line-height:1.25;margin:5px 0 6px!important}#rcost{font-size:19px}#rown{font-size:12.5px;margin-top:4px!important}
+ .ring #shop button[data-i] i{font-size:15px}
+ #rside{left:148px;right:12px;width:auto;top:var(--foot);bottom:30px;flex-flow:row wrap;align-content:flex-start;justify-content:flex-end;gap:0 16px}.ring #extra{display:none}
+ .ring #game #rside button{font-size:15px;min-height:36px;margin:0!important}
+ .ring #bar{flex-direction:column;padding:12px 12px 40px}.ring #bar span{display:none}.ring #bar b{font-size:20px}.ring #bar button{font-size:20px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){.ring #toasts p,.ring #game.open #shop{animation:none}.art{transition:none}}
