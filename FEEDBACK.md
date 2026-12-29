@@ -2,6 +2,13 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.18
+
+- "i need a fucking crew though omg", "are neighbor kids my only thing": one hire now brings four people who lay a strip eight feet wide, side by side. Another crew for every 10,000 sq ft of grass, up to 12. A yard pro and a sod cutter can be hired too.
+- "neighbor kid was funny": the matching safety vests are gone. The crew is the neighborhood, and looks are rolled separately from the part each person plays.
+- "dont like the real ground?" "yeah": grass is what everyone lays again, on the real map. Real squares already laid stay. G still swaps to real ground. The finds turn up under grass too.
+- "sorting system and ranking so i can see like most complete areas": the town list sorts by most done, recent, crew or name, grouped by state and country.
+
 ## 0.0.17
 
 - **"the child labor is starting to look a little wieird"**, **"it does have a racial undertone now i can see"** Both fair. The helpers are now a present-day landscaping crew of grown-ups: company shirts, vests, caps, beanies, all kinds of people, and you are one of them, with a cart. Everyone already hired carries over.

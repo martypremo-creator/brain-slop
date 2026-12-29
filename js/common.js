@@ -128,6 +128,7 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
     if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
     while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
       if (s.sun) { // an afternoon outdoors: a light breeze, birds, and a few plucked notes with long gaps
+        if (Date.now() < (this.rest || 0)) continue;
         if (i % 64 === 0) { for (const n of [12, 16, 19]) this.pad(t, s.root + s.ch[(i >> 6) % 4] + n, 11, .011, 4); this.breeze(t, 13); }
         if (i % 8 === 0 && Math.random() < .2) { const n = Math.random() * 4 | 0; [0, 1, 2].slice(0, 1 + Math.random() * 3 | 0).forEach(k => this.note(t + k * six * 2, s.root + 24 + s.sc[(n + k) % 5] + (n + k > 4 ? 12 : 0), 1.6, 'triangle', .035)); }
         if (i % 16 === 5 && Math.random() < .3) this.bird(t); continue; }
