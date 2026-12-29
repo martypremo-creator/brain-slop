@@ -2,6 +2,22 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.25
+
+From an hour of play in Bloomfield, Glenwood, Basalt, Las Vegas, Cancun, Tulum, New York and Paris:
+
+- "it always gets stalled by the rate that I stand on the grass": sod never runs out while you stand on grass. Out on bare ground a new piece still takes a moment.
+- "you can't expand unless you're connecting it to something that you already have": grass can start anywhere. From high up, a click on the ground sets you down there. Long walks turn into a jog.
+- "Oh man, they're so slow": crews and sod cutters now walk along unrolling strips, block by block outward from where they were hired. A new upgrade, Crew equipment, goes from rolls by hand to wide tractors. A small town used to need about 46 days with everything bought; by estimate it is now about 20 hours of play. Squares from crews pay less than yours, and later crews cost more, so coins don't run away.
+- "a desert wasteland", "brown, brown, brown": trees leaf out, shrubs, flowers and young trees come up in new grass, dry brush covers bare ground, and the sky clears as the land around you turns green. Big smoggy cities start hazy.
+- "the grass drops orthogonally": the edge of the grass wanders, and mower stripes follow the town's own streets. Streets under grass show as a paler, shorter strip.
+- "every house looks the exact same": gables, dormers, flat parapets, porches and stone bases, with walls and roofs painted for the part of the world. Las Vegas and a few other cities have lights that glow and never blink.
+- "we're grassing the rivers": water stays water. You can wade across. Grass already on it stays.
+- "lots of mailboxes in the street", "the creepy gate doesn't do anything": nothing stands in a street now, and the gate has something to say.
+- "we might need more than one song": seven pieces, a new one every few minutes, with a quiet spell in between.
+- "I don't know which upgrades are ready", "the menu still needs some love": the wheel is a plain list now, with one suggestion on top and a note above the ring when something is ready. The town list shows the last five.
+- Big lawns save in much less room.
+
 ## 0.0.24
 
 - "Man, those are some sharp mountains" (Bloomfield, New Mexico): some browsers slightly change the pixels a page reads back from a picture, and the mountain heights were read from a picture, so small changes became spikes hundreds of feet tall. They are read directly from the file now.

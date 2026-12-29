@@ -3,8 +3,8 @@
 // The person stands at height 0 and the world is drawn relative to them.
 {
 const T3 = THREE, S1 = 1024, blank = () => { const t = new T3.DataTexture(new Float32Array(1), 1, 1, T3.RedFormat, T3.FloatType); t.needsUpdate = true; return t; }, none = blank(), bare = new T3.DataTexture(new Uint8Array(4), 1, 1); bare.needsUpdate = true;
-const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) } };
-// lA: where you are (x, z), the ground there, and how much of the relief is showing. lB and lC: corner, spacing and size of the middle and far grids. lR: middle of the fine grid, 1 if there is one, 1 for real-town haze. lD: middle of the wide picture, 1 if there is one, the town's height above the sea.
+const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) }, lS: { value: 1 } };
+// lA: where you are (x, z), the ground there, and how much of the relief is showing. lB and lC: corner, spacing and size of the middle and far grids. lR: middle of the fine grid, 1 if there is one, 1 for real-town haze. lD: middle of the wide picture, 1 if there is one, the town's height above the sea. lS: how much the city's smog thickens the haze.
 const GLSL = `uniform sampler2D lN,lM,lF;uniform vec4 lA,lB,lC,lR;
 float lGrid(sampler2D t,vec2 u,int n){vec2 i=floor(u),f=u-i;ivec2 a=clamp(ivec2(i),ivec2(0),ivec2(n-1)),b=clamp(ivec2(i)+1,ivec2(0),ivec2(n-1));return mix(mix(texelFetch(t,a,0).r,texelFetch(t,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(t,ivec2(a.x,b.y),0).r,texelFetch(t,b,0).r,f.x),f.y);}
 float lNear(vec2 u){vec2 i=floor(u),f=u-i;ivec2 a=ivec2(i)&127,b=(ivec2(i)+1)&127;return mix(mix(texelFetch(lN,a,0).r,texelFetch(lN,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(lN,ivec2(a.x,b.y),0).r,texelFetch(lN,b,0).r,f.x),f.y);}
@@ -27,7 +27,7 @@ vec3 lPaint(vec3 c,vec2 p,float d,float px,vec2 at){vec3 n=normalize(vn);float s
 float wood=mix(smoothstep(.42,.6,z+s*.4),clamp(w.a,0.,1.)*(.55+.45*smoothstep(.25,.5,z)),has);vec3 wild=mix(mix(vec3(.37,.32,.21),vec3(.45,.37,.25),ln(p/1700.)),vec3(.14,.19,.10),wood);wild*=.86+.28*ln(p/33.+9.)*(1.-smoothstep(10.,40.,px))+.14*smoothstep(10.,40.,px);
 vec3 rock=mix(vec3(.43,.35,.29),vec3(.34,.30,.29),ln(vec2(va*.03+z*3.,p.x*.0007)))*(.8+.35*ln(vec2(p.x+p.y,va*3.)*.05));wild=mix(wild,rock,smoothstep(.16,.34,s+z*.07));wild=mix(wild,vec3(.84,.83,.89),smoothstep(10600.,12400.,va/max(lA.w,.001)+lD.w+z*1500.)*(1.-smoothstep(.35,.6,s)));
 c=mix(c,wild,max(far*.86,smoothstep(.1,.24,s)*.8));if(has>0.){float k=out1*has;c=mix(c,mix(vec3(.29,.25,.23),vec3(.46,.38,.33),lh(floor(p/90.))),clamp(w.g*1.5,0.,.92)*k);c=mix(c,vec3(.21,.205,.215),smoothstep(.08,.6,w.r)*.95*k);c=mix(c,vec3(.13,.23,.31),smoothstep(.25,.7,w.b)*k);}return c;}
-float lHaze(float r){return 1.-exp(-r/9e4-r*r/9e10);}`,
+uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/9e4-r*r/9e10);}`,
   // Give any of the game's own materials the same lift. Things that stand on the ground ride on it; `LAND_BASE` marks houses, which stay level and carry their own height.
   dress(s) { Object.assign(s.uniforms, U); s.vertexShader = GLSL + 'float lUp;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
     #ifdef USE_INSTANCING
@@ -43,8 +43,8 @@ float lHaze(float r){return 1.-exp(-r/9e4-r*r/9e10);}`,
     lUp-=dot(lq,lq)/4.18e7*lA.w;if(lA.w<=0.)lUp=0.;mvPosition.y+=lUp;mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
     #if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
     worldPosition.y+=lUp;
-    #endif`); s.fragmentShader = 'uniform vec4 lR;\n' + s.fragmentShader.replace('#include <fog_fragment>', `#ifdef USE_FOG
-    float lf=lR.w>.5?1.-exp(-vFogDepth/9e4-vFogDepth*vFogDepth/9e10):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
+    #endif`); s.fragmentShader = 'uniform vec4 lR;uniform float lS;\n' + s.fragmentShader.replace('#include <fog_fragment>', `#ifdef USE_FOG
+    float lr=vFogDepth*lS,lf=lR.w>.5?1.-exp(-lr/9e4-lr*lr/9e10):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
     #endif`); },
   // Where a line of sight from (0, 0, 0)-relative `o` along `d` meets the ground, in feet from you. Null if it only finds sky.
   hit(x, z, o, d) { const M = this.map; if (!M) return null; const f = t => o[1] + d[1] * t - this.lift(x + o[0] + d[0] * t, z + o[2] + d[2] * t); let a = 0, b = 0, s = .5; if (f(0) < 0) return null; for (let i = 0; i < 260; i++) { b = a + s; if (f(b) < 0) { for (let k = 0; k < 26; k++) { const m = (a + b) / 2; f(m) < 0 ? b = m : a = m; } return [o[0] + d[0] * b, o[2] + d[2] * b]; } a = b; s = Math.max(.4, Math.min(f(b) * .4, a * .06 + .5)); if (a > 2e5) break; } return null; },
