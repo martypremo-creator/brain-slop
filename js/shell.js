@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.3';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.4';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
@@ -11,7 +11,7 @@ window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = fals
 
 // The planet leads, popcorn is second, and the first sketches wait behind a button.
 const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
-$('cards').innerHTML = ['planet', 'popcorn'].map(card).join(''); $('old').innerHTML = ['cheese', 'lawn', 'dog'].map(card).join('');
+$('cards').innerHTML = ['walk', 'popcorn'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
 $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAttribute('aria-expanded', !$('old').hidden); if (!$('old').hidden) $('old').scrollIntoView({ block: 'end' }); };
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));

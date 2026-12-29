@@ -2,6 +2,17 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.4
+
+**"the growth on this is far to much ... we gotta be like a single person walking around"** Turf the Planet starts over as one person laying sod by hand, one square foot at a time, on a full-size Earth. The chain version moved to "Older sketches" as Seed the Planet.
+
+- **"goals ... for finishing towns, cities, regions"** First step: real towns from GeoNames. Grass around a house lights it up, and lighting every house finishes the town. Finished towns glow from space. Regions come later.
+- **"the space vibes are nice"** You pick your town from space, and can zoom all the way back out.
+- **Seed the Planet (0.0.3): Fine, too fast, more things to find.** 3% in 5.3 minutes, then 7.8% at 7.5. One walker lays about 200 square feet in 4 minutes. Small odd things now turn up all over.
+- **"i dont think the kids should be able to move that far"** The kids jumped to each new flag and seeded a big patch at every stop. In a 2 minute test they made about 20% of the growth; seeds made the rest. Now they stay in the yard where they were hired, walk, and lay one patch at a time.
+
+Next asks: better graphics, shaders and ground textures, real monuments you can cover and explore, and real weather.
+
 ## 0.0.3
 
 - **"the water and lakes and river are so damn wrong"** They were made up. Lakes and rivers now come from Natural Earth, and a test checks real places (Great Lakes, Nile, Amazon, Danube). The ice line is closer to real too.
