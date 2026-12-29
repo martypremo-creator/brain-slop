@@ -39,9 +39,19 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
 
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks` or `world` to run one part.
+
+## Real maps anywhere
+
+`js/tiles.js` reads Overture Maps' public PMTiles files straight from the browser with byte-range requests: no key, no server, no build step. It runs as a worker, cuts the data into 1,024 ft tiles in feet from the town's origin, and keeps what it fetched in the browser. Overture deletes releases after 60 days, so it looks up the newest one. `js/real.js` keeps the tiles around the player and draws them. Denver's middle (`js/denver.js`) ships with the game, so it works at once and offline. Opened as a file, the game doesn't fetch maps unless the address has `?live`.
+
+Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
+
+A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
+
 ## Credits
 
 Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`.
 Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.
 
-Denver (`js/denver.js`, built by `tools/make-denver.py`): streets, buildings, trees and the city line are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through [Overture Maps](https://overturemaps.org). Mountains come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). Ground and wall photos (`js/tex.js`, built by `tools/make-textures.py`) are from [Poly Haven](https://polyhaven.com), CC0.
+Denver (`js/denver.js`, built by `tools/make-denver.py`): streets, buildings, trees and the city line are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through [Overture Maps](https://overturemaps.org). Mountains come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). Everywhere else comes live from the same two sources, with land cover from ESA WorldCover 2021 (CC BY 4.0) through Overture. Ground and wall photos (`js/tex.js`, built by `tools/make-textures.py`) are from [Poly Haven](https://polyhaven.com), CC0.
