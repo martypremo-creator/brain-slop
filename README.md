@@ -12,6 +12,8 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 | Pop Goes Everything | Tap one kernel and start a chain reaction. | `js/popcorn.js` |
 | Lawn, the Whole Planet | Grass over real coastlines and borders, from one square foot up. | `js/lawn.js` |
 
+Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a wheel. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the wheel by itself; add a drawing for it to `ART`.
+
 ## Feedback loop
 
 1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
@@ -32,6 +34,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
+- `node test/ring.js` clicks every button on the grass ring at four screen sizes.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.

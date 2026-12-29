@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.22
+
+- "ui looks like trasdh btw", "i know ive said that", "but its terrible": a whole new screen for Turf the Planet, in the look Marty picked. A small ring of grass holds the coins. Click it, or press E, and it opens into a wheel for hiring and upgrades. The other games keep the old screen.
+
 ## 0.0.21
 
 - "in denver do the building still light if i circle them ingrass?", "i think some sort of pgress with the buildsing is fun": every real building wakes up now, not just eight. Turf 15% of the two-foot strip around one and the porch light comes on, half and the windows follow, 90% and flowers come up out front. Lights fade up over a few seconds.
