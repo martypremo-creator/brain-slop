@@ -1,0 +1,28 @@
+# Brain Slop
+
+Four cute, dumb incremental game prototypes. Open `index.html` in a browser; there is no build step.
+
+| Game | The itch | File |
+| --- | --- | --- |
+| One Million Crumbs | Mice bounce around a cheese of exactly 1,000,000 crumbs. One is golden. | `js/cheese.js` |
+| Good Boy Digs a Hole | A dog digs down, naps, and trades what he finds. Something is at the bottom. | `js/dog.js` |
+| Pop Goes Everything | Tap one kernel and start a chain reaction. | `js/popcorn.js` |
+| Lawn, the Whole Planet | Grass over real coastlines and borders, from one square foot up. | `js/lawn.js` |
+
+## Feedback loop
+
+1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
+2. Notes get copied into `FEEDBACK.md` with what changed because of them.
+3. The bot replays the changed games so pacing changes are measured, not guessed.
+4. A new build goes out and the loop starts again.
+
+## Tests
+
+Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installed globally, and create `/tmp/shots` (or set `SHOTS`).
+
+- `node test/bot.js dog` plays one game at high speed and prints progress. Run games in parallel to save time.
+- `node test/ui.js` checks feedback, saves, music and a phone screen.
+
+## Credits
+
+Map data is Natural Earth (public domain) through the `world-atlas` package. `tools/make-world.js` rebuilds `js/world.js`. Music and sprites are generated in code.

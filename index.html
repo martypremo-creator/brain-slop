@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Brain Slop</title>
+<meta name="claude:search" content="Brain Slop is a tiny arcade of four cute, silly incremental game prototypes: mice eating a million-crumb cheese, a dog digging a very deep hole, popcorn chain reactions, and grass laid over the real planet. Play in the browser, buy upgrades, then rate each one. Chunky pixel art in cheese yellow, grass green and popcorn red. Also: idle game, clicker, waste of time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Sniglet:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="menu">
+  <header><h1>Brain Slop</h1><p>Four dumb little games. Play each for five minutes, then tell me which one tickled.</p></header>
+  <div id="cards"></div>
+<p id="credit">Map data: Natural Earth. Up close, the ground is made up.</p></main>
+<section id="game" hidden>
+  <div id="stage"><canvas id="cv"></canvas>
+    <div id="top"><button id="back">Back</button><div id="hud"></div><button id="mute">Music on</button><button id="rate">Rate it</button></div>
+    <div id="hint"></div><div id="toasts" aria-live="polite"></div>
+  </div>
+  <aside id="shop"></aside>
+</section>
+<dialog id="fb"><form id="fbf">
+  <h2 id="fbt"></h2>
+  <div class="row" id="faces"></div>
+  <div class="row" id="chips"></div>
+  <label for="note">Anything else?</label>
+  <textarea id="note" rows="3" placeholder="More mice. Fewer mice. The dog needs a hat."></textarea>
+  <p class="small">Your playtime and upgrades are sent along with this.</p>
+  <p id="fbs" role="status"></p>
+  <div class="row end"><button type="button" id="fbx">Close</button><button type="button" id="fbc" hidden>Copy it instead</button><button class="go" id="fbgo">Send</button></div>
+</form></dialog>
+<dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
+<script src="js/common.js"></script>
+<script src="js/cheese.js"></script>
+<script src="js/dog.js"></script>
+<script src="js/popcorn.js"></script>
+<script src="js/world.js"></script>
+<script src="js/lawn.js"></script>
+<script src="js/shell.js"></script>
+</body></html>

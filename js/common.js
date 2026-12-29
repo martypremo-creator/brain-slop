@@ -1,0 +1,101 @@
+// Shared bits: numbers, sprites, sound, random, upgrades.
+const GAMES = {};
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const fmt = n => {
+  n = Math.floor(n);
+  if (n < 1e4) return n.toLocaleString('en-US');
+  const u = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = 0;
+  while (n >= 1000 && i < 6) { n /= 1000; i++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) + u[i];
+};
+function rng(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// Smooth 2D noise on a coarse lattice.
+function noise(r, w, h, cell) {
+  const gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = new Float32Array(gw * gh);
+  for (let i = 0; i < g.length; i++) g[i] = r();
+  return (x, y) => { const X = x / cell, Y = y / cell, i = X | 0, j = Y | 0; let u = X - i, v = Y - j;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const k = j * gw + i;
+    return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + gw] * (1 - u) + g[k + gw + 1] * u) * v; };
+}
+const PAL = { k: '#2b1a10', w: '#ffffff', c: '#fff0cf', g: '#9c9488', G: '#6d665e', p: '#ff9db0', b: '#8a5a33', B: '#6b4122',
+  t: '#d79a5b', r: '#e2402f', R: '#a82a20', y: '#ffc83d', Y: '#e09a1c', u: '#4aa8e8', U: '#2b6fb0', n: '#7bcf4a', N: '#4b8f2b', v: '#a06bea', s: '#cfe6f2' };
+const SPR = {
+  mouse: ['.gg...gg.', '.gpg.gpg.', '..ggggg..', '..kgggkg.', '..ggggggp', 'p.gggggg.', '.pgggggg.', '..g.g.g..'],
+  dog: ['.........bb...', '........btttb.', 'b.......btktt.', 'tb......bttttk', '.ttttttttttt..', '.ttttttttttc..', '.tttttttttc...', '.ttcccctttt...', '.tt.....tt....', '.cc.....cc....'],
+  dog2: ['.........kk...', '........kwwwk.', 'k.......kwkww.', 'wk......kwwwwk', '.wwwkkkwwwww..', '.wwkkkkwwwww..', '.wwwkkwwwww...', '.wwwwwwwwww...', '.ww.....ww....', '.kk.....kk....'],
+  boot: ['.bbbb...', '.bbbb...', '.bBbb...', '.bbbb...', '.bBbbbb.', '.bbbbbbb', '.BBBBBBB'],
+  fish: ['...uuu...u', '.uuuuuu.uu', 'ukuuuuuuu.', 'uuuusuuuu.', '.uuuuuu.uu', '...uuu...u'],
+  ufo: ['....sss....', '...sssss...', '..ggggggg..', 'ggyggyggygg', '.GGGGGGGGG.', '...G...G...'],
+  duck: ['...yyy...', '..yykyy..', '..yyyyrr.', 'y..yyy...', 'yyyyyyyy.', 'yyYYYyyy.', '.yyyyyy..'],
+  key: ['.yyy.......', 'yy.yy......', 'y...yyyyyyy', 'yy.yy..y.y.', '.yyy...y.y.'],
+  cat: ['k..k....k', 'kkkk....k', 'kykyk..k.', 'kkkkkkkk.', '.kkkkkkk.', '.kkkkkkk.', '.k.k.k.k.'],
+  stick: ['......b.', '.b...bb.', '..b.bb..', '..bbb...', '.bb.....', 'bb......'],
+  bone: ['cc....cc', 'cccccccc', '.cccccc.', 'cccccccc', 'cc....cc'],
+  ball: ['.nnnn.', 'nnnncn', 'nnncnn', 'nncnnn', 'ncnnnn', '.nnnn.'],
+  sock: ['.wwww.', '.rrrr.', '.wwww.', '.rrrr.', '.wwwww', 'wwwwww', 'rrwww.'],
+  remote: ['.kkkk.', '.krkk.', '.kkkk.', '.kwwk.', '.kwwk.', '.kwwk.', '.kkkk.'],
+  skull: ['.ccccc.', 'ccccccc', 'ckkckkc', 'ckkckkc', 'ccckccc', '.ccccc.', '.c.c.c.'],
+  gem: ['.vvvvv.', 'vwvvvvv', '.vwvvv.', '..vvv..', '...v...'],
+  toy: ['..n.n..', '.nnnnn.', 'nknnnkn', 'nnnnnnn', '.nrrrn.', '..nnn..'],
+  corn: ['.yyy.', 'yyyyy', 'ywyyy', 'yyyyY', '.yYY.', '..c..'],
+  pop1: ['..www..', '.wwwwww', 'wwcwwww', 'wwwwyww', '.wwyyw.', '.wcwww.', '..ww...'],
+  pop2: ['.ww.ww.', 'wwwwwww', 'wwywwcw', '.wyyww.', 'wwwwwww', 'wcw.ww.'],
+  house: ['....RRRRRR....', '...RRRRRRRR...', '..RRRRRRRRRR..', '.RRRRRRRRRRRR.', '..rrrrrrrrrr..', '..rrrkkkkrrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..', '..rrkkkkkkrr..'],
+};
+const _spr = {};
+function sprite(name) {
+  if (_spr[name]) return _spr[name];
+  const m = SPR[name], c = document.createElement('canvas'); c.width = Math.max(...m.map(r => r.length)); c.height = m.length;
+  const x = c.getContext('2d');
+  m.forEach((r, j) => [...r].forEach((ch, i) => { if (PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(i, j, 1, 1); } }));
+  return _spr[name] = c;
+}
+// Centred sprite. flip: -1 mirrors, fy: -1 turns upside down.
+function put(x, name, cx, cy, s, flip = 1, fy = 1, rot = 0) {
+  const c = sprite(name); x.save(); x.translate(cx, cy); if (rot) x.rotate(rot); x.scale(flip * s, fy * s);
+  x.drawImage(c, -c.width / 2, -c.height / 2); x.restore();
+}
+const Sfx = { on: true, ac: null, last: 0,
+  wake() { try { this.ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state === 'suspended') this.ac.resume().catch(() => {}); } catch {} },
+  blip(f, d = .07, type = 'square', vol = .04, gap = .03) {
+    const a = this.ac; if (!a || !this.on || a.state !== 'running' || a.currentTime - this.last < gap) return; this.last = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type; o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * .6, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(); o.stop(t + d); },
+  tune(ns) { ns.forEach((n, i) => setTimeout(() => this.blip(n, .16, 'triangle', .1, 0), i * 90)); } };
+const lvl = (g, id) => g.s.lv[id] || 0;
+const costOf = (g, it) => Math.ceil(it.base * it.mul ** lvl(g, it.id));
+const maxed = (g, it) => lvl(g, it.id) >= (it.max ?? Infinity);
+const canBuy = (g, it) => !maxed(g, it) && (!it.show || it.show()) && g.s[it.cur] >= costOf(g, it);
+function buy(g, it) {
+  if (!canBuy(g, it)) return false;
+  g.s[it.cur] -= costOf(g, it); g.s.lv[it.id] = lvl(g, it.id) + 1; it.on?.();
+  return true;
+}
+// Tiny generated chiptunes, one per game. No audio files. Layers join in as you progress.
+const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
+  SONGS: {
+    menu: { bpm: 96, root: 57, ch: [0, 5, 3, 7], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 3 },
+    cheese: { bpm: 112, root: 55, ch: [0, 9, 5, 7], sc: [0, 2, 4, 7, 9], lead: 'square', seed: 11 },
+    dog: { bpm: 100, root: 53, ch: [0, 5, 0, 7], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 23 },
+    popcorn: { bpm: 128, root: 57, ch: [0, 3, 5, 7], sc: [0, 3, 5, 7, 10], lead: 'square', seed: 31 },
+    lawn: { bpm: 84, root: 52, ch: [0, 7, 9, 5], sc: [0, 2, 4, 7, 9], lead: 'sine', seed: 47 },
+  },
+  play(name) { this.song = this.SONGS[name]; this.step = 0; this.heat = 0; this.next = 0; const r = rng(this.song.seed);
+    this.mel = Array.from({ length: 32 }, (_, i) => r() < (i % 4 === 0 ? .85 : i % 2 === 0 ? .5 : .16) ? r() * 5 | 0 : -1); for (let i = 16; i < 28; i++) this.mel[i] = this.mel[i - 16]; },
+  note(t, midi, d, type, v) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02); },
+  tick() {
+    const a = Sfx.ac, s = this.song; if (!a || a.state !== 'running' || !s || !this.on || document.hidden) { this.next = 0; return; }
+    if (!this.out) { this.out = a.createGain(); this.out.gain.value = .5; this.out.connect(a.destination); }
+    if (this.next < a.currentTime) this.next = a.currentTime + .05; const six = 60 / s.bpm / 4;
+    while (this.next < a.currentTime + .25) { const i = this.step++, t = this.next + (i % 2 ? six * .16 : 0), c = s.ch[(i >> 4) % 4], q = i % 16; this.next += six;
+      if (q % 8 === 0 || q === 6) this.note(t, s.root - 12 + c, .28, 'triangle', .16);
+      if (this.heat > .12 && q % 4 === 2) for (const n of [0, 7, 12]) this.note(t, s.root + 12 + c + n, .12, 'sine', .035);
+      if (this.heat > .4 && q % 2) this.note(t, 100 + i % 3, .025, 'square', .012);
+      const m = this.mel[i % 32]; if (m >= 0 && (i >> 6) % 4 !== 3) this.note(t, s.root + 12 + s.sc[m] + (i % 32 > 27 ? 12 : 0), .22, s.lead, s.lead === 'square' ? .028 : .075);
+    } } };
+setInterval(() => Music.tick(), 60);

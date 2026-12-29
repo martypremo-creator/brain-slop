@@ -1,0 +1,76 @@
+// Menu, game loop, shop, saves, and the feedback box.
+{
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = 'poc-1';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
+const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch {} };
+let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0;
+window.claude?.use?.('db').then(d => { db = d; }).catch(() => {});
+
+$('cards').innerHTML = Object.entries(GAMES).map(([k, g]) => `<button class="card" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`).join('');
+const cards = [...document.querySelectorAll('.card')];
+cards.forEach(c => c.onclick = () => open(c.dataset.k));
+
+const api = {
+  toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
+  win(t, p) { $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
+
+function open(k) {
+  Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = '';
+  let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); cur = G.make(null, api); }
+  $('game').style.setProperty('--a', G.accent);
+  $('shop').innerHTML = cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('');
+  Music.play(k); size(); shop();
+}
+function shop() {
+  $('hud').innerHTML = cur.hud().map(t => `<span>${t}</span>`).join('');
+  const h = cur.hint(); if ($('hint').textContent !== h) $('hint').textContent = h;
+  const unit = { crumbs: 'crumbs', funk: 'blue', treats: 'treats', coins: 'coins', cash: 'sq ft' };
+  for (const it of cur.shop) { const b = $('b-' + it.id), m = maxed(cur, it), can = canBuy(cur, it); b.hidden = !!(it.show && !it.show() && !lvl(cur, it.id)); b.className = can ? 'can' : m ? 'max' : ''; b.setAttribute('aria-disabled', !can);
+    b.children[1].textContent = m ? 'Max' : `${fmt(costOf(cur, it))} ${unit[it.cur]}`; b.children[2].textContent = it.desc(); }
+}
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; Sfx.wake(); if (b.dataset.t) return cur.tools[b.dataset.t][1](); if (buy(cur, cur.shop[b.dataset.i])) { Sfx.blip(700, .1, 'triangle', .1, 0); shop(); } };
+const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
+function close() { save(); cur = null; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
+// One button, three states: everything, effects only, silence.
+let snd = load('snd') ?? 0; const setSnd = () => { Music.on = snd === 0; Sfx.on = snd < 2; $('mute').textContent = ['Music on', 'Music off', 'Muted'][snd]; };
+$('mute').onclick = () => { snd = (snd + 1) % 3; store('snd', snd); setSnd(); Sfx.wake(); }; setSnd(); Music.play('menu');
+
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; cur.down?.(cur.ptr.x, cur.ptr.y); };
+cv.onpointermove = e => { if (cur) [cur.ptr.x, cur.ptr.y] = at(e); };
+cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = () => { if (cur) cur.ptr.down = false; };
+cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wheel(...at(e), e.deltaY); } }, { passive: false });
+
+function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  if (cur) { if (!$('fb').open && !$('win').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); } if ((sv += dt) > 8) { sv = 0; save(); } } }
+  else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+// Feedback: saved to the page's own database so the next build can use it.
+$('faces').innerHTML = ['Tickled', 'Fine', 'Boring'].map((f, i) => `<button type="button" id="f${i}" aria-pressed="false">${f}</button>`).join('');
+$('chips').innerHTML = ['Too slow', 'Too fast', 'Confusing', 'More things to find', 'Cuter please', 'Would play for hours'].map((f, i) => `<button type="button" id="h${i}" aria-pressed="false">${f}</button>`).join('');
+const press = () => { for (const b of $('faces').children) b.setAttribute('aria-pressed', b.textContent === face); for (const b of $('chips').children) b.setAttribute('aria-pressed', chips.has(b.textContent)); };
+$('faces').onclick = e => { if (e.target.id) { face = e.target.textContent === face || e.target === $('faces') ? '' : e.target.textContent; press(); } };
+$('chips').onclick = e => { if (e.target.closest('button')) { const t = e.target.textContent; chips.has(t) ? chips.delete(t) : chips.add(t); press(); } };
+function rate(k) { asked[k] = 1; fbFor = k; face = ''; chips.clear(); press(); $('note').value = ''; $('fbs').textContent = ''; $('fbc').hidden = true; $('fbgo').disabled = false; $('fbt').textContent = GAMES[k].title; $('fb').showModal(); }
+$('rate').onclick = () => { save(); if (cur) cur.ptr.down = false; rate(id); };
+$('fbx').onclick = () => $('fb').close(); $('wk').onclick = () => $('win').close(); $('wr').onclick = () => { $('win').close(); rate(id); };
+const pack = () => ({ game: fbFor, build: BUILD, face, tags: [...chips], note: $('note').value.trim().slice(0, 4000), at: new Date().toISOString(), stats: cur && id === fbFor ? cur.stats() : statsOf(load(fbFor)) });
+const statsOf = v => v?.s ? { minutes: +(v.s.t / 60).toFixed(1), won: v.s.won, lv: v.s.lv } : {};
+$('fbf').onsubmit = async e => {
+  e.preventDefault(); const p = pack(); if (!p.face && !p.note && !p.tags.length) { $('fbs').textContent = 'Pick a face or write something first.'; return; }
+  $('fbgo').disabled = true; $('fbs').textContent = 'Saving...';
+  try { if (!db) throw 0; await Promise.race([db.doc('feedback/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set(p), new Promise((_, n) => setTimeout(n, 10000))]); $('fbs').textContent = 'Saved. Thank you!'; setTimeout(() => $('fb').close(), 900); }
+  catch { $('fbs').textContent = 'That did not save. Copy it and paste it in the chat.'; $('fbc').hidden = false; $('fbgo').disabled = false; }
+};
+$('fbc').onclick = () => navigator.clipboard.writeText(JSON.stringify(pack())).then(() => { $('fbs').textContent = 'Copied.'; }, () => { $('fbs').textContent = 'Copying is blocked here. Type it in the chat instead.'; });
+window.SLOP = { get cur() { return cur; }, open, shop };
+}
