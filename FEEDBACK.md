@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.24
+
+- "Man, those are some sharp mountains" (Bloomfield, New Mexico): some browsers slightly change the pixels a page reads back from a picture, and the mountain heights were read from a picture, so small changes became spikes hundreds of feet tall. They are read directly from the file now.
+
 ## 0.0.23
 
 "you should spend some time reviewing the game yourself and upodate as needed". Played new and long saves in several towns, and fixed:
