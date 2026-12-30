@@ -35,6 +35,8 @@ const WALL = (la, bright) => { const z = ZONES(la); return `if(vw.z>0.){float kd
       vec3 glass=mix(in3*(1.-fz),trim*.8,bar*(.35+.65*nr))*(1.-.6*sh);glass=mix(wall*.5,glass,in1);diffuseColor.rgb=mix(diffuseColor.rgb,glass,win);
       float dayl=1.-.93*night;totalEmissiveRadiance+=sky*fz*win*in1*(1.-bar*nr)*dayl;
       float on=max(ON*.5*(1.-none),smoothstep(0.,.05,vl*.42-1.+id)*.95);on=max(on*(.45+.55*night),(1.-none)*night*${bright ? '.9*smoothstep(1.-.42*night,1.-.40*night,id)' : '.8*smoothstep(1.-.24*night,1.-.22*night,id)'});totalEmissiveRadiance+=mix(vec3(1.,.52,.20),vec3(1.,.80,.55),i3)*(.6+.75*cur)*(1.+.7*night*smoothstep(.3,1.6,px))*(.75+.35*smoothstep(-H.y,H.y,g.y))*win*in1*(1.-bar*.85)*on;}}totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.60,.30)*night*(1.-none)*.42*exp(-max(vw.y,0.)/11.)*(.35+.65*smoothstep(.35,.8,hn(vq.xz*.022+7.)));}`; };
+// A waking building sends its lit windows up the wall: how lit it was, how lit it will be, and which of the two each window has reached.
+const OLD = 'smoothstep(0.,.05,vl*.42-1.+id)', NEW = 'mix(smoothstep(0.,.05,vk.x*.42-1.+id),smoothstep(0.,.05,vk.y*.42-1.+id),ks)';
 // Sunlight that another building is standing in never reaches the wall.
 const SUN = s => s.replace('#include <lights_fragment_begin>', () => THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );{vec3 nw=inverseTransformDirection(geometryNormal,viewMatrix);directLight.color*=1.-castOn(vq.xz+nw.xz*1.6,max(vq.y,0.));}'));
 const calmer = new Map();
@@ -52,7 +54,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.,.45)*directionalLights[0].co
   // Turns the old wall shader into this one.
   walls(s, SK, la, far, bright) { s.uniforms.shadeT = SK.cast; s.uniforms.castAt = SK.castAt; s.uniforms.castBy = SK.castBy; s.uniforms.hz = SK.hz; let f = s.fragmentShader; const cut = (a, b, to) => { const i = f.indexOf(a), j = b ? f.indexOf(b, i) : i + a.length; if (i < 0 || j < 0) throw Error('look: ' + a); f = f.slice(0, i) + to + f.slice(j); };
     cut('if(abs(gn.y)>.2&&abs(gn.y)<.97)q=pow(texture2D(tR', 'diffuseColor.rgb*=clamp(q,.25,2.2);', ''); cut('diffuseColor.rgb*=clamp(q,.25,2.2);', null, 'q=mix(vec3(1.),q,.6);diffuseColor.rgb*=clamp(q,.5,1.6);' + ROOF);
-    cut('if(vw.z>0.){float kd=', 'vec3(1.,.62,.24)*win*on;}}', WALL(la, bright).replace('ON*', (far ? 'step(.985,id)' : 'step(.996,id)') + '*')); cut('vec3(1.,.62,.24)*win*on;}}', null, '');
+    cut('if(vw.z>0.){float kd=', 'vec3(1.,.62,.24)*win*on;}}', (f.includes('varying vec4 vk') ? WALL(la, bright).replace(OLD, NEW) : WALL(la, bright)).replace('ON*', (far ? 'step(.985,id)' : 'step(.996,id)') + '*')); cut('vec3(1.,.62,.24)*win*on;}}', null, '');
     s.fragmentShader = 'uniform vec3 hz;' + Heavens.CAST + SUN(f).replace('void main() {', NOISE + 'void main() {'); },
   make(T3, r) {
   const gl = r.getContext(); if (!r.capabilities.isWebGL2 || !gl.getExtension('EXT_color_buffer_float')) return null;
