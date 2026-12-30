@@ -14,7 +14,7 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
-Its list also has Your people (jump to anyone you hired), Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
+Everything about getting around is in one window, Go somewhere (M): Your people (jump to anyone you hired), places nearby, your towns, a search for any of them, Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
 
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
 
@@ -49,14 +49,16 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
+- `node test/room.js` checks that a full browser never costs any grass: old copies make room, and updating stops if the game can't be saved.
 - `node test/music.js` checks that no piece in Turf the Planet has sour or minor chords, and that one game's music never hangs on into the next.
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
 - `node test/far.js` checks that a small lawn can be picked out from high up, that the marks come only from laid squares, and that zooming never makes them jump.
+- `node test/save.js` checks that long games fit in the browser with every square, coin and person in place, also when storage is full.
 - `node test/away.js` checks work done while the game is closed (half speed, eight hours at most, never twice) and that big lawns survive a save with every square in place.
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
-- `node test/idle.js` checks that no kind of helper stands around, heaps up or gets stuck, in the open and in the middle of a finished lawn. `node test/tags.js` checks that tagalongs spread out and come along to the next town.
+- `node test/idle.js` checks that no kind of helper stands around, heaps up or gets stuck, in the open and in the middle of a finished lawn. `node test/tags.js` checks that tagalongs spread out, and that they stay in their town.
 - `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
@@ -75,7 +77,7 @@ Names stand in the world, never on the screen (`js/names.js`): street signs at t
 
 What a building is comes from `uses` in `js/tiles.js`: the map's own label first, then the land it stands on, the businesses inside it, and its neighbors. That decides its front in `js/fronts.js`: balconies and an entry for flats, awnings for shops, a glass showroom for car dealers, loading doors for warehouses. `grounds` works out the space between the curb and the door: curbs, stalls and parked cars in paved lots, plus sidewalks, garage drives, yard trees and fences where the map has none. Sidewalks and drives it adds are code 14, which counts as open ground, so where you can walk or turf never changes. Everything between the curbs belongs to the road painting, not to these. The big shapes (glass, sign bands, doors) are always drawn; posts, balconies, awnings and fence boards fade in between 420 and 320 feet from you (`NEAR`), and `clear` in `js/real.js` keeps guessed things off the landmarks.
 
-Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 1,500 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
+Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 8 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 

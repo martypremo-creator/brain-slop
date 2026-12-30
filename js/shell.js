@@ -1,11 +1,25 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.43';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.47';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
+// A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
+const sets = () => { try { return Object.keys(localStorage).filter(q => /^slop\..+\.before$/.test(q)).sort((a, b) => (a === 'slop.walk.before') - (b === 'slop.walk.before')); } catch { return []; } }, used = () => { let n = 0; try { for (const q of Object.keys(localStorage)) n += q.length + localStorage.getItem(q).length; } catch {} return n; };
+const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); if (k === id) { store.at = new Date(); unfull(); } return true; } catch { return false; } }; if (put()) return true; for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return true; }
+  if (k === id) full(t); return false; };
+// Stays up until saving works again.
+const unfull = () => $('nosave')?.remove();
+function full(t) {
+  let d = $('nosave'); if (!d) { d = document.createElement('div'); d.id = 'nosave'; d.setAttribute('role', 'alert'); d.innerHTML = '<span></span> <button type="button">Save a copy to a file</button>'; document.body.append(d); }
+  const m = 'Your browser is out of room, so the game is not saving right now. ' + (store.at ? `Your last good save is from ${store.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} and is safe.` : 'Your last good save is safe.') + ' Keep this page open and tell Claude.'; if (d.firstChild.textContent !== m) d.firstChild.textContent = m;
+  d.lastChild.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `brain-slop-${id}-save.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+}
 // The first time a new version opens a save, the old one is set aside untouched.
-const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) localStorage.setItem('slop.' + k + '.before', raw); localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
+// It is only kept while there is plenty of room. Versions before 0.0.35 don't stop at a newer save: they set it aside, misread it and save over it. `top` is the newest version that ever saved here, so if one that old has been in since, the save it set aside comes back, and what it wrote is kept as `old`.
+const ROOMY = 34e5, keep = k => {
+  const key = 'slop.' + k, get = q => { try { return localStorage.getItem(key + q); } catch { return null; } }, put = (q, x) => { try { localStorage.setItem(key + q, x); return true; } catch { return false; } }, v = get('.v'), top = get('.top'); let raw = get('');
+  if (raw && v && top && newer(top, v) && newer('0.0.35', v)) { const good = get('.before'), mine = raw; if (good && good !== raw) { try { localStorage.removeItem(key + '.before'); } catch {} if (put('', good)) { raw = good; put('.old', mine); setTimeout(() => api.toast('An old copy of the game had opened your save. The full one is back.', 9000), 900); } else { put('', mine); put('.before', good); } } }
+  if (raw && v !== BUILD) { put('.before', raw); if (used() > ROOMY) for (const q of sets()) if (used() > ROOMY) try { localStorage.removeItem(q); } catch {} } put('.v', BUILD); if (!top || newer(BUILD, top)) put('.top', BUILD); };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 // Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
@@ -72,11 +86,11 @@ function journal() {
   cur.ptr.down = false; $('jr').showModal();
 }
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
-const save = () => { if (cur && !cur.nosave && !behind(id)) store(id, cur.save()); };
+const save = () => !cur || cur.nosave || behind(id) ? true : store(id, cur.save()); // false only when it could not be written
 // Saves, then loads the newest build. The new address gets around the browser's cache.
 let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
 let news = '', told = '';
-function update() { save(); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
+function update() { if (!save()) return api.toast('Not updating yet: your game could not be saved, and a reload would lose what is new. Keep this page open and tell Claude.'); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
   const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
 async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
@@ -85,7 +99,7 @@ $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => 
 $('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Playtest.stop(); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
 function close() { save(); flush('back to menu'); Playtest.stop(); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
-$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
+$('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
