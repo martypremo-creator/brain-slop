@@ -2,7 +2,31 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next: balance, from playing it through
+## 0.0.33
+
+- "where are my bridges at?" and "We can't add bridges that aren't there. We got to be accurate": the real ones are in, from the map. Walk over them or under them, and turf both.
+- "no fucking lanes or anything for the highway", "rocks in the middle": lane lines, concrete medians, no rocks, and the lumps where a road dips under another are gone. The map doesn't say how many lanes there are, so that is judged from the kind of road and its width.
+- Still, empty cars on the highways, alone or in a jam. They are always in the same spots, grass goes under them, and you walk around them.
+- Buildings could hang in the air for a while on slower computers as the hills rose. Fixed.
+
+## 0.0.32
+
+From a walk around Denver:
+
+- The Capitol "just doesn't have the stairs or anything": it has its west and north stairs, which can be climbed, plus porches, columns, windows and a proper gold dome.
+- The art museum shows its underside, has no "crazy front doors" and is "pretty square still": the floor is closed, the entrance is there, and the walls lean and fold like the real one.
+- "Civic Center Park looks boring": flower beds, statues, the stone colonnades and City Hall. Flower beds give way to grass.
+- Wizard's Chest should look cooler: it has its castle front.
+- Washington Park looked bad: trees, reeds and stones along the lakes, geese and the boathouse. The map has almost no trees there, so their spots are approximate. The goose island takes grass.
+- "you can't really tell this is DU", a garage with only its elevator shafts, "no big gold building": parking garages have their decks in every town, and the Ritchie Center has its gold tower.
+- Carvana "still looks wrong": it is a glass tower with the cars stacked inside.
+- Walls that face away from the sun were lit wrongly on landmarks. Fixed.
+- "Everything right here is just a concrete jungle", one blended shape: curbs, sidewalks, garage drives and striped parking lots now stand apart. Sidewalks are filled in where the map has none.
+- "you cannot tell that that is a dealership at all": car dealers have a glass showroom and rows of cars, shops have windows and awnings, warehouses have roll-up doors. Shop windows glow softly after dark.
+- "these look like industrial offices": apartments have balconies and entries, and yards have trees and some fences. The map lacks most yard trees and fences, so those are filled in.
+- Posts, balconies, awnings and fence boards are drawn only near you and fade in as you walk up.
+
+## 0.0.31
 
 "go ahead and playtest a few times yourself as well adn feel out the balance". Replayed fresh starts four ways and a second town after 90 minutes in the first:
 

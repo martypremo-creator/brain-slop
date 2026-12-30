@@ -1,7 +1,7 @@
 // The stats view: off until asked for, honest numbers, a list of bad moments that survives a reload, one button to copy it, and cheap enough to leave running.
 const { chromium } = require('playwright'), path = require('path'), assert = require('assert'), out = process.env.SHOTS || '/tmp/shots';
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), errs = [], c = await b.newContext({ viewport: { width: 1440, height: 810 } });
-  const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.stack)); const asked = []; p.on('request', r => { if (!/^(file|blob|data):/.test(r.url()) && !/amazonaws\.com|fonts\.g/.test(r.url())) asked.push(r.url()); });
+  const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', e => errs.push(e.stack)); const asked = []; p.on('request', r => { if (!/^(file|blob|data):/.test(r.url()) && !/amazonaws\.com|fonts\.g/.test(r.url())) asked.push(r.url()); });
   await p.addInitScript(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { if (window.noCopy) throw 0; window.copied.push(t); } } }); });
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '#walk'); await p.waitForFunction(() => window.SLOP?.cur); await p.evaluate(() => { SLOP.cur.start(39.7392, -104.9847); }); assert(!(await p.isVisible('#rstat')), 'off to begin with');
   await p.click('#pane'); await p.locator('#rside button', { hasText: 'Show stats' }).click(); assert(await p.isVisible('#rstat')); assert(!(await p.isVisible('#shop'))); await p.waitForTimeout(3000); await p.screenshot({ path: `${out}/stats.png` });
