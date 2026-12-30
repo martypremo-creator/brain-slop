@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- Apartments looked bad: flat boxes, some drawn as shops or offices, carports as little houses. Whole complexes are now recognized in every town and drawn as 2 to 5 floors with open stairs, stacked balconies, real railings, pitched roofs where they belong, covered parking, trees and walks. js/flats.js, test/maps.js flats.
+- Buildings go up a little at a time as you walk, so big blocks don't make a hitch. Windows on slanted walls no longer speckle.
+
 ## 0.0.58
 
 - A quiet line shows how far off the Tagalongs are, and they keep chasing across several towns. People shows what everyone has laid, and can color the ground by worker. test/ledger.js.
