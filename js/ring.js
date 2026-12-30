@@ -66,13 +66,12 @@ function frame(t) {
 const open = () => $('game').classList.contains('open');
 const shown = () => cur.shop.filter(it => !$('b-' + it.id).hidden);
 
-// What you can afford right now, newest first. A new one says so once, softly, and then stays put until you buy it or can't.
+// What you can afford right now, newest first. A new one says so once, softly, then shrinks to a small line you can still click. The ring itself says how many there are.
 function offers(now) {
   const can = shown().filter(q => canBuy(cur, q)), ids = can.map(q => q.id); if (!ready) ready = can.sort((a, b) => costOf(cur, b) - costOf(cur, a)).map(q => q.id);
   else { const add = ids.filter(k => !ready.includes(k)); ready = [...add, ...ready.filter(k => ids.includes(k))]; for (const k of add) fresh[k] = now; if (add.length && now - rang > 5000) { rang = now; Sfx.blip(660, .16, 'sine', .05, 0); } }
-  put($('rcount'), ids.length ? `${ids.length} ready` : ''); const top = ready.slice(0, innerWidth <= 700 ? 2 : 3), more = ready.length - top.length, key = top.map(k => k + costOf(cur, cur.shop.find(q => q.id === k)) + (now - (fresh[k] ?? -1e9) < 8000 ? '!' : '')).join() + more; if (key === listed || $('rready').matches(':active')) return; const was = listed; listed = key;
+  put($('rcount'), ids.length ? `${ids.length} ready` : ''); const top = ready.slice(0, innerWidth <= 700 ? 2 : 3), key = top.map(k => k + costOf(cur, cur.shop.find(q => q.id === k)) + (now - (fresh[k] ?? -1e9) < 8000 ? '!' : '')).join(); if (key === listed || $('rready').matches(':active')) return; const was = listed; listed = key;
   $('rready').replaceChildren(...top.map(k => { const it = cur.shop.find(q => q.id === k), b = document.createElement('button'), hot = now - (fresh[k] ?? -1e9) < 8000; b.dataset.id = k; b.className = hot ? was.includes(k + costOf(cur, it)) ? 'hot' : 'hot in' : ''; b.innerHTML = `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[k] || ART.other}</svg><span></span><i></i>`; put(b.children[1], hot ? `${it.name} is ready` : it.name); put(b.children[2], fmt(costOf(cur, it))); return b; }));
-  if (more > 0) { const b = document.createElement('button'); b.dataset.more = 1; b.className = 'more'; put(b, `${more} more ready`); $('rready').append(b); }
 }
 // Everyone you have hired, in this town and the others. Neighbors working close together share a line.
 const KIND = { gang: ['Crew of four'], cut: ['Sod cutter', 'sod cutters'], yard: ['Yard pro', 'yard pros'], run: ['Road roller', 'road rollers'], tag: ['Tagalong', 'tagalongs'], '': ['Neighbor', 'neighbors'] };
@@ -129,7 +128,7 @@ window.Ring = {
   get on() { return !!cur; },
   start(g) {
     cur = g; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rearth"></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rearth"></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; window.Still?.row(list, g); wrap.append(list); S.prepend(head, wrap);
