@@ -1,11 +1,14 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.43';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.46';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
+// A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
+const sets = () => { try { return Object.keys(localStorage).filter(q => /^slop\..+\.before$/.test(q)).sort((a, b) => (a === 'slop.walk.before') - (b === 'slop.walk.before')); } catch { return []; } }, used = () => { let n = 0; try { for (const q of Object.keys(localStorage)) n += q.length + localStorage.getItem(q).length; } catch {} return n; };
+const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); return true; } catch { return false; } }; if (put()) return true; for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return true; }
+  if (Date.now() - (store.said || 0) > 6e4) { store.said = Date.now(); setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Keep this page open and tell Claude.'), 500); } return false; };
 // The first time a new version opens a save, the old one is set aside untouched.
-const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) localStorage.setItem('slop.' + k + '.before', raw); localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
+const ROOMY = 34e5; const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) { try { localStorage.setItem('slop.' + k + '.before', raw); } catch {} if (used() > ROOMY) for (const q of sets()) if (used() > ROOMY) localStorage.removeItem(q); } } catch {} try { localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 // Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
@@ -72,11 +75,11 @@ function journal() {
   cur.ptr.down = false; $('jr').showModal();
 }
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
-const save = () => { if (cur && !cur.nosave && !behind(id)) store(id, cur.save()); };
+const save = () => !cur || cur.nosave || behind(id) ? true : store(id, cur.save()); // false only when it could not be written
 // Saves, then loads the newest build. The new address gets around the browser's cache.
 let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
 let news = '', told = '';
-function update() { save(); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
+function update() { if (!save()) return api.toast('Not updating yet: your game could not be saved, and a reload would lose what is new. Keep this page open and tell Claude.'); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
   const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
 async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
@@ -85,7 +88,7 @@ $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => 
 $('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Playtest.stop(); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
 function close() { save(); flush('back to menu'); Playtest.stop(); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
-$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
+$('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
