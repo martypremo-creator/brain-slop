@@ -7,6 +7,12 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Apartments looked bad: flat boxes, some drawn as shops or offices, carports as little houses. Whole complexes are now recognized in every town and drawn as 2 to 5 floors with open stairs, stacked balconies, real railings, pitched roofs where they belong, covered parking, trees and walks. js/flats.js, test/maps.js flats.
 - Buildings go up a little at a time as you walk, so big blocks don't make a hitch. Windows on slanted walls no longer speckle.
 
+## 0.0.61
+
+- "tearing like waves" on hills: the ground is pinned to the world now, so it no longer slides under you as you walk. test/maps.js standing.
+- Nothing hangs off bridges, no doubled or knee-high buildings, English beside local names, Greek and Cyrillic spelled out where the map has no English.
+- Ball fields, playgrounds, dog parks, benches, stairs and graves (js/fields.js), only where the map has them. Gravestones can't be turfed. test/maps.js fields.
+
 ## 0.0.60
 
 - "me and my little trolly just feel so small to this brigade behind me": a ride-on roller of your own (js/ride.js). It shows up in the list after your first finished street, for 1.5 million coins. R climbs on and off, WASD drives, F keeps it rolling with no key held. 10 to 20 ft wide with Wider roll, quicker with Better boots, Tagalongs run along both sides. It comes along to every town. test/ride.js.
@@ -41,7 +47,6 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Playtest reports stay in the game and carry the date and time.
 - A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
 - "I might as well be running": laying by hand paid in coins, but the ground barely showed it and nothing said so. Each big piece now unrolls a round patch as wide as your equipment and rolls allow, up to 16 feet, under a hoop that shows its size first. A count of square feet and coins runs while you lay, and one short note explains it. A piece that half fits uses up half. Still 40 at most, one back every 8 seconds, nothing extra for speed. A big piece makes one sound, not one per square.
-
 
 ## 0.0.55
 
