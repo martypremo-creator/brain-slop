@@ -2,6 +2,15 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.28
+
+- "buy like home points that you want to go back to", "Not too many, but a couple": Home spots in the Menu. Three at most, for 500, 5,000 and 50,000 coins. Name them, move them, go back from anywhere.
+- Coming back to a town now puts you where you last stood there, and B takes you back to where you were before a jump.
+- Your people: a list of everyone you hired, and a way to go see them.
+- "I do kind of miss the daunting like zero point 0.0000125% done meter": back, under the town name, every zero included.
+- "I don't need a suggested buy": gone. "I know how a compass works": the words beside it are gone.
+- "monitor stats, monitor FPS": P shows a small stats view, T marks a tear, and there is a report to copy.
+
 ## 0.0.27
 
 - "Everything's still just flat, huh?", and mountains that should be walkable: the ground now has its real height, everywhere. You can climb the hills around Glenwood and turf them. Nothing already laid moves.

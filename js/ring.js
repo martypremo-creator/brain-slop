@@ -26,14 +26,16 @@ const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="t
 // What the ring is filling up to, in square feet. The last one is the town itself.
 const SIZES = [[6, 'a doormat'], [42, 'a king-size bed'], [162, 'a parking space'], [320, 'a school bus'], [1744, 'a volleyball court'], [2808, 'a tennis court'], [4700, 'a basketball court'], [17000, 'a hockey rink'], [43560, 'an acre'], [57600, 'a football field'], [435600, 'ten acres'], [1306800, 'thirty acres'], [4356000, 'a hundred acres'], [27878400, 'a square mile'], [278784000, 'ten square miles']];
 
-let cur = null, stamp = 0, fill = 0, coins = 0, puff = 0, last = 0, best = '', why = '', bought = '', dry = 0, goal = '', dress = false, ready = [], fresh = {}, rang = 0, listed = '';
+let cur = null, stamp = 0, fill = 0, coins = 0, puff = 0, last = 0, goal = '', dress = false, ready = [], fresh = {}, rang = 0, listed = '';
 const num = n => Math.floor(n).toLocaleString('en-US');
 function put(el, t) { if (el.textContent !== t) el.textContent = t; }
 function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.peek?.().T?.name; if (!s.town) return null; const q = SIZES.find(q => q[0] > s.laid && (!all || q[0] < all)); return q || (all ? [all, 'all of ' + town] : null); }
 
 // In words, what the ring is counting: how close this lawn is to something you can picture.
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };
-function about(q) { const s = cur.s; return !s.town ? 'Lay grass anywhere on Earth. This ring grows along with it.' : !q ? `${num(s.laid)} sq ft, and every bit of it is green.` : `You have ${num(s.laid)} sq ft of grass here. The ring is full at ${num(q[0])}, ${/^all /.test(q[1]) ? q[1] : 'as big as ' + q[1]}.`; }
+function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(12, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
+const land = () => cur.peek?.().plan?.map?.area || 0;
+function about(q) { const s = cur.s, T = cur.peek?.().T?.name, a = land(); return !s.town ? 'Lay grass anywhere on Earth. The ring fills as you go.' : !q ? `${num(s.laid)} sq ft, and every bit of it is green.` : /^all /.test(q[1]) ? `The ring is ${T} itself: ${num(s.laid)} of ${num(q[0])} sq ft, ${share(s.laid / q[0])} done.` : `The ring fills toward your next goal, ${q[1]} of grass: ${num(s.laid)} of ${num(q[0])} sq ft.${a ? ` ${T} as a whole is ${share(s.laid / a)} done.` : ''}`; }
 
 // One blade at a time, leaning a little in the wind. Everything here moves slowly on purpose.
 function ring(c, R, n, h, upto, t) {
@@ -61,13 +63,6 @@ function frame(t) {
 const open = () => $('game').classList.contains('open');
 const shown = () => cur.shop.filter(it => !$('b-' + it.id).hidden);
 
-// One suggestion at a time. It only changes when you open the list or buy something, never under your finger.
-function advise(force) {
-  const key = JSON.stringify(cur.s.lv || {}) + shown().length; if (!force && key === bought) return; bought = key;
-  const L = shown().filter(q => !maxed(cur, q)), has = k => L.find(q => q.id === k), cheap = [...L].sort((a, b) => costOf(cur, a) - costOf(cur, b))[0];
-  const it = dry > .3 && has('grow') || !lvl(cur, 'kid') && has('kid') || cheap; best = it?.id || '';
-  why = !it ? '' : it.id === 'grow' && dry > .3 ? 'You keep running out of sod. This brings it faster.' : it.id === 'kid' && !lvl(cur, 'kid') ? 'Someone who keeps laying grass while you look around.' : (it.what || WHAT[it.id] || it.desc()) + '. Cheapest one right now.';
-}
 // What you can afford right now, newest first. A new one says so once, softly, and then stays put until you buy it or can't.
 function offers(now) {
   const can = shown().filter(q => canBuy(cur, q)), ids = can.map(q => q.id); if (!ready) ready = can.sort((a, b) => costOf(cur, b) - costOf(cur, a)).map(q => q.id);
@@ -76,24 +71,59 @@ function offers(now) {
   $('rready').replaceChildren(...top.map(k => { const it = cur.shop.find(q => q.id === k), b = document.createElement('button'), hot = now - (fresh[k] ?? -1e9) < 8000; b.dataset.id = k; b.className = hot ? was.includes(k + costOf(cur, it)) ? 'hot' : 'hot in' : ''; b.innerHTML = `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[k] || ART.other}</svg><span></span><i></i>`; put(b.children[1], hot ? `${it.name} is ready` : it.name); put(b.children[2], fmt(costOf(cur, it))); return b; }));
   if (more > 0) { const b = document.createElement('button'); b.dataset.more = 1; b.className = 'more'; put(b, `${more} more ready`); $('rready').append(b); }
 }
+// Everyone you have hired, in this town and the others. Neighbors working close together share a line.
+const KIND = { gang: ['Crew of four'], cut: ['Sod cutter', 'sod cutters'], yard: ['Yard pro', 'yard pros'], '': ['Neighbor', 'neighbors'] };
+const spotOf = (h, o) => o ? [o.x, o.z] : h[5] || [h[0], h[1]];
+function far(dx, dz) { const d = Math.hypot(dx, dz), w = WAYS[((Math.round(Math.atan2(dx, -dz) / Math.PI * 4) % 8) + 8) % 8]; return d < 60 ? 'right here' : d < 2000 ? `${num(Math.round(d / 10) * 10)} ft ${w}` : `${(d / 5280).toFixed(1)} miles ${w}`; }
+function people() {
+  const s = cur.s, out = [], add = (k, name, homes, team) => {
+    const L = []; homes.forEach((h, i) => { if (!h || h[4]?.t === 'gang' && h[4].i) return; const t = h[4]?.t || '', [x, z] = spotOf(h, team?.[i]), near = t !== 'gang' && L.find(q => q.t === t && Math.hypot(q.x - x, q.z - z) < 300); if (near) near.n++; else L.push({ k, name, t: KIND[t] ? t : '', i, x, z, n: 1, d: team ? Math.hypot(x - s.x, z - s.z) : i }); }); out.push(...L.sort((a, b) => a.d - b.d)); };
+  if (s.town) add(s.town.join(), cur.peek().T.name, s.homes || [], cur.peek().team || []); for (const [k, q] of Object.entries(s.towns || {})) if (q.homes?.length) add(k, q.name, q.homes); return out;
+}
+// Going to someone puts you beside them. They carry on working. The spot you left is kept, so you can go back.
+let hop = null, lastAt = null;
+const land1 = (x, z, paid) => { const no = !paid && cur.locked?.(); if (no) Ring.say(no); else if (!cur.peek().inside) cur.go(x, z); }; // jumping inside a town can be something you have to earn: locked() then says how
+function reach(h) { if (h.at) return land1(...h.at, h.paid); const q = cur.s.homes?.[h.i]; if (q) { const [x, z] = spotOf(q, cur.peek().team?.[h.i]); land1(x + 4, z + 5); } }
+function travel(h) { if (cur.s.town?.join() === h.k) return reach(h); const r = cur.ranks().find(r => r.k === h.k); if (r) { hop = { ...h, by: performance.now() + 60000 }; r.go(); } }
+const goBack = () => { const b = cur.s.back; if (b) travel({ k: b.k, at: [b.x, b.z] }); };
+function follow() {
+  const s = cur.s, k = s.town?.join(); if (!k) return; const now = () => ({ k, x: s.x, z: s.z, name: cur.peek().T?.name });
+  if (lastAt && (lastAt.k !== k || Math.hypot(lastAt.x - s.x, lastAt.z - s.z) > 150)) s.back = lastAt;
+  if (hop && hop.k === k) { const h = hop; hop = null; reach(h); } else if (hop && performance.now() > hop.by) hop = null; lastAt = now();
+}
+function meet() {
+  const s = cur.s, here = s.town?.join(), b = s.back, rows = people().map(q => [q.n < 2 ? KIND[q.t][0] : `${q.n} ${KIND[q.t][1]}`, q.k === here && cur.where?.length > 1 && cur.where(q.x, q.z) || q.name, () => travel(q), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town']);
+  if (b) rows.unshift(['Back to where you were', b.name || '', goBack, b.k === here ? far(b.x - s.x, b.z - s.z) : 'another town']); Ring.pick('Your people', rows, null);
+}
+// Home spots: a few places you pay for once and can always get back to, from anywhere. They live in the save as s.spots, and what you call them goes nowhere else.
+const SPOT = [500, 5000, 50000];
+function name(title, then) {
+  const row = n => [n, 'Call it this', () => then(n)]; Ring.pick(title, ['Home', cur.peek().T.name, 'Good view'].filter(n => !(cur.s.spots || []).some(q => q.name === n)).map(row), q => [row(q.trim().slice(0, 30))], { ask: 'Give it a name', hint: 'Home', head: 'Or use one of these' });
+}
+function spots() {
+  const s = cur.s, L = s.spots || [], here = s.town.join(), cost = SPOT[L.length], spot = n => ({ name: n, k: here, town: cur.peek().T.name, x: Math.round(s.x), z: Math.round(s.z) });
+  const rows = L.map(q => [q.name, q.town, () => travel({ k: q.k, at: [q.x, q.z], paid: true }), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town']);
+  if (cost) rows.push(['Keep the spot you are standing on', s.coins >= cost ? 'Name it, then come back any time, from any town' : `You have ${fmt(s.coins)} of ${num(cost)} coins`, () => { if (s.coins < cost) return Ring.say(`That takes ${num(cost)} coins`); name('Name this spot', n => { if (cur.s !== s || s.coins < cost || SPOT[(s.spots || []).length] !== cost) return; const q = spot(n); s.coins -= cost; (s.spots ||= []).push(q); Ring.say('Home spot kept'); }); }, `${num(cost)} coins`]);
+  if (L.length) rows.push(['Rename or move one', 'Free', () => Ring.pick('Rename or move', L.flatMap(q => [[`Rename ${q.name}`, q.town, () => name(`Rename ${q.name}`, n => { q.name = n; })], [`Move ${q.name} to where you stand`, `From ${q.town}`, () => { Object.assign(q, spot(q.name)); Ring.say('Home spot moved'); }]]), null)]);
+  Ring.pick('Home spots', rows, null);
+}
 function tell() {
-  advise(); put($('rdesc'), about(target())); put($('rcash'), `${fmt(Math.floor(cur.s.coins))} coins`);
+  put($('rdesc'), about(target())); put($('rcash'), `${fmt(Math.floor(cur.s.coins))} coins`);
   for (const it of shown()) { const b = $('b-' + it.id), n = lvl(cur, it.id), m = maxed(cur, it), t = !n ? '' : PEOPLE.includes(it.id) ? `${n} hired` : `Level ${n}`; put(b.querySelector('em'), m && it.id === 'gang' ? it.desc() : it.what || WHAT[it.id] || it.desc()); if (b.firstChild.dataset.n !== t) b.firstChild.dataset.n = t; }
-  const it = cur.shop.find(q => q.id === best), B = $('rbest'); B.hidden = !it; if (!it) return; const c = canBuy(cur, it); B.classList.toggle('can', c); if (B.dataset.k !== it.id) { B.dataset.k = it.id; B.querySelector('svg').innerHTML = ART[it.id] || ART.other; }
-  put(B.querySelector('span'), it.name); put(B.querySelector('em'), why); put(B.querySelector('i'), fmt(costOf(cur, it))); put(B.querySelector('small'), c ? 'Good next buy' : `Save up for this, ${fmt(Math.ceil(costOf(cur, it) - cur.s.coins))} to go`);
 }
 
 window.Ring = {
   get on() { return !!cur; },
   start(g) {
-    cur = g; best = bought = goal = listed = ''; dry = 0; faced = null; ready = null; fresh = {}; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rtrips">Towns</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur?.trips(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
+    cur = g; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Towns</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur?.trips(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
-    const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<button id="rbest"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"></svg><small></small><span></span><em></em><i></i></button><div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; wrap.append(list); S.prepend(head, wrap);
-    for (const it of g.shop) { const b = $('b-' + it.id); b.insertAdjacentHTML('beforeend', `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[it.id] || ART.other}</svg><em></em>`); $(PEOPLE.includes(it.id) ? 'rcrew' : 'rme').append(b); } $('rbest').onclick = () => $('b-' + best)?.click();
+    const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; wrap.append(list); S.prepend(head, wrap);
+    for (const it of g.shop) { const b = $('b-' + it.id); b.insertAdjacentHTML('beforeend', `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[it.id] || ART.other}</svg><em></em>`); $(PEOPLE.includes(it.id) ? 'rcrew' : 'rme').append(b); }
+    const st = document.createElement('button'); st.id = 'rstats'; st.dataset.key = 'P'; st.onclick = () => { Stats.toggle(); Ring.toggle(false); };
     const side = document.createElement('div'); side.id = 'rside'; for (const b of [...S.querySelectorAll('[data-t]'), ...['mute', 'snd', 'rate', 'back'].map($), S.querySelector('[data-u]'), $('extra'), S.querySelector('[data-r]')]) if (b) side.append(b);
-    const trip = [...side.querySelectorAll('[data-t]')].find(b => b.textContent === 'Go to a town'); if (trip) side.prepend(trip); for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V' }[b.textContent]; if (k) b.dataset.key = k; } wrap.append(side); put($('back'), 'All games');
+    const trip = [...side.querySelectorAll('[data-t]')].find(b => b.textContent === 'Go to a town'); if (trip) side.prepend(trip); for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V' }[b.textContent]; if (k) b.dataset.key = k; } side.querySelector('#rate').after(st); for (const [i, t, f, k] of [['rback', 'Back where you were', goBack, 'B'], ['rmeet', 'Your people', meet], ['rspots', 'Home spots', spots]]) { const b = document.createElement('button'); b.id = i; b.textContent = t; b.hidden = true; if (k) b.dataset.key = k; b.onclick = () => { Ring.toggle(false); f(); }; if (trip) trip.after(b); else side.prepend(b); } wrap.append(side); put($('back'), 'All games');
     const x = document.createElement('button'); x.id = 'rclose'; x.innerHTML = 'Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'; x.onclick = () => Ring.toggle(false); S.append(x);
     put($('barb'), 'Update, keep progress'); if (stamp++ === 0) S.addEventListener('click', tap, true); last = performance.now(); requestAnimationFrame(frame);
   },
@@ -101,17 +131,17 @@ window.Ring = {
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
     put($('where'), cur.where?.() || '');
-    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : `${num(s.laid)} sq ft of grass`); put($('rtown').children[2], q ? `${pct(s.laid, q[0])} of the way to ${q[1]}` : '');
+    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rtown').children[2], q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : '');
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }
-    dry += ((s.town && (s.sod || 0) < 1 ? 1 : 0) - dry) * .008; offers(performance.now()); if (open()) tell();
+    follow(); $('rfolk').hidden = $('rmeet').hidden = !s.town || !(s.homes?.length || Object.values(s.towns || {}).some(q => q.homes?.length)); $('rback').hidden = !s.back || !s.town; $('rspots').hidden = !s.town; offers(performance.now()); if (open()) { tell(); put($('rstats'), Stats.on ? 'Hide stats' : 'Show stats'); }
   },
-  toggle(v) { if (!cur) return; $('game').classList.toggle('open', v); cur.ptr.down = false; if (open()) { if (document.pointerLockElement) document.exitPointerLock(); advise(true); this.tick(); } $('pane').setAttribute('aria-expanded', open()); },
+  toggle(v) { if (!cur) return; $('game').classList.toggle('open', v); cur.ptr.down = false; if (open()) { if (document.pointerLockElement) document.exitPointerLock(); this.tick(); } $('pane').setAttribute('aria-expanded', open()); },
 };
 // Clicking past the list, or using a tool, puts it away.
 function tap(e) { if (!cur) return; const b = e.target.closest('button'); if (!b) { if (!e.target.closest('#rlist,#rside,#rhead')) Ring.toggle(false); } else if (b.dataset.t) setTimeout(() => Ring.toggle(false)); }
 // The windows close the same way: click anywhere outside.
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('pointerdown', e => { if (!cur || e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
-addEventListener('keydown', e => { if (!cur || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /TEXTAREA|INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 'e') Ring.toggle(); else if (k === 'escape' && open()) Ring.toggle(false); });
+addEventListener('keydown', e => { if (!cur || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /TEXTAREA|INPUT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 'e') Ring.toggle(); else if (k === 'b' && cur.s.back) { Ring.toggle(false); goBack(); } else if (k === 'escape' && open()) Ring.toggle(false); });
 }
