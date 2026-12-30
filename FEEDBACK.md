@@ -2,6 +2,16 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next: balance, from playing it through
+
+"go ahead and playtest a few times yourself as well adn feel out the balance". Replayed fresh starts four ways and a second town after 90 minutes in the first:
+
+- Moving to a second town was a wall: prices counted everyone hired anywhere and yard pros had no room left, so the first new hire took nearly ten minutes and there were two people after half an hour. Every town now has its own room, and people elsewhere raise its prices less than half as much.
+- Bigger stack and Good soil ate about a third of the coins and did almost nothing, because sod never runs out on grass. Good soil now also pays 8% more a level for squares you lay yourself. Bigger stack stops at level 6; higher levels already bought stay.
+- The sod cutter cost twice as much as a whole crew and did half the work. It starts at 900.
+- Wider roll goes up six times a level instead of nine.
+- With the biggest machines, crews in a town you had left worked faster than crews you were watching. They no longer do.
+
 ## 0.0.29
 
 - "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.
