@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - Finishing a street is a real ending: one named street from one corner to the next, all green. Its signs turn cream with green letters, a pale line marks it from above, and the line by the compass says how green the street you are on is. The last few stray squares fill themselves in. Streets that were already green count too. test/streets.js.
 
+## 0.0.58
+
+- A quiet line shows how far off the Tagalongs are, and they keep chasing across several towns. People shows what everyone has laid, and can color the ground by worker. test/ledger.js.
+- "although I love the new menu that shows the percentages, we gotta move it somewhere": two lines on screen, the rest in a Progress list that opens place by place.
+
 ## 0.0.57
 
 - Helpers look for their next job a little at a time, so no frame waits for it. With 48 helpers on a big lawn a step went from about 4 ms to 0.3. test/quick.js checks this at each release, run alone.
