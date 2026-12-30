@@ -4,6 +4,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## 0.0.53
 
+- Zooming out climbs at a steady, slower pace, about 9 seconds from the street to space, and stops soon after the wheel does. Coming home is as quick as before. test/ring.js climb.
 - Bellagio fountains rise and fall slowly and stand still for anyone who asked for less motion. The Luxor has its beam at night.
 - Real shapes for the Strat, the Welcome sign, the Lincoln Memorial (you can climb the stairs) and the Washington Monument. test/maps.js shows.
 
