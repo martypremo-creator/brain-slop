@@ -88,7 +88,7 @@ function journal() {
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
 const save = () => !cur || cur.nosave || behind(id) ? true : store(id, cur.save()); // false only when it could not be written
 // Saves, then loads the newest build. The new address gets around the browser's cache.
-let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
+let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((p[i] || 0) !== (q[i] || 0)) return (p[i] || 0) > (q[i] || 0); return false; }; // a fourth number, like 0.0.67.1, is an update of Nobody Home alone
 let news = '', told = '';
 function update() { if (!save()) return api.toast('Not updating yet: your game could not be saved, and a reload would lose what is new. Keep this page open and tell Claude.'); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }

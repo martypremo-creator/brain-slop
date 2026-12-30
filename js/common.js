@@ -102,7 +102,7 @@ const Sfx = { on: true, ac: null, last: 0,
 const lvl = (g, id) => g.s.lv[id] || 0;
 const costOf = (g, it) => Math.ceil(it.base * it.mul ** (it.n ? it.n() : lvl(g, it.id))); // `n` lets a game price something by more than how many were bought
 const maxed = (g, it) => lvl(g, it.id) >= (it.max ?? Infinity);
-const canBuy = (g, it) => !maxed(g, it) && (!it.show || it.show()) && g.s[it.cur] >= costOf(g, it);
+const canBuy = (g, it) => !maxed(g, it) && (!it.show || it.show()) && !it.need?.() && g.s[it.cur] >= costOf(g, it);
 function buy(g, it) {
   if (!canBuy(g, it)) return false;
   g.s[it.cur] -= costOf(g, it); g.s.lv[it.id] = lvl(g, it.id) + 1; it.on?.();
