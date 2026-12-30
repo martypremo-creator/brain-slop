@@ -2,6 +2,40 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next version
+
+From a walk around Denver:
+
+- The Capitol "just doesn't have the stairs or anything": it has its west and north stairs, which can be climbed, plus porches, columns, windows and a proper gold dome.
+- The art museum shows its underside, has no "crazy front doors" and is "pretty square still": the floor is closed, the entrance is there, and the walls lean and fold like the real one.
+- "Civic Center Park looks boring": flower beds, statues, the stone colonnades and City Hall. Flower beds give way to grass.
+- Wizard's Chest should look cooler: it has its castle front.
+- Washington Park looked bad: trees, reeds and stones along the lakes, geese and the boathouse. The map has almost no trees there, so their spots are approximate. The goose island takes grass.
+- "you can't really tell this is DU", a garage with only its elevator shafts, "no big gold building": parking garages have their decks in every town, and the Ritchie Center has its gold tower.
+- Carvana "still looks wrong": it is a glass tower with the cars stacked inside.
+- Walls that face away from the sun were lit wrongly on landmarks. Fixed.
+- "Everything right here is just a concrete jungle", one blended shape: curbs, sidewalks, garage drives and striped parking lots now stand apart. Sidewalks are filled in where the map has none.
+- "you cannot tell that that is a dealership at all": car dealers have a glass showroom and rows of cars, shops have windows and awnings, warehouses have roll-up doors. Shop windows glow softly after dark.
+- "these look like industrial offices": apartments have balconies and entries, and yards have trees and some fences. The map lacks most yard trees and fences, so those are filled in.
+- Posts, balconies, awnings and fence boards are drawn only near you and fade in as you walk up.
+
+## 0.0.31
+
+"go ahead and playtest a few times yourself as well adn feel out the balance". Replayed fresh starts four ways and a second town after 90 minutes in the first:
+
+- Moving to a second town was a wall: prices counted everyone hired anywhere and yard pros had no room left, so the first new hire took nearly ten minutes and there were two people after half an hour. Every town now has its own room, and people elsewhere raise its prices less than half as much.
+- Bigger stack and Good soil ate about a third of the coins and did almost nothing, because sod never runs out on grass. Good soil now also pays 8% more a level for squares you lay yourself. Bigger stack stops at level 6; higher levels already bought stay.
+- The sod cutter cost twice as much as a whole crew and did half the work. It starts at 900.
+- Road rollers hired in the same spot walked inside each other and did the work of one. They now split up, and start at 1,500.
+- Wider roll goes up six times a level instead of nine.
+- With the biggest machines, crews in a town you had left worked faster than crews you were watching. They no longer do.
+
+## 0.0.30
+
+- Street signs stand at main corners, key places carry their real names, and one small line by the compass says which street and neighborhood you are in.
+- "I want more people to hire": the Road roller rolls a stripe down the street, takes the turns and keeps going. The Tagalong follows you and lays grass where you wander. Crews now go past twelve, yard pros and sod cutters to ten.
+- Getting dropped off inside a town is something you earn: "Rides around town", 10,000 coins, once. Walking, picking a town and home spots work as before.
+
 ## 0.0.29
 
 - "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.

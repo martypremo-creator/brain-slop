@@ -11,7 +11,7 @@ float lNear(vec2 u){vec2 i=floor(u),f=u-i;ivec2 a=ivec2(i)&127,b=(ivec2(i)+1)&12
 float lHigh(vec2 p){if(lA.w<=0.)return 0.;vec2 q=abs(p-lR.xy);float d=max(q.x,q.y),w=lR.z*(1.-smoothstep(1500.,1950.,d)),h=0.;if(w>0.)h=lNear(p/32.)*w;
 if(w<1.){vec2 e=(p-lB.xy)/lB.z,o=abs(e/lB.w-.5);float v=1.-smoothstep(.37,.47,max(o.x,o.y)),m=0.;if(v>0.)m=lGrid(lM,e,int(lB.w))*v;if(v<1.){vec2 g=(p-lC.xy)/lC.z,s=abs(g/lC.w-.5);m+=(1.-v)*lGrid(lF,g,int(lC.w))*(1.-smoothstep(.4,.49,max(s.x,s.y)));}h+=m*(1.-w);}return h*lA.w;}
 `;
-const Land = window.Land = { U, on: false, GLSL, map: null,
+const Land = window.Land = { U, on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
   // Ground height in feet above the town's first square, the same as the picture shows.
   height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
   lift(x, z) { return this.height(x, z) - U.lA.value.z; },
@@ -52,10 +52,10 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
   // How steeply the camera must look down so no hill comes between it and you. `yaw` as in walk.js, `ty` the height of your head.
   clear(x, z, yaw, d, ty) { if (!this.map) return -9; let p = -9; for (let i = 1; i <= 14; i++) { const t = d * i / 14; p = Math.max(p, Math.atan2(this.lift(x + Math.sin(yaw) * t, z + Math.cos(yaw) * t) + Math.min(1.6, t * .3) - ty, t)); } return p; },
   // Called every frame. The relief eases in when it arrives after the town does, and flattens out again when you rise toward space.
-  step(M, x, z, dist, dt) { const real = M && !M.sky0 ? M : null; if (this.map !== real) { this.map = real; this.was = null; U.lM.value = U.lF.value = none; U.lW.value = bare; U.lD.value.z = 0; if (this.near) this.near.held.fill(null); if (real) real.rise ??= real.grid ? 1 : 0; } U.lR.value.w = real ? 1 : 0; if (!real) { U.lA.value.set(x, z, 0, 0); U.lR.value.z = 0; return; }
+  step(M, x, z, dist, dt) { const real = M && !M.sky0 ? M : null; if (this.map !== real) { this.map = real; this.was = null; U.lM.value = U.lF.value = none; U.lW.value = bare; U.lD.value.z = 0; if (this.near) this.near.held.fill(null); if (real) real.rise ??= real.grid ? 1 : 0; } U.lR.value.w = real ? 1 : 0; this.deck = 0; if (!real) { U.lA.value.set(x, z, 0, 0); U.lR.value.z = 0; return; }
     if (real.grid && real.rise < 1) real.rise = Math.min(1, real.rise + dt / 6); const e = real.rise * real.rise * (3 - 2 * real.rise), high = Math.min(1, Math.max(0, (Math.log(dist) - Math.log(6e4)) / Math.log(8))), up = e * (1 - high); real.up = real.grid ? up : 0;
     const w = this.was ||= {}; if (real.grid && w.grid !== real.grid) { w.grid = real.grid; put('lM', 'lB', real.grid.mid, w); put('lF', 'lC', real.grid.far, w); fine(this, real, true); } if (real.wide && w.wide !== real.wide) { w.wide = real.wide; const o = U.lW.value, n = Math.sqrt(real.wide.pic.length / 4), t = new T3.DataTexture(real.wide.pic, n, n); t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; U.lW.value = t; if (o !== bare) o.dispose(); U.lD.value.set(real.wide.x, real.wide.z, 1, real.grid?.far.up || 0); } if (w.wide) { w.see = Math.min(1, (w.see ?? 0) + dt / 3); U.lD.value.z = w.see; } if (real.grid) U.lD.value.w = real.grid.far.up;
-    this.ring(real, x, z); U.lA.value.set(x, z, real.height(x, z), real.up); },
+    this.ring(real, x, z); this.deck = high < 1 ? real.deck?.(x, z, real.up) || 0 : 0; U.lA.value.set(x, z, real.height(x, z) + this.deck, real.up); },
   ring(M, x, z) { if (!M.grid) return; const n = this.near ||= { t: null, held: Array(16).fill(null) }; const a = Math.round(x / S1) - 2, b = Math.round(z / S1) - 2; U.lR.value.set((a + 2) * S1, (b + 2) * S1, 1, 1); fine(this, M); },
 };
 function put(t, v, g) { const o = U[t].value, q = new T3.DataTexture(g.H, g.n, g.n, T3.RedFormat, T3.FloatType); q.needsUpdate = true; U[t].value = q; if (o !== none) o.dispose(); U[v].value.set(g.x0, g.z0, g.step, g.n); }
