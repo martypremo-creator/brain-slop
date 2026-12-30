@@ -42,7 +42,8 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places` or `world` to run one part.
+- `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places`, `find` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -70,7 +71,7 @@ Nothing here may flash: no lightning, and every change fades. "Real sky" in the 
 
 Weather is from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). Stars and the Milky Way are from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).
 
-Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`.
+Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`. That list keeps one town per patch of globe, so the search box adds 214,000 more from `js/more/`, one file per first letter, fetched when somebody types it (`tools/make-more-towns.js`), and the hamlets on the map around you (`MapTiles.work.hamlets`). A town picked that way is written into the save as `more`. `js/towns.js` must not change: saves and town spots depend on it.
 Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.
 
 Denver (`js/denver.js`, built by `tools/make-denver.py`): streets, buildings, trees and the city line are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through [Overture Maps](https://overturemaps.org). Mountains come from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). Everywhere else comes live from the same two sources, with land cover from ESA WorldCover 2021 (CC BY 4.0) through Overture. Ground and wall photos (`js/tex.js`, built by `tools/make-textures.py`) are from [Poly Haven](https://polyhaven.com), CC0.
