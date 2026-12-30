@@ -98,6 +98,8 @@ Heights come from the same free elevation pictures as before, on three grids: 32
 
 Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
 
+Every loader keeps the heights it asked for (`rise(z).load` hands back its own copy), and a missing height is `null`, never zero: sea level is a mile down in Denver. `node test/maps.js pit` checks it with a slow, uneven connection.
+
 ### Bridges, underpasses and lanes
 
 Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how deep creeks and dipping streets go, how high each bridge runs and what is underneath (`t.K`), and evens out fast roads so they don't follow every dip in the ground data. `js/spans.js` draws it and adds to each map:
