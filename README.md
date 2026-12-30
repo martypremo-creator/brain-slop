@@ -14,6 +14,10 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
+Its list also has Your people (jump to anyone you hired), Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
+
+Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
+
 ## Feedback loop
 
 1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
@@ -41,14 +45,18 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
+- `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
+- `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places`, `find` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `hills`, `slopes`, `places`, `find`, `bridges` or `world` to run one part.
 
 ## Real maps anywhere
 
 `js/tiles.js` reads Overture Maps' public PMTiles files straight from the browser with byte-range requests: no key, no server, no build step. It runs as a worker, cuts the data into 1,024 ft tiles in feet from the town's origin, and keeps what it fetched in the browser. Overture deletes releases after 60 days, so it looks up the newest one. `js/real.js` keeps the tiles around the player and draws them. Denver's middle (`js/denver.js`) ships with the game, so it works at once and offline. Opened as a file, the game doesn't fetch maps unless the address has `?live`.
 
 Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
+
+Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 
@@ -60,7 +68,24 @@ Heights come from the same free elevation pictures as before, on three grids: 32
 
 Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
 
+### Bridges, underpasses and lanes
+
+Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how deep creeks and dipping streets go, how high each bridge runs and what is underneath (`t.K`), and evens out fast roads so they don't follow every dip in the ground data. `js/spans.js` draws it and adds to each map:
+
+- `off(x, z)` and `deep(x, z)`: feet from the lie of the land to the top surface and to the ground under a bridge. `beneath(x, z)`: what is under a bridge there, or -1. `map.height` already includes bridges.
+- `lanes(x, z, r)`: spots down the middle of motorway and trunk lanes, as [x, z, heading, height].
+
+A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same, and only you lay it: helpers stay on top. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is a narrow concrete median, 15 the verge beside fast roads.
+
+## The sky
+
+`js/sky.js` works out where the sun, moon, five planets and 5,044 stars (`js/stars.js`, made by `tools/make-stars.js`) are over the town right now, and asks Open-Meteo for the weather there every 20 minutes. It hands one light to everything: `Heavens.kit(T3)` holds the uniforms the ground and buildings read (`sd` where the light comes from, `sc` its color, `am` the light of the whole sky, `snow`, `wet`, `night`). Don't type a light direction into a shader. Building shadows are drawn into one 4,096 ft picture and redrawn only when the light has moved.
+
+Nothing here may flash: no lightning, and every change fades. "Real sky" in the menu holds the sun at mid morning for anyone who would rather not play in the dark. For pictures, `SLOP.cur.sky()` takes `clock` (a time in ms) and `force` (weather), then `snap()`.
+
 ## Credits
+
+Weather is from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use). Stars and the Milky Way are from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).
 
 Town names and places are from [GeoNames](https://www.geonames.org) (CC BY 4.0) through `all-the-cities`; `tools/make-towns.js` rebuilds `js/towns.js`. That list keeps one town per patch of globe, so the search box adds 214,000 more from `js/more/`, one file per first letter, fetched when somebody types it (`tools/make-more-towns.js`), and the hamlets on the map around you (`MapTiles.work.hamlets`). A town picked that way is written into the save as `more`. `js/towns.js` must not change: saves and town spots depend on it.
 Map data is Natural Earth (public domain) through the `world-atlas` and `sane-topojson` packages. `tools/make-world.js` and `tools/make-water.js` rebuild `js/world.js` and `js/water.js`. The 3D uses three.js r160 (MIT). Music and sprites are generated in code.

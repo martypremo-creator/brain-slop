@@ -2,6 +2,28 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.30
+
+- Street signs stand at main corners, key places carry their real names, and one small line by the compass says which street and neighborhood you are in.
+- "I want more people to hire": the Road roller rolls a stripe down the street, takes the turns and keeps going. The Tagalong follows you and lays grass where you wander. Crews now go past twelve, yard pros and sod cutters to ten.
+- Getting dropped off inside a town is something you earn: "Rides around town", 10,000 coins, once. Walking, picking a town and home spots work as before.
+
+## 0.0.29
+
+- "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.
+- Storms never flash. All changes fade, and nights stay bright enough to lay sod. "Real sky" in the menu holds it at daytime instead.
+- Castle Rock and other towns that could not be looked up: Go to a town now knows 214,000 more, and takes a state, such as "Salida, CO".
+- "i can hear all my guys cut i cant see thjem": neighbors and yard pros sounded right beside you from anywhere in town. Now you hear only people within about 60 feet, quieter the farther off they are. On hills, someone in view could also vanish from the picture; fixed.
+
+## 0.0.28
+
+- "buy like home points that you want to go back to", "Not too many, but a couple": Home spots in the Menu. Three at most, for 500, 5,000 and 50,000 coins. Name them, move them, go back from anywhere.
+- Coming back to a town now puts you where you last stood there, and B takes you back to where you were before a jump.
+- Your people: a list of everyone you hired, and a way to go see them.
+- "I do kind of miss the daunting like zero point 0.0000125% done meter": back, under the town name, every zero included.
+- "I don't need a suggested buy": gone. "I know how a compass works": the words beside it are gone.
+- "monitor stats, monitor FPS": P shows a small stats view, T marks a tear, and there is a report to copy.
+
 ## 0.0.27
 
 - "Everything's still just flat, huh?", and mountains that should be walkable: the ground now has its real height, everywhere. You can climb the hills around Glenwood and turf them. Nothing already laid moves.
