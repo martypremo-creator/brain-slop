@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- Stone garden fountains stood all over the Bellagio's lake: the map lists every water jet there as a fountain. A fountain out in a lake or pond no longer gets a stone basin (Trevi, Bethesda and Trafalgar Square keep theirs). About 15% fewer triangles on that shore. test/maps.js shows.
+
 ## 0.0.62
 
 - "hyper realism": walls and roofs are photographs of real brick, siding, stucco, concrete, shingle and clay tile, with their bumps (js/photo.js, js/photos.js). Homes have corner boards, gutters, vents and air conditioners, garages have doors, fences have planks, shops have glass you can see into. Las Vegas tubes glow only after dark.
