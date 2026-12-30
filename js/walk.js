@@ -280,7 +280,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       stats: () => ({ minutes: +(s.t / 60).toFixed(1), town: T?.name, laid: s.laid, total: s.total, homes: lit(), of: plan?.houses.length, done: s.done.length, found: s.found.length, picked: s.got?.length || 0, won: s.won, lv: s.lv }),
       drag(dx, dy) { if (cam.dist > 3e5 || !s.town) { const k = clamp((cam.dist - 1e5) / 4e7, .02, 1) * .28; cam.lo -= dx * k / Math.max(.3, Math.cos(cam.la * RAD)); cam.la = clamp(cam.la + dy * k, -80, 80); } else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, low(), 1.45); } },
       wheel(x, y, d) {
-        if (fly) return; const c = want ?? cam.dist, f = c > 200 ? c > 3e6 ? 1.3 : 1.8 : 1.3; want = fp() ? (d > 0 ? 8 : 1) : clamp(c * (d > 0 ? f : 1 / f), 6, inside ? 30 : 4.2e7); const choosing = !s.town;
+        if (fly) return; const c = want ?? cam.dist, f = c > 200 ? c > 3e6 ? 1.3 : SCARY && c < 6e4 ? 1.35 : 1.8 : 1.3; want = fp() ? (d > 0 ? 8 : 1) : clamp(c * (d > 0 ? f : 1 / f), 6, inside ? 30 : 4.2e7); const choosing = !s.town;
         if (d < 0 && cam.dist > 3e5 && choosing) { const v = under(x, y); if (v) { const la = Math.asin(v[1]) / RAD, lo = Math.atan2(-v[2], v[0]) / RAD, dl = ((lo - cam.lo) % 360 + 540) % 360 - 180; cam.la += (la - cam.la) * .25; cam.lo += dl * .25; } if (want < 9e5) { want = null; land0(nearTowns(cam.la, cam.lo, 1, true)[0]); } } // keep scrolling and you land
       },
       down(x, y) { drag0 = !fly && (!s.town || cam.dist > HIGH) ? { x, y, m: 0 } : null; }, // only a press made in space can pick a town
