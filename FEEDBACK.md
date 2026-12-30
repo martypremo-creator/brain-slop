@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
+
 ## 0.0.54
 
 - Bridge ends meet the ground, no posts poke up through the deck, and nobody sinks into the road.
