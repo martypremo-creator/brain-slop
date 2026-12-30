@@ -64,7 +64,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `find`, `bridges` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `shows`, `quarter`, `find`, `bridges` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -75,6 +75,8 @@ Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, t
 `js/sights.js` draws a few Denver places by hand on their real footprints (the Capitol, the art museum, Civic Center, Wizard's Chest, Washington Park, the Ritchie Center, the Carvana tower), and gives parking garages their decks in any town. `LIST` in it matches a building by where it stands. Stairs lift only the drawing (`Land.deck`); squares stay flat x and z.
 
 `js/famous.js` is about 100 sights people travel to see, each at the spot the map gives it. `tools/famous.txt` is the list to edit; `node tools/make-famous.js` looks every one up again and leaves out what the map doesn't have. It decides three things: a first visit starts beside the best sight when the famous part of town is far from its middle (Las Vegas; `famousStart`), the gold dots around the compass, and what comes first under Places around here. A town somebody already started keeps its origin. Each town gives one free ride to a named place (`s.rode`), before Rides around town is bought.
+
+Outside Denver, `WORLD1` and `SMALL` in `js/sights.js` list hand-drawn sights by latitude and longitude (the Strat, the Welcome sign, the Lincoln Memorial, the Washington Monument). `js/shows.js` runs the Fountains of Bellagio and the Luxor's beam, slow enough that nothing flashes, and still under reduced motion.
 
 Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
@@ -100,6 +102,8 @@ Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how
 
 - `off(x, z)` and `deep(x, z)`: feet from the lie of the land to the top surface and to the ground under a bridge. `beneath(x, z)`: what is under a bridge there, or -1. `map.height` already includes bridges.
 - `lanes(x, z, r)`: spots down the middle of motorway and trunk lanes, as [x, z, heading, height].
+
+Where a bridge starts or ends on the ground it leans the way the ground there leans (`lean`), so the two meet without a step. The height picture the shaders read holds real heights, not feet above the land: a bridge is smooth, the slope under it isn't.
 
 A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same, and only you lay it: helpers stay on top. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
