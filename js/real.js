@@ -174,6 +174,10 @@ window.realCity = (T3, M) => { Land.on = true;
         #if NUM_DIR_LIGHTS>0
         sun=directionalLights[0].color;sh=max(dot(N,normalize(directionalLights[0].direction+V)),0.);
         #endif
+        #ifdef PH_STONE
+        // Real photographed surfaces, where the picture pass has them loaded: cream stone, plaster, clay tile on slopes, and brushed metal.
+        float pz=length(fwidth(vq));if(phOn>0.&&pz<.7&&(sf>7.5||sf>5.5&&sf<6.5||sf>3.5&&sf<4.5&&gn.y>.15&&gn.y<.95)){int L=sf>8.5?PH_STONE:sf>7.5?PH_STUCCO:sf>5.5?PH_METAL:PH_TILE;float cv=max(.2,sqrt(max(0.,1.-gn.y*gn.y)));vec2 f=abs(gn.y)>.95?vq.xz:vec2(along(vq.xz),vq.y/cv);vec3 b=phBump(L,f);float m=phOn*(1.-smoothstep(.35,.7,pz))*(sf>5.5&&sf<8.5?.75:1.);phP=f;phB=b.xy*m*(sf>8.5?1.:.8);diffuseColor.rgb*=mix(vec3(1.),clamp(ph(L,f),.35,1.9)*mix(1.,b.z,.7),m)*mix(1.,.9+.2*hn(vec2(f.x*.05,f.y*.02)+9.)+.06*hn(f*vec2(.6,.06)),m);}
+        #endif
         if(sf>8.5){diffuseColor.rgb*=gr;float px=max(fwidth(vq.y),.001),row=floor(vq.y/2.3),k=1.-smoothstep(.15,.7,px);vec2 b=vec2(fract(fl.x/5.2+mod(row,2.)*.5),fract(vq.y/2.3)),e=min(b,1.-b)*vec2(5.2,2.3);if(abs(gn.y)<.6)diffuseColor.rgb*=1.-k*.34*(1.-smoothstep(.04,.04+max(px,.1),min(e.x,e.y)))+k*.13*(hh(vec2(floor(fl.x/5.2+mod(row,2.)*.5),row))-.5);}
         else if(sf>7.5)diffuseColor.rgb*=mix(vec3(1.),gr,.55);
         else if(sf>6.5){diffuseColor.rgb*=.8+.25*hh(floor(vec2(vw.x,vq.y/2.6)));totalEmissiveRadiance+=diffuseColor.rgb*(.12+.35*fr)*dl+sun*vec3(1.,.72,.28)*(pow(sh,28.)*.12+pow(sh,6.)*.04);}
@@ -181,6 +185,7 @@ window.realCity = (T3, M) => { Land.on = true;
         else if(sf>4.5){vec2 g=vw.xy/vec2(4.6,6.2),b=abs(fract(g)-.5);float id=hh(floor(g)+floor(vq.xz/40.)),k=1.-smoothstep(.3,1.6,fw.y);vec3 gl=mix(diffuseColor.rgb*(.4+.35*id),vec3(.42,.52,.63),clamp(.16+.7*fr+.12*N.y,0.,.85));gl=mix(gl,vec3(.2),k*.7*max(step(.478,b.x),step(.484,b.y)));diffuseColor.rgb=gl;totalEmissiveRadiance+=vec3(1.,.66,.3)*.5*max(mix(smoothstep(0.,.12,vk.x*.95-1.+id)*vk.x,smoothstep(0.,.12,vk.y*.95-1.+id)*vk.y,ks)*(.25+1.1*night),step(.84,id)*night*(1.-none));}
         else if(sf>3.5){vec2 g=fl/vec2(1.5,2.4);float k=1.-smoothstep(.2,1.3,fwidth(vq.y)),t=hh(floor(g));vec2 b=min(fract(g),1.-fract(g))*vec2(1.5,2.4);diffuseColor.rgb*=1.+k*.3*(t-.5)+.1*(hh(floor(fl/vec2(9.,14.)))-.5);diffuseColor.rgb*=1.-k*.2*(1.-smoothstep(.02,.1,min(b.x,b.y)));totalEmissiveRadiance+=diffuseColor.rgb*fr*.25*dl;}
         else if(sf>2.5)diffuseColor.rgb*=.8+.5*hh(floor(vq.xz*3.)+floor(vq.y*3.));
+        else if(sf<1.5){diffuseColor.rgb*=.86+.2*gr;float gl=.55+.45*abs(gn.y)+.35*hh(floor(vq.xz/14.)+floor(vq.y/22.));totalEmissiveRadiance+=diffuseColor.rgb*(fr*.2*dl+night*(1.-none)*gl*vec3(1.9,.98,.3));} // iron under floodlights: plain paint by day, gold by night
         else totalEmissiveRadiance+=diffuseColor.rgb*(.2+night)*(1.-none);
         if(sf>1.5&&gn.y>.3&&vq.y>.4)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.93),snow*.9*smoothstep(.3,.55,gn.y));}
       else if(vw.z<-1.5)totalEmissiveRadiance+=diffuseColor.rgb*(.5+night)*(1.-none);else if(vw.z==0.&&vw.w>.1)totalEmissiveRadiance+=vec3(1.,.72,.42)*vw.w*night*(1.-none)*(.35+.25*smoothstep(0.,9.,vw.y));else if(vw.z<=0.){vec3 q=pow(texture2D(tP,vq.xz/9.).rgb/mP,vec3(1.8));if(abs(gn.y)>.2&&abs(gn.y)<.97)q=pow(texture2D(tR,vec2(wx/7.,vq.y/7./max(.3,sqrt(1.-gn.y*gn.y)))).rgb/mR,vec3(2.));diffuseColor.rgb*=clamp(q,.25,2.2);if(vw.z>-1.5&&abs(gn.y)>.3&&vq.y>6.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.93),snow*.9*smoothstep(.3,.55,abs(gn.y)));}
