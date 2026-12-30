@@ -38,17 +38,23 @@ function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.pe
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };
 function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(18, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
 const land = () => cur.peek?.().goal || 0; // the town's land without its water
-// The county, state and country, one line each between the town and the planet. Open to begin with where there is room, and it stays how you leave it.
-let lines = [], linesAt = 0;
-const wideOpen = () => cur.s.levels ?? (innerWidth > 700 && innerHeight > 600);
-function levels(now) {
-  const on = !!cur.s.town && !cur.haunt; if (!on) lines = []; else if (now - linesAt > 1000) { linesAt = now; lines = Reach.levels(cur); }
-  const all = on && wideOpen(), rows = all ? lines : []; ['county', 'state', 'country'].forEach(k => { const q = rows.find(q => q.kind === k); put($('r' + k), q ? `${share(q.laid / q.land)} of ${q.name}` : ''); });
-  const b = $('rmore'), us = lines.some(q => q.kind === 'county') && cur.peek().T?.cc === 'US'; if (b.hidden !== !lines.length) b.hidden = !lines.length; put(b, all ? 'Show less' : us ? 'County, state, country' : 'Region and country'); b.setAttribute('aria-expanded', all);
+// How much of everything is green. The screen shows the town and the planet; the rest opens from there, or from Go somewhere.
+let linesAt = 0;
+function levels(now) { const on = !!cur.s.town && !cur.haunt; if ($('rmore').hidden === on) $('rmore').hidden = !on; if (on && now - linesAt > 1000) { linesAt = now; Reach.levels(cur); } } // asks the map, a little at a time, which county each town is in
+// Where you are, from the planet down to the town. Picking one opens what is inside it, most done first, all the way down again.
+function progress(key) {
+  const g = cur; let was = ''; const show = () => {
+    const { root, all } = Reach.tree(g, key), at = key && all.get(key), chain = []; if (!at) for (let n = root; n; n = n.kids.find(q => q.here)) chain.push(n);
+    const list = at ? at.kids : chain, rest = at && Math.floor(at.laid - at.kids.reduce((n, q) => n + q.laid, 0)), part = q => q.land ? q.laid / q.land * 100 : 0, low = Math.min(...list.map(part).filter(Boolean)), dec = low < 1e9 ? Math.max(1, Math.min(14, 1 - Math.floor(Math.log10(low)))) : 1;
+    const rows = list.map(q => [q.name, `${num(q.laid)} sq ft${q.here && at ? ', you are here' : ''}`, q.town ? () => { if (!q.town.here) q.town.go(); } : () => progress(q.key), q.land ? part(q).toFixed(dec) + '%' : '']);
+    if (rest > 0) rows.push([g.s.foot?.line?.length ? 'Along the road' : 'Everywhere else', `${num(rest)} sq ft`, () => progress(key), '']);
+    if (at) rows.unshift([`Back to ${at.up ? at.up.key === 'planet' ? 'the planet' : Reach.the(at.up.name) : 'where you are'}`, '', () => progress(at.up?.key), '']);
+    const sig = JSON.stringify(rows); if (sig === was) return; const box = $('tl'), top = box.scrollTop, on = was ? [...box.children].indexOf(document.activeElement) : -1; was = sig; if ($('tw').open) $('tw').close(); Ring.pick(at ? `${at.name} by progress` : 'Progress', rows, null); for (const b of box.children) b.classList.add('prog'); box.firstChild?.classList.toggle('up', !!at); box.scrollTop = top; if (on >= 0) box.children[on]?.focus(); mine = box.firstChild; };
+  let mine = null; show(); const t = setInterval(() => { if (cur !== g || !$('tw').open || $('tl').firstChild !== mine) return clearInterval(t); show(); }, 1500); // the map may still be answering
 }
 // What you can afford stays above it all.
 function lift() {
-  const top = lines.length ? Math.round($('stage').getBoundingClientRect().bottom - $('rtown').getBoundingClientRect().top + 8) : 0, up = top ? top + 'px' : ''; if ($('rready').style.bottom !== up) $('rready').style.bottom = up;
+  const top = !$('rmore').hidden ? Math.round($('stage').getBoundingClientRect().bottom - $('rtown').getBoundingClientRect().top + 8) : 0, up = top ? top + 'px' : ''; if ($('rready').style.bottom !== up) $('rready').style.bottom = up;
 }
 function about(q) { const s = cur.s, T = cur.peek?.().T?.name, a = land(); return !s.town ? 'Lay grass anywhere on Earth. The ring fills as you go.' : !q ? `${num(s.laid)} sq ft, and every bit of it is green.` : /^all /.test(q[1]) ? `The ring is ${T} itself: ${num(s.laid)} of ${num(q[0])} sq ft, ${share(s.laid / q[0])} done.` : `The ring fills toward your next goal, ${q[1]} of grass: ${num(s.laid)} of ${num(q[0])} sq ft.${a ? ` ${T} as a whole is ${share(s.laid / a)} done.` : ''}`; }
 
@@ -130,7 +136,7 @@ function goWindow() {
   const g = cur, s = g.s; if (!s.town) return g.trips(); const here = s.town.join(), b = s.back, up = g.peek().cam.dist > 5e4, spot = (q, label, note, paid) => [label, note, () => travel({ k: q.k, at: [q.x, q.z], paid }), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town'], towns = Object.keys(s.towns || {}).length, n = people().length, F = finds = {};
   const rows = (s.spots || []).map(q => spot(q, q.name, q.town, true)); if (b) rows.push(spot(b, 'Back where you were', b.name || ''));
   if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights(), g.ride?.() ? 'first ride free' : '']);
-  if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
+  rows.push(['Progress', '', () => progress(), 'city to planet']); if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
   g.trips('', null, (t, l, find) => { F.town = find; }); g.sights((t, l, find) => { F.place = find; if (finds === F && $('tw').open && $('tq').value.trim().length > 1) $('tq').oninput(); });
   Ring.pick('Go somewhere', rows, q => { const t = F.town?.(q) || [], p = (F.place?.(q) || []).slice(0, 5), same = t[0]?.[0].toLowerCase() === q.trim().toLowerCase(), out = same ? [...t.slice(0, 1), ...p, ...t.slice(1)] : [...p, ...t]; out.more = t.more; return out; }, { ask: 'Type a place around here, or any town on Earth', hint: 'Union Station, Paris, Tulum', head: 'Or pick one', none: 'Nothing by that name.' });
 }
@@ -143,8 +149,8 @@ function tell() {
 window.Ring = {
   get on() { return !!cur; },
   start(g) {
-    cur = g; lines = []; linesAt = -1e9; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rcounty"></span><span id="rstate"></span><span id="rcountry"></span><span id="rearth"></span><button id="rmore" hidden></button><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rmore').onclick = e => { if (!cur) return; cur.s.levels = !wideOpen(); levels(performance.now()); lift(); if (e.detail) $('rmore').blur(); }; $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; $('b-' + b.dataset.id).click(); }; }
+    cur = g; linesAt = -1e9; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rearth"></span><button id="rmore" hidden>Progress</button><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rmore').onclick = () => cur && progress(); $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; window.Still?.row(list, g); wrap.append(list); S.prepend(head, wrap);
