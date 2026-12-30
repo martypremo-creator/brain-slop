@@ -2,6 +2,20 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.58
+
+- A quiet line shows how far off the Tagalongs are, and they keep chasing across several towns. People shows what everyone has laid, and can color the ground by worker. test/ledger.js.
+- "although I love the new menu that shows the percentages, we gotta move it somewhere": two lines on screen, the rest in a Progress list that opens place by place.
+
+## 0.0.57
+
+- Helpers look for their next job a little at a time, so no frame waits for it. With 48 helpers on a big lawn a step went from about 4 ms to 0.3. test/quick.js checks this at each release, run alone.
+- The pit on I-25: one height tile loading could wipe heights another was using. Fixed for every town. test/maps.js pit.
+- Dry ground by the sea is no longer drawn blue.
+- Laying by hand: each big piece unrolls a round patch, up to 16 ft wide, with a hoop to show the size and a count of what it brought in. One sound instead of sixteen.
+- Tab opens Upgrades, Q and E only turn, Shift runs, C or Controls lists every key.
+- Your towns rank by percent done.
+
 ## 0.0.56
 
 - What's new lists recent versions in plain words (notes.json, add an entry at each release).
@@ -10,6 +24,8 @@ Newest first. Each entry: build, game, what was said, what changed.
 - "a conglomerated mess once you get really far out": green marks melt into one shape, and town dots that would overlap wait until you zoom in.
 - Playtest reports stay in the game and carry the date and time.
 - A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
+- "I might as well be running": laying by hand paid in coins, but the ground barely showed it and nothing said so. Each big piece now unrolls a round patch as wide as your equipment and rolls allow, up to 16 feet, under a hoop that shows its size first. A count of square feet and coins runs while you lay, and one short note explains it. A piece that half fits uses up half. Still 40 at most, one back every 8 seconds, nothing extra for speed. A big piece makes one sound, not one per square.
+
 
 ## 0.0.55
 
