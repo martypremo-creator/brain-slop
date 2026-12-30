@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Brain Slop is a small set of silly incremental games. The main one, Turf the Planet, covers a spinning 3D Earth in grass: plant seeds, set off spreading chains, hire kids, and notice what the grass will not cover. Also a popcorn chain-reaction game and earlier sketches with mice, a dog and a flat lawn.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Sniglet:wght@800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..600,100,1;1,9..144,500..600,100,1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.0.42"><link rel="stylesheet" href="ring.css?v=0.0.42"></head>
+<link rel="stylesheet" href="style.css?v=0.0.46"><link rel="stylesheet" href="ring.css?v=0.0.46"></head>
 <body>
 <div id="bar" role="status" hidden><p><b id="barv"></b><span id="barn"></span></p><button id="barb">Update now</button></div>
 <main id="menu">
@@ -33,34 +33,37 @@
 <dialog id="rs"><h2 id="rt"></h2><p>This wipes your progress in this game only.</p><div class="row end"><button id="rn">Keep my progress</button><button class="go" id="ry">Reset it</button></div></dialog>
 <dialog id="qs"><h2 id="qt"></h2><p id="qp"></p><div class="row end"><button id="qn"></button><button class="go" id="qy"></button></div></dialog>
 <dialog id="tw"><h2 id="tt"></h2><label for="tq">Type any town on Earth</label><input id="tq" type="search" autocomplete="off" placeholder="Paris, Tulum, Glenwood Springs"><p id="th" class="small"></p><div id="ts" class="row" role="group" aria-label="Sort" hidden></div><div id="tl"></div><div class="row end"><button id="tx">Close</button></div></dialog>
+<dialog id="pt"><form id="ptf"><h2 id="pth"></h2><p id="pts" role="status"></p><label for="ptn" id="ptl"></label><textarea id="ptn" rows="3"></textarea><div class="row end"><button type="button" id="ptx">Keep playing</button><button type="button" id="ptc" hidden>Copy the text</button><button class="go" id="ptg">Save</button></div></form></dialog>
 <dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
-<script src="js/common.js?v=0.0.42"></script>
-<script src="js/cheese.js?v=0.0.42"></script>
-<script src="js/dog.js?v=0.0.42"></script>
-<script src="js/popcorn.js?v=0.0.42"></script>
-<script src="js/world.js?v=0.0.42"></script>
-<script src="js/lawn.js?v=0.0.42"></script>
-<script src="js/three.min.js?v=0.0.42"></script>
-<script src="js/water.js?v=0.0.42"></script>
-<script src="js/planet.js?v=0.0.42"></script>
-<script src="js/towns.js?v=0.0.42"></script>
-<script src="js/empty.js?v=0.0.42"></script>
-<script src="js/tex.js?v=0.0.42"></script>
-<script src="js/famous.js?v=0.0.42"></script>
-<script src="js/tiles.js?v=0.0.42"></script>
-<script src="js/denver.js?v=0.0.42"></script>
-<script src="js/stars.js?v=0.0.42"></script>
-<script src="js/sky.js?v=0.0.42"></script>
-<script src="js/land.js?v=0.0.42"></script>
-<script src="js/spans.js?v=0.0.42"></script>
-<script src="js/names.js?v=0.0.42"></script>
-<script src="js/sights.js?v=0.0.42"></script>
-<script src="js/fronts.js?v=0.0.42"></script>
-<script src="js/wrecks.js?v=0.0.42"></script>
-<script src="js/real.js?v=0.0.42"></script>
-<script src="js/walk.js?v=0.0.42"></script>
-<script src="js/still.js?v=0.0.42"></script>
-<script src="js/ring.js?v=0.0.42"></script>
-<script src="js/stats.js?v=0.0.42"></script>
-<script src="js/shell.js?v=0.0.42"></script>
+<script src="js/common.js?v=0.0.46"></script>
+<script src="js/cheese.js?v=0.0.46"></script>
+<script src="js/dog.js?v=0.0.46"></script>
+<script src="js/popcorn.js?v=0.0.46"></script>
+<script src="js/world.js?v=0.0.46"></script>
+<script src="js/lawn.js?v=0.0.46"></script>
+<script src="js/three.min.js?v=0.0.46"></script>
+<script src="js/water.js?v=0.0.46"></script>
+<script src="js/planet.js?v=0.0.46"></script>
+<script src="js/towns.js?v=0.0.46"></script>
+<script src="js/empty.js?v=0.0.46"></script>
+<script src="js/tex.js?v=0.0.46"></script>
+<script src="js/famous.js?v=0.0.46"></script>
+<script src="js/tiles.js?v=0.0.46"></script>
+<script src="js/denver.js?v=0.0.46"></script>
+<script src="js/stars.js?v=0.0.46"></script>
+<script src="js/sky.js?v=0.0.46"></script>
+<script src="js/land.js?v=0.0.46"></script>
+<script src="js/spans.js?v=0.0.46"></script>
+<script src="js/names.js?v=0.0.46"></script>
+<script src="js/sights.js?v=0.0.46"></script>
+<script src="js/fronts.js?v=0.0.46"></script>
+<script src="js/wrecks.js?v=0.0.46"></script>
+<script src="js/real.js?v=0.0.46"></script>
+<script src="js/sharp.js?v=0.0.46"></script>
+<script src="js/walk.js?v=0.0.46"></script>
+<script src="js/still.js?v=0.0.46"></script>
+<script src="js/playtest.js?v=0.0.46"></script>
+<script src="js/ring.js?v=0.0.46"></script>
+<script src="js/stats.js?v=0.0.46"></script>
+<script src="js/shell.js?v=0.0.46"></script>
 </body></html>
