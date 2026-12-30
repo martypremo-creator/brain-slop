@@ -4,6 +4,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## 0.0.57
 
+- Helpers look for their next job a little at a time, so no frame waits for it. With 48 helpers on a big lawn a step went from about 4 ms to 0.3. test/quick.js checks this at each release, run alone.
 - The pit on I-25: one height tile loading could wipe heights another was using. Fixed for every town. test/maps.js pit.
 - Dry ground by the sea is no longer drawn blue.
 - Laying by hand: each big piece unrolls a round patch, up to 16 ft wide, with a hoop to show the size and a count of what it brought in. One sound instead of sixteen.
