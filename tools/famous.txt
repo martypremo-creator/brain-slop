@@ -108,3 +108,38 @@ Royal Palace of Amsterdam|52.3731|4.8913|3|koninklijk paleis|royal palace
 Belém Tower|38.6916|-9.2160|2|torre de bel
 Plaza Mayor|40.4155|-3.7074|3|plaza mayor
 Alhambra|37.1761|-3.5881|3|^alhambra$|palacio.*carlos v|nazar
+# Neighborhoods: a ~ in front of the pattern looks among the map's neighborhoods instead of its buildings.
+French Quarter|29.9584|-90.0644|3|~^(french quarter|vieux carr)
+Garden District|29.9290|-90.0850|2|~^garden district$
+Bourbon Street|29.9590|-90.0654|1|*
+St. Louis Cathedral|29.9580|-90.0637|2|(st\.?|saint) louis cathedral|cathedral.basilica of saint louis
+Greenwich Village|40.7336|-74.0027|2|~^greenwich village$
+SoHo|40.7233|-74.0030|2|~^soho$
+Harlem|40.8116|-73.9465|2|~^harlem$
+Chinatown, San Francisco|37.7941|-122.4078|2|~^chinatown$
+Haight-Ashbury|37.7692|-122.4481|2|~^haight
+Fisherman's Wharf|37.8080|-122.4177|2|~^fisherman.s wharf$
+Hollywood|34.0983|-118.3267|2|~^hollywood$
+Venice Beach|33.9850|-118.4695|2|~^venice
+South Beach|25.7826|-80.1341|3|~^south beach$
+Little Havana|25.7653|-80.2194|2|~^little havana$
+Georgetown|38.9097|-77.0654|2|~^georgetown$
+North End|42.3647|-71.0542|2|~^north end$
+Beacon Hill|42.3588|-71.0707|2|~^beacon hill$
+Montmartre|48.8867|2.3388|2|~^montmartre$
+Le Marais|48.8590|2.3620|2|~^le marais$
+Soho|51.5136|-.1365|2|~^soho$
+Covent Garden|51.5117|-.1240|2|~^covent garden$
+Notting Hill|51.5090|-.1960|2|~^notting hill$
+Camden Town|51.5390|-.1426|2|~^camden town$
+Trastevere|41.8890|12.4690|2|~^trastevere
+Gothic Quarter|41.3833|2.1767|2|~g[oò]tic
+Alfama|38.7120|-9.1300|3|~^alfama$
+Shibuya Crossing|35.6595|139.7005|2|*
+Shinjuku|35.6938|139.7034|2|~新宿|shinjuku
+Akihabara|35.6984|139.7731|2|~秋葉原|akihabara
+Gion|35.0037|135.7751|3|~祇園|gion
+Copacabana|-22.9711|-43.1825|3|~^copacabana$
+Old Montreal|45.5075|-73.5544|3|~^(vieux.montr|old montreal)
+La Boca|-34.6345|-58.3631|2|~^(la )?boca$
+The Rocks|-33.8599|151.2090|2|~^the rocks$
