@@ -8,6 +8,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 - "just seesm really sterong now as well": Tagalongs run with you exactly as before, but each rolls a strip about half as wide. When you stop, they leave the ground right around you to you. No prices changed. They also keep up now however good your boots are.
 - F, or "Keep going by itself" in the list, keeps you walking toward the mouse and laying without holding anything.
 
+## 0.0.50
+
+- Moving progress between games checks first that both can still save, and says so if they can't. Turf the Planet looks and plays the same.
+
+
 ## 0.0.49
 
 - Tagalongs run between towns in a straight line at 25 miles an hour, from wherever they are, and leave real grass along the way. They never teleport.
