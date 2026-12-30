@@ -160,7 +160,7 @@ window.realCity = (T3, M) => { Land.on = true;
         #endif
         #ifdef PH_STONE
         // Real photographed surfaces, where the picture pass has them loaded: cream stone, plaster, clay tile on slopes, and brushed metal.
-        if(phOn>0.&&(sf>7.5||sf>5.5&&sf<6.5||sf>3.5&&sf<4.5&&gn.y>.15&&gn.y<.95)){int L=sf>8.5?PH_STONE:sf>7.5?PH_STUCCO:sf>5.5?PH_METAL:PH_TILE;float cv=max(.2,sqrt(max(0.,1.-gn.y*gn.y)));vec2 f=abs(gn.y)>.95?vq.xz:vec2(along(vq.xz),vq.y/cv);vec3 b=phBump(L,f);float m=phOn*(sf>5.5&&sf<8.5?.75:1.);phP=f;phB=b.xy*m*(sf>8.5?1.:.8);diffuseColor.rgb*=mix(vec3(1.),clamp(ph(L,f),.35,1.9)*mix(1.,b.z,.7),m)*mix(1.,.9+.2*hn(vec2(f.x*.05,f.y*.02)+9.)+.06*hn(f*vec2(.6,.06)),phOn);}
+        float pz=length(fwidth(vq));if(phOn>0.&&pz<.7&&(sf>7.5||sf>5.5&&sf<6.5||sf>3.5&&sf<4.5&&gn.y>.15&&gn.y<.95)){int L=sf>8.5?PH_STONE:sf>7.5?PH_STUCCO:sf>5.5?PH_METAL:PH_TILE;float cv=max(.2,sqrt(max(0.,1.-gn.y*gn.y)));vec2 f=abs(gn.y)>.95?vq.xz:vec2(along(vq.xz),vq.y/cv);vec3 b=phBump(L,f);float m=phOn*(1.-smoothstep(.35,.7,pz))*(sf>5.5&&sf<8.5?.75:1.);phP=f;phB=b.xy*m*(sf>8.5?1.:.8);diffuseColor.rgb*=mix(vec3(1.),clamp(ph(L,f),.35,1.9)*mix(1.,b.z,.7),m)*mix(1.,.9+.2*hn(vec2(f.x*.05,f.y*.02)+9.)+.06*hn(f*vec2(.6,.06)),m);}
         #endif
         if(sf>8.5){diffuseColor.rgb*=gr;float px=max(fwidth(vq.y),.001),row=floor(vq.y/2.3),k=1.-smoothstep(.15,.7,px);vec2 b=vec2(fract(fl.x/5.2+mod(row,2.)*.5),fract(vq.y/2.3)),e=min(b,1.-b)*vec2(5.2,2.3);if(abs(gn.y)<.6)diffuseColor.rgb*=1.-k*.34*(1.-smoothstep(.04,.04+max(px,.1),min(e.x,e.y)))+k*.13*(hh(vec2(floor(fl.x/5.2+mod(row,2.)*.5),row))-.5);}
         else if(sf>7.5)diffuseColor.rgb*=mix(vec3(1.),gr,.55);
