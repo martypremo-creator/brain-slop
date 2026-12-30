@@ -7,6 +7,14 @@ Newest first. Each entry: build, game, what was said, what changed.
 - "ive noticed npsc stopping, bad spread just strange things": watched every kind of helper for minutes at a time. Neighbors and yard pros froze for good once the lawn around them was finished, and stood still about 80% of the time even when it wasn't. Now they keep moving and walk to fresh ground. Yard pros take separate stretches of wall, road rollers find a street from much farther off, and nobody gets boxed in behind a building.
 - Tagalongs only followed in a line and stayed behind in the old town: they now walk side by side and roll out one wide stripe, spread out around you when you stop, and come along to the next town. The ones left in other towns catch up with you by themselves.
 
+## 0.0.38
+
+- Found while testing 0.0.37: some laid squares could go missing outside Turf the Planet. They come back by themselves, once. Turf the Planet's own save was never affected.
+
+## 0.0.37
+
+- Work behind the scenes. Turf the Planet plays the same and its save is only ever read by the new code. Spoilers are kept in the code, not here.
+
 ## 0.0.36
 
 - Puts back work that 0.0.35 left out by mistake, joined with 0.0.35 so both are in. Turf the Planet itself plays the same. Spoilers are kept in the code, not here.
