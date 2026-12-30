@@ -2,6 +2,17 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.54
+
+- Bridge ends meet the ground, no posts poke up through the deck, and nobody sinks into the road.
+- Neighborhoods in any town can be found by name under Go somewhere. New Orleans begins across from Jackson Square, and there are 34 more famous spots. Towns already visited keep their start. test/maps.js quarter.
+
+## 0.0.53
+
+- Zooming out climbs at a steady, slower pace, about 9 seconds from the street to space, and stops soon after the wheel does. Coming home is as quick as before. test/ring.js climb.
+- Bellagio fountains rise and fall slowly and stand still for anyone who asked for less motion. The Luxor has its beam at night.
+- Real shapes for the Strat, the Welcome sign, the Lincoln Memorial (you can climb the stairs) and the Washington Monument. test/maps.js shows.
+
 ## 0.0.52
 
 - The right side of the upgrades window shows only what you reach for while playing. The rest is behind Options, and the update button still shows by itself.
