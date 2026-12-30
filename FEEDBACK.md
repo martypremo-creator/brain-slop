@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.67
+
+- A single error used to stop the next frame from being asked for, so any game froze for good and left no trace. Now the next frame is asked for first, the last five errors are kept in this browser and in Copy report, and one message says what it was. Also for a graphics card that drops out.
+- Found while looking for a crash Marty reported on a click. That crash was not reproduced in about 3,900 clicks, so this may or may not be its cause.
+- New test: test/faults.js.
+
 ## 0.0.66
 
 - PR 11 joined. Turf the Planet's own code is unchanged. Its save is only read, checked with 10 rounds of made-up play in up to six towns: no square lost on either side, also with browser storage almost full.
