@@ -50,11 +50,14 @@ function ring(c, R, n, h, upto, t) {
 }
 // Which way the camera faces. Up on the dial is straight ahead, and it says so in words too. The map runs x east, z south.
 const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
-const DIAL = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="l" r="33"/><path class="at" d="M0-44l5-8h-10z"/><g>${Array.from({ length: 24 }, (_, i) => `<path class="l" d="M0-33v${i % 6 ? 4 : 0}" transform="rotate(${i * 15})"/>`).join('')}<path class="n" d="M0-15l5 15h-10z"/><path class="s" d="M0 15l5-15h-10z"/>${['N', 'E', 'S', 'W'].map((k, i) => `<g transform="rotate(${i * 90}) translate(0 -33)"><circle class="bg" r="9"/><text class="${k}">${k}</text></g>`).join('')}</g></svg><span></span>`;
-let faced = null;
+const DIAL = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="l" r="33"/><path class="at" d="M0-53l5-8h-10z"/><g>${Array.from({ length: 24 }, (_, i) => `<path class="l" d="M0-33v${i % 6 ? 4 : 0}" transform="rotate(${i * 15})"/>`).join('')}<g class="see"></g><path class="n" d="M0-15l5 15h-10z"/><path class="s" d="M0 15l5-15h-10z"/>${['N', 'E', 'S', 'W'].map((k, i) => `<g transform="rotate(${i * 90}) translate(0 -33)"><circle class="bg" r="9"/><text class="${k}">${k}</text></g>`).join('')}</g></svg><span></span>`;
+let faced = null, marks = '', seen = 0;
+// Small gold dots around the dial lead to the best known sights, bigger the closer you are. No names: you find out what it is when you get there.
+function dots(g) { const m = cur.peek?.().plan?.map, o = m?.org; let l = []; if (o && typeof famousBy !== 'undefined') { const F = MapTiles.frame(o); l = famousBy(o.la, o.lo).map(q => [...F.feet(q.la, q.lo), q.w]).map(([x, z, w]) => [x - cur.s.x, z - cur.s.z, w]).map(([x, z, w]) => ({ d: Math.hypot(x, z), a: Math.round(Math.atan2(x, -z) * 57.2958), w })).filter(q => q.d > 250 && q.d < 32000).sort((a, b) => a.d / a.w - b.d / b.w); l = l.filter((q, i) => !l.slice(0, i).some(p => Math.abs((q.a - p.a + 540) % 360 - 180) < 14)).slice(0, 4); }
+  const k = l.map(q => q.a + ',' + (q.r = +(5 - 2.6 * Math.min(1, Math.sqrt(q.d / 20000))).toFixed(1))).join(); if (k === marks) return; marks = k; g.querySelector('.see').innerHTML = l.map(q => `<circle r="${q.r}" transform="rotate(${q.a}) translate(0 -47)"/>`).join(''); }
 function compass() {
   const c = cur.peek?.().cam, el = $('rway'), off = !c || !cur.s.town || c.dist > 3e3; if (el.hidden !== off) el.hidden = off; if (off) return;
-  const d = Math.round(c.yaw * 572.958) / 10; if (d === faced) return; faced = d; const g = el.querySelector('svg>g'); g.setAttribute('transform', `rotate(${d})`); for (const q of g.querySelectorAll('text')) q.setAttribute('transform', `rotate(${-d - 'NESW'.indexOf(q.textContent) * 90})`);
+  const g = el.querySelector('svg>g'); if ((seen = (seen + 1) % 15) === 1 || !marks) dots(g); const d = Math.round(c.yaw * 572.958) / 10; if (d === faced) return; faced = d; g.setAttribute('transform', `rotate(${d})`); for (const q of g.querySelectorAll('text')) q.setAttribute('transform', `rotate(${-d - 'NESW'.indexOf(q.textContent) * 90})`);
   put(el.lastChild, 'Facing ' + WAYS[((Math.round(-d / 45) % 8) + 8) % 8]);
 }
 function frame(t) {
@@ -114,7 +117,7 @@ let finds = null;
 function goWindow() {
   const g = cur, s = g.s; if (!s.town) return g.trips(); const here = s.town.join(), b = s.back, up = g.peek().cam.dist > 5e4, spot = (q, label, note, paid) => [label, note, () => travel({ k: q.k, at: [q.x, q.z], paid }), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town'], towns = Object.keys(s.towns || {}).length, n = people().length, F = finds = {};
   const rows = (s.spots || []).map(q => spot(q, q.name, q.town, true)); if (b) rows.push(spot(b, 'Back where you were', b.name || ''));
-  if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights()]);
+  if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights(), g.ride?.() ? 'first ride free' : '']);
   if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
   g.trips('', null, (t, l, find) => { F.town = find; }); g.sights((t, l, find) => { F.place = find; if (finds === F && $('tw').open && $('tq').value.trim().length > 1) $('tq').oninput(); });
   Ring.pick('Go somewhere', rows, q => { const t = F.town?.(q) || [], p = (F.place?.(q) || []).slice(0, 5), same = t[0]?.[0].toLowerCase() === q.trim().toLowerCase(), out = same ? [...t.slice(0, 1), ...p, ...t.slice(1)] : [...p, ...t]; out.more = t.more; return out; }, { ask: 'Type a place around here, or any town on Earth', hint: 'Union Station, Paris, Tulum', head: 'Or pick one', none: 'Nothing by that name.' });
