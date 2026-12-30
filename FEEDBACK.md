@@ -2,8 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next: hearing and seeing the crew
+## 0.0.29
 
+- "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.
+- Storms never flash. All changes fade, and nights stay bright enough to lay sod. "Real sky" in the menu holds it at daytime instead.
+- Castle Rock and other towns that could not be looked up: Go to a town now knows 214,000 more, and takes a state, such as "Salida, CO".
 - "i can hear all my guys cut i cant see thjem": neighbors and yard pros sounded right beside you from anywhere in town. Now you hear only people within about 60 feet, quieter the farther off they are. On hills, someone in view could also vanish from the picture; fixed.
 
 ## 0.0.28
