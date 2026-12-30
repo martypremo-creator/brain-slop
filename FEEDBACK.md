@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - Long games could have filled the browser's storage. Every town is now saved the short way, which makes a long game's save 4 to 6 times smaller. It happens when the game opens, and each town is compared square by square before the old form is let go.
 
+## 0.0.46
+
+- A very big lawn can never fill up the browser's storage without a way out. When a save doesn't fit, the copies set aside at updates make room, those copies are only kept while there is plenty of room, and updating or leaving the game stops if the game could not be saved first. test/room.js.
+- Tagalongs remember the town they were hired in.
+
 ## 0.0.45
 
 - "dude my guys follow me between towns", "no", "i dont like tha tloses the realizem": Tagalongs stay in the town they are in, like everyone else, and run to you when you come back. Old saves don't say where each one was hired, so the ones that already traveled stay where they are now.
