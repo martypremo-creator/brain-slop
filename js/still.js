@@ -73,14 +73,33 @@ function haunt(w) {
   ghost = H; Sfx.tune = ns => chime.call(Sfx, ns.slice(0, 3).map(n => n / 4)); return H;
 }
 
-// The first time, it is the spot where you are standing in Turf the Planet, with nothing on it. That save is only read, never written.
-function arrive() { try { const m = JSON.parse(localStorage.getItem('slop.walk'))?.s, k = m?.town?.join(); if (!k) return null; const more = m.more?.[k]; return { at: m.town, sv: { s: { who: m.who, first: m.first, ...(more ? { more: { [k]: more } } : {}), towns: { [k]: { name: more?.[0] || '', g: {}, n: 0, pv: m.pv || 3, laid: 0, map: m.map, homes: [], owe: 0, at: [Math.floor(m.x) + .5, Math.floor(m.z) + .5] } } } } }; } catch { return null; } }
+// The first time, everything you have in Turf the Planet comes along: each town, its grass, your coins and what you carry. Whoever worked for you doesn't, and neither does what you found.
+// Turf the Planet's save is only read, never written. A game already under way is left alone unless its player picks it from the menu, and then it is added to, never replaced. `from` marks a save that has had this; Start over takes a fresh copy.
+const FOOT = ['hands', 'stack', 'grow', 'arms', 'boots', 'roll'], KEEP = ['coins', 'total', 'done', 'sod', 'first', 'who', 'more', 'free', 'owed', 'mended', 'green', 'nodots'], ROOM = 42e5; // letters of browser storage to stay under, out of about 5.2 million, so the main game never runs out
+// A whole save as one list of towns, the one you are standing in included.
+function towns(v) { const s = v?.s, o = {}; if (!s) return o; for (const [k, q] of Object.entries(s.towns || {})) o[k] = { ...q }; if (s.town) o[s.town.join()] = { name: '', g: v.grid || {}, low: s.low, n: s.n, pv: s.pv, laid: s.laid, map: s.map, found: s.found, got: s.got, lit: s.lit, awake: s.awake, homes: s.homes, owe: s.due || 0, at: [Math.floor(s.x) + .5, Math.floor(s.z) + .5] }; return o; }
+// Two lawns in the same town become one, if they are measured from the same spot.
+function both(a, b) {
+  if (!a) return b; if (!b?.g || !a.g || !a.map || a.map.dx !== b.map?.dx || a.map.dz !== b.map?.dz) return a; const A = Turf.plain(a.g), B = Turf.plain(b.g), o = {}; let more = 0;
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { const p = A[k], q = B[k]; if (!p || !q) { o[k] = p || q; if (!p) for (const c of q) { const v = c.charCodeAt(0) - 48; more += (v / 6 >= 1) + (v % 6 > 0); } continue; } let r = ''; for (let i = 0; i < 512; i++) { const x = p.charCodeAt(i) - 48, y = q.charCodeAt(i) - 48, m = x / 6 | 0, n = x % 6, u = m || (y / 6 | 0), w = n || y % 6; more += (!m && u > 0) + (!n && w > 0); r += String.fromCharCode(48 + u * 6 + w); } o[k] = r; }
+  const g = {}, all = []; for (const k in o) o[k] === '7'.repeat(512) ? all.push(+k) : g[k] = o[k].replace(/(.)\1{4,}/g, (m, c) => `${c}{${m.length}}`); if (all.length) g.all = all.join(); const awake = { ...a.awake }; for (const k in b.awake) awake[k] = Math.max(awake[k] || 0, b.awake[k]); return { ...a, g, awake, laid: a.laid + more, at: b.at || a.at }; }
+function bring(old) {
+  let v; try { v = JSON.parse(localStorage.getItem('slop.walk')); } catch {} const m = v?.s, k = m?.town?.join(); if (!k) return null;
+  const mine = towns(old), theirs = towns(v), o = old?.s || {}, s = { ...o, from: 1, t: o.t || 0, lv: {} }; for (const q of KEEP) if (m[q] !== undefined && s[q] === undefined) s[q] = m[q]; s.total = (m.total || 0) + (o.total || 0); s.done = [...(m.done || []), ...(o.done || []).filter(q => !m.done?.some(d => d[0] === q[0] && d[1] === q[1]))]; for (const q of FOOT) { const n = Math.max(m.lv?.[q] || 0, o.lv?.[q] || 0); if (n) s.lv[q] = n; } s.coins = Math.max(m.coins || 0, o.coins || 0); s.more = { ...o.more, ...m.more }; s.towns = {};
+  for (const q of ['town', 'laid', 'n', 'pv', 'map', 'low', 'lit', 'awake', 'homes', 'due', 'seen', 'gift', 'x', 'z', 'got', 'found']) delete s[q];
+  for (const q of new Set([...Object.keys(theirs), ...Object.keys(mine)])) { const a = theirs[q], r = both(a && { ...a, found: [], got: [] }, mine[q]); s.towns[q] = { ...r, found: mine[q]?.found || [], got: mine[q]?.got || [], homes: [], owe: (r.owe || 0) }; if (!s.towns[q].name) s.towns[q].name = s.more[q]?.[0] || ''; }
+  // Never so much that Turf the Planet couldn't save. Then it is only the town you are in, or only the place.
+  let used = 0; try { for (const q of Object.keys(localStorage)) if (q !== 'slop.still') used += q.length + localStorage.getItem(q).length; } catch {} let all = true; const fits = () => used + JSON.stringify(s).length < ROOM;
+  if (!fits()) { all = false; for (const q in s.towns) if (q !== k && !mine[q]) delete s.towns[q]; if (!fits()) { const { n, pv, map, at, name } = s.towns[k]; s.towns[k] = mine[k] ? { ...mine[k], homes: [] } : { name, g: {}, n, pv, map, at, laid: 0, homes: [], owe: 0 }; } }
+  return { at: o.town || m.town, sv: { s }, all }; }
 // Said more quietly here: what you earned, and no cheering.
-const plain = t => /home\.|flowers|porch|woke|buildings lit|light is on|light on the block/i.test(t) ? t.match(/\+\S+$/)?.[0] || '' : /^That's |, as it really is$/.test(t) ? '' : t;
+const plain = t => /home\.|flowers|porch|woke|buildings lit|light is on|light on the block/i.test(t) ? t.match(/\+\S+$/)?.[0] || '' : /^That's |, as it really is$|laid here since|is green again$/.test(t) ? '' : t;
 GAMES.still = { title: 'Still Nobody Home', accent: '#8a9a78', ring: true, under: 'walk', poster() {},
   make(sv, api) {
-    const first = sv?.s ? null : arrive(), say = (t, hold) => { t = plain(t); if (t) api.toast(t, hold); }, g = GAMES.walk.make(sv?.s ? sv : first?.sv || null, { ...api, toast: say }, true), H = ghost, { hint, more, dispose } = g; if (first) g.start(...first.at);
-    document.body.classList.add('still'); g.haunt = H; g.say = say; g.shop = g.shop.filter(q => ['hands', 'stack', 'grow', 'arms', 'boots', 'roll'].includes(q.id)); g.tools[6][2] = () => false; g.locked = () => 'It is on foot here.';
+    const first = sv?.at ? { at: sv.at, sv: { s: sv.s } } : sv?.s?.town || sv?.s?.from ? null : bring(sv), say = (t, hold) => { t = plain(t); if (t) api.toast(t, hold); }, g = GAMES.walk.make(first?.sv || sv || null, { ...api, toast: say }, true), H = ghost, { hint, more, dispose } = g; if (first) g.start(...first.at);
+    const main = !g.s.from && !!localStorage.getItem('slop.walk'); g.tools.push(['Bring your lawn over', () => api.ask('Bring your lawn over?', 'Every town and all the grass you have in Turf the Planet come into this game. What you have here stays, and Turf the Planet does not change.', 'Not now', 'Bring it', () => {
+      const v = g.save(), f = bring(v); if (!f?.all) return api.toast(f ? 'There is no room for all of it in this browser. Nothing changed.' : 'There is nothing to bring yet.'); try { localStorage.setItem('slop.still.first', JSON.stringify(v)); localStorage.setItem('slop.still', JSON.stringify({ ...f.sv, at: f.at })); } catch { return api.toast('There is no room for all of it in this browser. Nothing changed.'); } g.nosave = true; SLOP.open('still'); }), () => main && !g.s.from && !!g.s.town && !g.peek().inside]);
+    document.body.classList.add('still'); g.haunt = H; g.say = say; g.shop = g.shop.filter(q => FOOT.includes(q.id)); g.tools[6][2] = () => false; g.locked = () => 'It is on foot here.';
     g.hint = () => { const h = hint(); return /hire|crew/.test(h) ? '' : h; }; g.more = () => more().map(t => t.replace(/, [\d,]+ with flowers.*/, '')); g.dispose = () => { dispose(); H.stop(); }; return g; } };
 
 // A row of houses at the foot of Turf the Planet's list. Nothing says what it is for. Put every light out and you are there; leave one on and they all come back after a while.
