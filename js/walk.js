@@ -2,6 +2,7 @@
 // Units are feet. The person is always at the middle of the 3D world, and everything else moves around them.
 {
 const smoothly = (v, a, b) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const RISE = 1.5; // the fastest the view climbs: a little over two doublings of height a second, so street to space takes about nine seconds
 const RAD = Math.PI / 180, R = 20902231, LAND = 1604e12; // Earth's radius and its land area in feet
 const dirOf = (la, lo) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.sin(la * RAD), -Math.cos(la * RAD) * Math.sin(lo * RAD)];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -286,7 +287,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       stats: () => ({ minutes: +(s.t / 60).toFixed(1), town: T?.name, laid: s.laid, total: s.total, homes: lit(), of: plan?.houses.length, done: s.done.length, found: s.found.length, picked: s.got?.length || 0, won: s.won, lv: s.lv }),
       drag(dx, dy) { if (cam.dist > 3e5 || !s.town) { const k = clamp((cam.dist - 1e5) / 4e7, .02, 1) * .28; cam.lo -= dx * k / Math.max(.3, Math.cos(cam.la * RAD)); cam.la = clamp(cam.la + dy * k, -80, 80); } else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, low(), 1.45); } },
       wheel(x, y, d) {
-        if (fly) return; const c = want ?? cam.dist, f = c > 200 ? c > 3e6 ? 1.3 : SCARY && c < 6e4 ? 1.35 : 1.8 : 1.3; want = fp() ? (d > 0 ? 8 : 1) : clamp(c * (d > 0 ? f : 1 / f), 6, inside ? 30 : 4.2e7); const choosing = !s.town;
+        if (fly) return; const turn = want != null && (d > 0) !== (want > cam.dist), c = turn ? cam.dist : want ?? cam.dist, f = c > 200 ? c > 3e6 ? 1.3 : SCARY && c < 6e4 ? 1.35 : 1.8 : 1.3; want = fp() ? (d > 0 ? 8 : 1) : clamp(c * (d > 0 ? f : 1 / f), 6, inside ? 30 : 4.2e7); if (d > 0 && !fp() && cam.dist > 6) want = Math.min(want, Math.max(60, cam.dist * 4)); /* it stops soon after your finger does */ const choosing = !s.town;
         if (d < 0 && cam.dist > 3e5 && choosing) { const v = under(x, y); if (v) { const la = Math.asin(v[1]) / RAD, lo = Math.atan2(-v[2], v[0]) / RAD, dl = ((lo - cam.lo) % 360 + 540) % 360 - 180; cam.la += (la - cam.la) * .25; cam.lo += dl * .25; } if (want < 9e5) { want = null; land0(nearTowns(cam.la, cam.lo, 1, true)[0]); } } // keep scrolling and you land
       },
       down(x, y) { drag0 = !fly && (!s.town || cam.dist > HIGH) ? { x, y, m: 0 } : null; }, // only a press made in space can pick a town
@@ -295,7 +296,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
         if (cam.dist < 3e3) cam.yaw = Math.atan2(Math.sin(cam.yaw), Math.cos(cam.yaw)); // so pulling back to space never unwinds a pile of old turns
         if (s.town && !fly && (tick = (tick || 0) + 1) % 20 === 0) { if (plan.map) { if (visit) beside(); if (plan.map.water != null && s.map) s.map.water = plan.map.water; plan.map.want(s.x, s.z, [...(s.homes || []).filter(h => !strips(h)), ...sites(), ...(foot?.ahead() || []), ...(gap && s.due >= 1 ? [gap] : [])]); s.awake ||= {}; look(); grown(); if (!visit && plan.map.known(Math.floor(s.x), Math.floor(s.z)) && at(Math.floor(s.x), Math.floor(s.z)) === HOUSE) [s.x, s.z] = plan.map.free(s.x, s.z); } else { if (now > 20) grown(); if (tick % 600 === 0) pull(T); } }
         now += dt; s.t += dt; GHOST?.step(dt, moving); if (plan?.map) { news(dt); ROUSE?.step(dt); } dread = Math.max(0, dread - dt); gloom += clamp((dread > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? .62 : 1) - gloom, -.12 * dt, .12 * dt); const space = !s.town || cam.dist > 3e5, P = g.ptr;
-        if (want != null) { cam.dist *= Math.exp(Math.log(want / cam.dist) * (1 - Math.exp(-dt * 3))); if (Math.abs(cam.dist / want - 1) < .003) { cam.dist = want; want = null; } }
+        if (want != null) { const go = Math.log(want / cam.dist) * (1 - Math.exp(-dt * 3)); /* rising is unhurried, so there is time to look at the map on the way up */ cam.dist *= Math.exp(fly || cam.dist < 60 ? go : Math.min(go, dt * RISE)); if (Math.abs(cam.dist / want - 1) < .003) { cam.dist = want; want = null; } }
         if (!s.town && !fly && cam.dist > 3.6e7 && !P.down && !drag0?.m) cam.lo -= dt * 2;
         if (cam.pitch < low()) cam.pitch += (low() + .05 - cam.pitch) * Math.min(1, dt * 6); if (s.town && !space && !fly) { const k = 1 - Math.exp(-dt * 4); cam.la += (T.la - cam.la) * k; cam.lo += (T.lo - cam.lo) * k; }
         if (fly) { if (cam.dist > 2e5) fly.t += dt; const u = Math.min(1, fly.t / 2.2), e = u * u * (3 - 2 * u); cam.la = fly.a[0] + (fly.b.la - fly.a[0]) * e; cam.lo = fly.a[1] + fly.dl * e; if (u >= 1 && !fly.wait.ready && (fly.held += dt) < 9) { if (cam.dist > 1.4e6) want = Math.min(want ?? cam.dist, cam.dist * .985); return; } if (u >= 1) { arrive(fly.b, true); fly = null; cam.dist = Math.min(cam.dist, 4e6); want = HOME(); cam.pitch = s.first ? .95 : LOOK(); } return; }
