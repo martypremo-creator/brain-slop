@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.35
+
+- "Yes, half speed, up to 8 hours": crews keep working while the game is closed or its tab is hidden, at about half speed, for up to eight hours at a time. A note says what they laid and earned when you come back. The same hours never count twice, and people in other towns work too.
+- Found while testing: the first time someone opened Nobody Home, it started from a garbled copy of a recent Turf the Planet lawn. It now starts from the real one, or the 1.5 million sq ft nearest the middle if it is bigger. Turf the Planet's own save was never touched, and existing Nobody Home saves are left as they are.
+- This version can also read a new, much smaller way of saving very big lawns, and only uses it for lawns far bigger than anyone has yet. An old copy of the page, brought back by the browser, now fetches the newest version instead of opening a newer save.
+
 ## 0.0.34
 
 - Found while testing, not reported: a crew sent to ground behind walls could walk back and forth in front of it until the game was reloaded. They now leave what they can't reach, and they no longer cross a nearly finished block for a few squares when there is a fresh one not much farther.
