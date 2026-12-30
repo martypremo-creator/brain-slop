@@ -15,7 +15,7 @@ const Land = window.Land = { U, on: false, GLSL, map: null, deck: 0, // deck: ho
   // Ground height in feet above the town's first square, the same as the picture shows.
   height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
   // The same from where you stand: under a bridge, that is the ground under the bridge. `under` says which of the two you would be on at a spot, by which is nearer to where your feet are now.
-  under(x, z) { const M = this.map; if (!M || !(M.up > .5) || M.beneath(x, z) < 0) return false; const a = M.off(x, z), b = M.deep(x, z), y = this.own ?? 0; return a - b > 6 && Math.abs(y - M.solid(x, z) - b) < Math.abs(y - M.solid(x, z) - a); },
+  under(x, z) { const M = this.map; if (!M || !(M.up > .5)) return false; const q = M.two(x, z), y = this.own ?? 0; return !!q && q[0] - q[1] > 6 && Math.abs(y - q[1]) < Math.abs(y - q[0]); },
   lift(x, z) { const M = this.map; return (M && this.under(x, z) ? (M.solid(x, z) + M.deep(x, z)) * M.up : this.height(x, z)) - U.lA.value.z; },
   // The sheet of ground: rings a foot wide at your feet, a few miles wide at the horizon, and the rest of the Earth after that. The hills get three times as many spokes as your feet do. With `edge`, just the middle, so shadows lie exactly on it.
   sheet(R, edge = 1e99) { const P = [], D = [], N = [], I = [], rows = [], put = (th, n) => { const q = Math.sin(th / 2), y = -2 * q * q, s = Math.sin(th); rows.push([P.length / 3, n]); for (let a = 0; a <= n; a++) { const f = a / n * 6.283185307, x = s * Math.cos(f), z = s * Math.sin(f); P.push(x * R, y * R, z * R); D.push(x, y, z); N.push(0, 1, 0); } }; put(0, 128); let r = 1; for (; r < Math.min(edge, 700); r *= 1.07) put(2 * Math.asin(r / 2 / R), 128); if (edge > 700) { for (; r < 4.2e5; r *= 1.05) put(2 * Math.asin(r / 2 / R), 384); const last = Math.log(2 * Math.asin(r / 2 / R)); for (let i = 0; i <= 50; i++) put(Math.min(Math.PI, Math.exp(last + (Math.log(Math.PI) - last) * i / 50)), 128); }
@@ -31,8 +31,10 @@ vec3 rock=mix(vec3(.43,.35,.29),vec3(.34,.30,.29),ln(vec2(va*.03+z*3.,p.x*.0007)
 c=mix(c,wild,max(far*.86,smoothstep(.1,.24,s)*.8));if(has>0.){float k=out1*has;c=mix(c,mix(vec3(.29,.25,.23),vec3(.46,.38,.33),lh(floor(p/90.))),clamp(w.g*1.5,0.,.92)*k);c=mix(c,vec3(.21,.205,.215),smoothstep(.08,.6,w.r)*.95*k);c=mix(c,vec3(.13,.23,.31),smoothstep(.25,.7,w.b)*k);}return c;}
 vec3 lRange(vec3 c,float d){float A=va/max(lA.w,.001)+lD.w,k=smoothstep(4e4,1.1e5,d)*smoothstep(500.,1900.,va);return mix(c,mix(vec3(.13,.14,.27),vec3(.95,.95,1.),smoothstep(9600.,11800.,A)),k*.9);}
 uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}`,
+  // People carry their whole height in their y, one number for all of them. Everything else goes by where each piece of it is, and that would bend a person on a hillside and pull one at the edge of a bridge apart.
+  solo(o) { o.traverse(m => { const g = m.geometry; if (g && !g.attributes.solo) g.setAttribute('solo', new T3.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); }); return o; },
   // Give any of the game's own materials the same lift. Things that stand on the ground ride on it; `LAND_BASE` marks houses, which stay level and carry their own height.
-  dress(s) { Object.assign(s.uniforms, U); s.vertexShader = Land.GLSL + 'float lUp;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
+  dress(s) { Object.assign(s.uniforms, U); s.vertexShader = Land.GLSL + 'float lUp;\nattribute float solo;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
     #ifdef USE_INSTANCING
     mvPosition=instanceMatrix*mvPosition;vec3 lo=mvPosition.xyz-instanceMatrix[3].xyz;vec2 lq=(modelMatrix*vec4(instanceMatrix[3].xyz+lo*min(1.,1.3/max(1.3,length(lo.xz))),1.)).xz;mvPosition=modelMatrix*mvPosition;
     #else
@@ -52,7 +54,7 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     #ifdef USE_INSTANCING
     lUp+=lTop((modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xz+lA.xy)*lA.w;
     #else
-    lUp+=(dot(lq,lq)<25.?lO.x:lTop(lq+lA.xy))*lA.w;
+    lUp=solo>.5?0.:lUp+lTop(lq+lA.xy)*lA.w;
     #endif
     }
     #endif
