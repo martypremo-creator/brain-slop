@@ -2,7 +2,7 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next version
+## 0.0.32
 
 From a walk around Denver:
 
