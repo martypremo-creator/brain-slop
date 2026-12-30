@@ -8,8 +8,8 @@ const mixed = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0,
 // Slow air, not a tune: one held chord at a time, about a third of them left out, and never the same order twice.
 const ROOTS = [0, -4, 3, -7, 1, -2, 5]; Music.SONGS.still = { bpm: 38, root: 45, sc: [0, 2, 3, 7, 10], lead: 'sine', seed: 71, amb: true, day: Math.random() * 1e6 | 0, get ch() { const k = Music.step - 1 >> 5, v = k % 7 && mixed(k, this.day) < .34 ? -70 : ROOTS[mixed(k, this.day + 1) * ROOTS.length | 0]; return [v, v, v, v]; } };
 
-// The evening nearest to now when the sun is just under the horizon at this place. The stars, the moon and the weather are the real ones.
-const evenings = {}; const dusk = (la, lo) => evenings[la + ',' + lo] ??= (() => { const alt = t => Heavens.altOf(Heavens.above(t).sun.v, la, lo), t0 = Date.now() - 432e5; let best = t0, bd = 1e9; for (let t = t0; t < t0 + 864e5; t += 3e5) { const a = alt(t), d = Math.abs(a + 4) + (alt(t + 3e5) > a ? 40 : 0); if (d < bd) { bd = d; best = t; } } return best; })();
+// The nearest night to now with a big moon well up at this place, so it is as blue as Turf the Planet by night. The stars, the moon and the weather are the real ones.
+const nights = {}; const night = (la, lo) => nights[la + ',' + lo] ??= (() => { let best = Date.now(), bd = 1e9; const t0 = best - 13e8; for (let t = t0; t < t0 + 26e8; t += 12e5) { const o = Heavens.above(t), sun = Heavens.altOf(o.sun.v, la, lo); if (sun > -6 && bd < 200) continue; const p = o.sun.v, q = o.moon.v, full = (1 - (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / Math.hypot(...p) / Math.hypot(...q)) / 2, d = Math.max(0, sun + 14) * 9 + Math.abs(Heavens.altOf(q, la, lo) - 38) + (1 - full) * 120; if (d < bd) { bd = d; best = t; } } return best; })();
 
 // Wind, as long as sound is on. Two layers of different lengths, so it never comes around the same way. It drops away when it shouldn't.
 let air = null; const blow = secs => { const a = Sfx.ac, L = a.sampleRate * secs, n = a.createBufferSource(), b = a.createBuffer(1, L, a.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < L; i++) { v = v * .97 + (Math.random() * 2 - 1) * .1; d[i] = v * Math.min(1, i / 9e4, (L - i) / 9e4) * (.6 + .4 * Math.sin(i / L * 18.85)); } n.buffer = b; n.loop = true; return n; };
@@ -116,7 +116,7 @@ function haunt(w) {
   }
   const settle = (p, c) => { c.position.set(p.chair[0], 0, p.chair[1]); c.rotation.y = p.chair[2]; };
   const H = {
-    clock() { const T = w.T(); return T ? dusk(T.la, T.lo) + Math.min(1, (s.t - came) / 5400) * 18e5 : null; }, // it gets a little later the longer you stay, never all the way to black
+    clock() { const T = w.T(); return T ? night(T.la, T.lo) + Math.min(1, (s.t - came) / 5400) * 18e5 : null; }, // it gets a little later the longer you stay, and the moon keeps it blue, never black
     level: (b, v) => out.has(b.uid) ? 0 : lure?.uid === b.uid ? Math.max(v, .6) : v,
     glow: b => shine.get(b.uid) ?? 1, busy: () => moving2, dark: () => veil > .98,
     chart: own.chart, dress: own.dress, sway: own.sway,
@@ -212,8 +212,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #veil,#nightfall{position:absolute;inset:0;background:#07060b;pointer-events:none;z-index:3}#nightfall{position:fixed;z-index:50;opacity:0;transition:opacity 2.4s;pointer-events:auto}#nightfall.on{opacity:1}
 #houses{display:block;grid-column:1/-1;width:250px;height:56px;margin:26px 0 10px;opacity:.55}#houses path{fill:none;stroke:#ffe3a3;stroke-opacity:.55;stroke-width:1;stroke-linejoin:round}#houses .w{fill:#ffcf6b;transition:opacity 2.4s}#houses .off .w{opacity:0}#houses .hit{fill:transparent}
 body.still.ring{--dusk:12,11,18}.still :is(#rstats,#stage .ver){display:none!important}</style>`);
-// Dust on everything they wear.
-const dusty = {}, ash = c => typeof c !== 'string' ? c : dusty[c] ??= (() => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = v[0] * .3 + v[1] * .59 + v[2] * .11; return '#' + v.map((q, i) => Math.round((q * .5 + m * .5) * [.94, .92, .88][i] + 10).toString(16).padStart(2, '0')).join(''); })();
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
-window.Still = { haunt, dusk, row, both, ash };
+window.Still = { haunt, night, row, both };
 }
