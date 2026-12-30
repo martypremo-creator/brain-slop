@@ -49,7 +49,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
 
-Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos.
+Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 

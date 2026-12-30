@@ -78,7 +78,7 @@ window.Ring = {
   get on() { return !!cur; },
   start(g) {
     cur = g; best = bought = goal = listed = ''; dry = 0; ready = null; fresh = {}; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rtrips">Towns</button>'); $('rtrips').onclick = () => cur?.trips(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="where"></div><div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rtrips">Towns</button>'); $('rtrips').onclick = () => cur?.trips(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<button id="rbest"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"></svg><small></small><span></span><em></em><i></i></button><div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; wrap.append(list); S.prepend(head, wrap);
@@ -91,6 +91,7 @@ window.Ring = {
   stop() { if (!cur) return; cur = null; document.body.classList.remove('ring'); $('game').classList.remove('open'); $('top').append($('pane'), $('mute'), $('snd'), $('rate')); $('top').prepend($('back')); put($('back'), 'Back'); $('pane').textContent = ''; $('pane').removeAttribute('aria-label'); $('pane').removeAttribute('aria-expanded'); put($('barb'), 'Update now'); },
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
+    put($('where'), cur.where?.() || '');
     put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : `${num(s.laid)} sq ft of grass`); put($('rtown').children[2], q ? `${pct(s.laid, q[0])} of the way to ${q[1]}` : '');
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
