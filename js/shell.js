@@ -94,6 +94,14 @@ function update() { if (!save()) return api.toast('Not updating yet: your game c
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
   const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
 async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
+// Patch notes, read only when asked for. notes.json is newest first; each release adds its entry on top.
+async function whatsNew() {
+  let l = []; try { const r = await fetch('notes.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) l = await r.json(); } catch {}
+  const add = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; }, out = []; if (!Array.isArray(l)) l = []; if (!l.length && news) l = [{ v: latest, notes: [news] }];
+  for (const q of l.slice(0, 15)) { const u = document.createElement('ul'); u.append(...(q.notes || []).map(t => add('li', String(t)))); out.push(add('h3', q.v === BUILD ? `${q.v}, the one you have` : newer(q.v, BUILD) ? `${q.v}, ready for you` : String(q.v)), u); }
+  $('wnl').replaceChildren(...(out.length ? out : [add('p', "The notes didn't load. Try again in a minute.")])); if (cur) cur.ptr.down = false; if (!$('wnw').open) $('wnw').showModal(); $('wnl').scrollTop = 0;
+}
+window.whatsNew = whatsNew; $('barw').onclick = whatsNew; $('wnx').onclick = () => $('wnw').close();
 $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !$('bar').hidden && !e.ctrlKey && !e.metaKey && !/TEXTAREA|INPUT/.test(e.target.tagName)) update(); }); if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
 $('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Playtest.stop(); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
@@ -119,7 +127,7 @@ function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(dev
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
   const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }
