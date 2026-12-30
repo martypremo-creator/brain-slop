@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next: crews that got lost
+
+- Found while testing, not reported: a crew sent to ground behind walls could walk back and forth in front of it until the game was reloaded. They now leave what they can't reach, and they no longer cross a nearly finished block for a few squares when there is a fresh one not much farther.
+
 ## 0.0.33
 
 - "where are my bridges at?" and "We can't add bridges that aren't there. We got to be accurate": the real ones are in, from the map. Walk over them or under them, and turf both.
