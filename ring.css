@@ -41,7 +41,7 @@ body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Ge
 .ring #game #rstat button{white-space:nowrap;padding:6px 0;min-height:40px;font-size:16px;color:var(--gold)}.ring #game.open #rstat{visibility:hidden}body.ring.bar #rstat{margin-top:84px}
 /* playtests: plain words beside the version number */
 #ptb{display:none}.ring #ptb:not([hidden]){display:flex;align-items:baseline;gap:20px;position:absolute;z-index:5;right:148px;bottom:6px;font-size:15px;text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
-.ring #game #ptb button{padding:6px 0;min-height:40px;font-size:16px;color:var(--gold);text-shadow:inherit}#ptb span{opacity:.85}.ring #ptn{background:none;color:var(--cream);border:0;border-bottom:1px solid var(--gold);border-radius:0;padding:8px 2px;font-weight:500;font-family:inherit}
+.ring #game #ptb button{padding:6px 0;min-height:40px;font-size:16px;color:var(--gold);text-shadow:inherit}#ptb span{opacity:.85;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.ring #ptn{background:none;color:var(--cream);border:0;border-bottom:1px solid var(--gold);border-radius:0;padding:8px 2px;font-weight:500;font-family:inherit}
 /* the list */
 .ring #game #shop{display:none;position:absolute;inset:0;z-index:4;padding:0;overflow:hidden;background:rgba(var(--dusk),.88)}
 .ring #game.open #shop{display:block;animation:rfade .25s}@keyframes rfade{from{opacity:0}}
