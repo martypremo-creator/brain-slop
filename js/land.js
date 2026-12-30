@@ -14,7 +14,9 @@ if(w<1.){vec2 e=(p-lB.xy)/lB.z,o=abs(e/lB.w-.5);float v=1.-smoothstep(.37,.47,ma
 const Land = window.Land = { U, on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
   // Ground height in feet above the town's first square, the same as the picture shows.
   height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
-  lift(x, z) { return this.height(x, z) - U.lA.value.z; },
+  // The same from where you stand: under a bridge, that is the ground under the bridge. `under` says which of the two you would be on at a spot, by which is nearer to where your feet are now.
+  under(x, z) { const M = this.map; if (!M || !(M.up > .5) || M.beneath(x, z) < 0) return false; const a = M.off(x, z), b = M.deep(x, z), y = this.own ?? 0; return a - b > 6 && Math.abs(y - M.solid(x, z) - b) < Math.abs(y - M.solid(x, z) - a); },
+  lift(x, z) { const M = this.map; return (M && this.under(x, z) ? (M.solid(x, z) + M.deep(x, z)) * M.up : this.height(x, z)) - U.lA.value.z; },
   // The sheet of ground: rings a foot wide at your feet, a few miles wide at the horizon, and the rest of the Earth after that. The hills get three times as many spokes as your feet do. With `edge`, just the middle, so shadows lie exactly on it.
   sheet(R, edge = 1e99) { const P = [], D = [], N = [], I = [], rows = [], put = (th, n) => { const q = Math.sin(th / 2), y = -2 * q * q, s = Math.sin(th); rows.push([P.length / 3, n]); for (let a = 0; a <= n; a++) { const f = a / n * 6.283185307, x = s * Math.cos(f), z = s * Math.sin(f); P.push(x * R, y * R, z * R); D.push(x, y, z); N.push(0, 1, 0); } }; put(0, 128); let r = 1; for (; r < Math.min(edge, 700); r *= 1.07) put(2 * Math.asin(r / 2 / R), 128); if (edge > 700) { for (; r < 4.2e5; r *= 1.05) put(2 * Math.asin(r / 2 / R), 384); const last = Math.log(2 * Math.asin(r / 2 / R)); for (let i = 0; i <= 50; i++) put(Math.min(Math.PI, Math.exp(last + (Math.log(Math.PI) - last) * i / 50)), 128); }
     for (let i = 1; i < rows.length; i++) { const [p, n] = rows[i - 1], [q, m] = rows[i]; for (let a = 0; a < Math.min(n, m); a++) { if (n === m) I.push(p + a, p + a + 1, q + a, p + a + 1, q + a + 1, q + a); else if (n < m) { for (let k = 0; k < 3; k++) I.push(p + a, q + a * 3 + k + 1, q + a * 3 + k); I.push(p + a, p + a + 1, q + a * 3 + 3); } else { for (let k = 0; k < 3; k++) I.push(p + a * 3 + k, p + a * 3 + k + 1, q + a); I.push(p + a * 3 + 3, q + a + 1, q + a); } } }
@@ -30,7 +32,7 @@ c=mix(c,wild,max(far*.86,smoothstep(.1,.24,s)*.8));if(has>0.){float k=out1*has;c
 vec3 lRange(vec3 c,float d){float A=va/max(lA.w,.001)+lD.w,k=smoothstep(4e4,1.1e5,d)*smoothstep(500.,1900.,va);return mix(c,mix(vec3(.13,.14,.27),vec3(.95,.95,1.),smoothstep(9600.,11800.,A)),k*.9);}
 uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}`,
   // Give any of the game's own materials the same lift. Things that stand on the ground ride on it; `LAND_BASE` marks houses, which stay level and carry their own height.
-  dress(s) { Object.assign(s.uniforms, U); s.vertexShader = GLSL + 'float lUp;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
+  dress(s) { Object.assign(s.uniforms, U); s.vertexShader = Land.GLSL + 'float lUp;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
     #ifdef USE_INSTANCING
     mvPosition=instanceMatrix*mvPosition;vec3 lo=mvPosition.xyz-instanceMatrix[3].xyz;vec2 lq=(modelMatrix*vec4(instanceMatrix[3].xyz+lo*min(1.,1.3/max(1.3,length(lo.xz))),1.)).xz;mvPosition=modelMatrix*mvPosition;
     #else
@@ -40,6 +42,20 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     lUp=base*lA.w-lA.z;
     #else
     lUp=lA.w>0.&&abs(lq.x)<4.4e5&&abs(lq.y)<4.4e5?lHigh(lq+lA.xy)-lA.z:0.;
+    #ifdef LAND_OFF
+    lUp+=off*lA.w*lFade(lq+lA.xy);
+    #ifdef LAND_SOFT
+    lUp+=min(.03+length(lq)*.0015,1.5);
+    #endif
+    #else
+    if(lE>0.&&lA.w>0.){
+    #ifdef USE_INSTANCING
+    lUp+=lTop((modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xz+lA.xy)*lA.w;
+    #else
+    lUp+=(dot(lq,lq)<25.?lO.x:lTop(lq+lA.xy))*lA.w;
+    #endif
+    }
+    #endif
     #endif
     lUp-=dot(lq,lq)/4.18e7*lA.w;if(lA.w<=0.)lUp=0.;mvPosition.y+=lUp;mvPosition=viewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
     #if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
@@ -52,10 +68,12 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
   // How steeply the camera must look down so no hill comes between it and you. `yaw` as in walk.js, `ty` the height of your head.
   clear(x, z, yaw, d, ty) { if (!this.map) return -9; let p = -9; for (let i = 1; i <= 14; i++) { const t = d * i / 14; p = Math.max(p, Math.atan2(this.lift(x + Math.sin(yaw) * t, z + Math.cos(yaw) * t) + Math.min(1.6, t * .3) - ty, t)); } return p; },
   // Called every frame. The relief eases in when it arrives after the town does, and flattens out again when you rise toward space.
-  step(M, x, z, dist, dt) { const real = M && !M.sky0 ? M : null; if (this.map !== real) { this.map = real; this.was = null; U.lM.value = U.lF.value = none; U.lW.value = bare; U.lD.value.z = 0; if (this.near) this.near.held.fill(null); if (real) real.rise ??= real.grid ? 1 : 0; } U.lR.value.w = real ? 1 : 0; this.deck = 0; if (!real) { U.lA.value.set(x, z, 0, 0); U.lR.value.z = 0; return; }
+  step(M, x, z, dist, dt) { const real = M && !M.sky0 ? M : null; if (this.map !== real) { this.map = real; this.was = null; U.lM.value = U.lF.value = none; U.lW.value = bare; U.lD.value.z = 0; this.own = null; if (this.near) this.near.held.fill(null); if (real) real.rise ??= real.grid ? 1 : 0; } U.lR.value.w = real ? 1 : 0; this.deck = 0; if (!real) { U.lA.value.set(x, z, 0, 0); U.lR.value.z = 0; return; }
     if (real.grid && real.rise < 1) real.rise = Math.min(1, real.rise + dt / 6); const e = real.rise * real.rise * (3 - 2 * real.rise), high = Math.min(1, Math.max(0, (Math.log(dist) - Math.log(6e4)) / Math.log(8))), up = e * (1 - high); real.up = real.grid ? up : 0;
     const w = this.was ||= {}; if (real.grid && w.grid !== real.grid) { w.grid = real.grid; put('lM', 'lB', real.grid.mid, w); put('lF', 'lC', real.grid.far, w); fine(this, real, true); } if (real.wide && w.wide !== real.wide) { w.wide = real.wide; const o = U.lW.value, n = Math.sqrt(real.wide.pic.length / 4), t = new T3.DataTexture(real.wide.pic, n, n); t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; U.lW.value = t; if (o !== bare) o.dispose(); U.lD.value.set(real.wide.x, real.wide.z, 1, real.grid?.far.up || 0); } if (w.wide) { w.see = Math.min(1, (w.see ?? 0) + dt / 3); U.lD.value.z = w.see; } if (real.grid) U.lD.value.w = real.grid.far.up;
-    this.ring(real, x, z); this.deck = high < 1 ? real.deck?.(x, z, real.up) || 0 : 0; U.lA.value.set(x, z, real.height(x, z) + this.deck, real.up); },
+    this.ring(real, x, z); this.deck = high < 1 ? real.deck?.(x, z, real.up) || 0 : 0; const u = real.up, base = real.solid(x, z), moved = Math.hypot(x - (this.ox ?? 1e9), z - (this.oz ?? 0)); if (moved > 60 || this.own == null) this.own = base + real.off(x, z);
+    // Your feet follow the ground exactly on a slope, and drop or climb quickly but not at once at an edge.
+    const low = this.down = this.under(x, z), to = base + (low ? real.deep(x, z) : real.off(x, z)), d = to - this.own; this.own = Math.abs(d) < .35 + moved * 1.2 ? to : this.own + d * (1 - Math.exp(-dt * 9)); this.ox = x; this.oz = z; U.lO.value.set(this.own - base, low ? 1 : 0); U.lA.value.set(x, z, this.own * u + this.deck, u); },
   ring(M, x, z) { if (!M.grid) return; const n = this.near ||= { t: null, held: Array(16).fill(null) }; const a = Math.round(x / S1) - 2, b = Math.round(z / S1) - 2; U.lR.value.set((a + 2) * S1, (b + 2) * S1, 1, 1); fine(this, M); },
 };
 function put(t, v, g) { const o = U[t].value, q = new T3.DataTexture(g.H, g.n, g.n, T3.RedFormat, T3.FloatType); q.needsUpdate = true; U[t].value = q; if (o !== none) o.dispose(); U[v].value.set(g.x0, g.z0, g.step, g.n); }
@@ -65,7 +83,7 @@ const grid = (g, x, z) => { const u = Math.max(0, Math.min(g.n - 1.001, (x - g.x
 // Heights for one place, from its grids and its tiles.
 Land.of = M => { M.coarse = (x, z) => { const { mid: m, far: f } = M.grid, w = m.step * m.n, v = 1 - soft(.37, .47, Math.max(Math.abs((x - m.x0) / w - .5), Math.abs((z - m.z0) / w - .5))); return (v > 0 ? grid(m, x, z) * v : 0) + (v < 1 ? grid(f, x, z) * (1 - v) : 0); };
   M.solid = (x, z) => { if (!M.grid) return 0; const t = M.tiles.get(Math.floor(x / S1) + ',' + Math.floor(z / S1)); if (!t?.H) return M.coarse(x, z); const u = x / 32 - Math.floor(x / S1) * 32, v = z / 32 - Math.floor(z / S1) * 32, i = Math.min(31, u | 0), j = Math.min(31, v | 0), p = u - i, q = v - j, k = j * 33 + i, H = t.H; return (H[k] * (1 - p) + H[k + 1] * p) * (1 - q) + (H[k + 33] * (1 - p) + H[k + 34] * p) * q; };
-  M.height = (x, z) => M.grid && (M.up ?? 1) ? M.solid(x, z) * (M.up ?? 1) : 0; };
+  Spans.of(M); M.height = (x, z) => M.grid && (M.up ?? 1) ? (M.solid(x, z) + M.off(x, z)) * (M.up ?? 1) : 0; };
 // Every built-in material made while a town is showing gets the lift by itself, shadows included.
 const proto = T3.Material.prototype, plain = function () {}; Object.defineProperty(proto, 'onBeforeCompile', { configurable: true, get() { const f = this._made || plain; if (!Land.on || this.isShaderMaterial) return f; return this._land?.f === f ? this._land : (this._land = Object.assign(function (s, r) { f.call(this, s, r); Land.dress(s); }, { f, toString: () => 'land' + f })); }, set(f) { this._made = f; } });
 }

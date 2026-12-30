@@ -2,6 +2,13 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.33
+
+- "where are my bridges at?" and "We can't add bridges that aren't there. We got to be accurate": the real ones are in, from the map. Walk over them or under them, and turf both.
+- "no fucking lanes or anything for the highway", "rocks in the middle": lane lines, concrete medians, no rocks, and the lumps where a road dips under another are gone. The map doesn't say how many lanes there are, so that is judged from the kind of road and its width.
+- Still, empty cars on the highways, alone or in a jam. They are always in the same spots, grass goes under them, and you walk around them.
+- Buildings could hang in the air for a while on slower computers as the hills rose. Fixed.
+
 ## 0.0.32
 
 From a walk around Denver:

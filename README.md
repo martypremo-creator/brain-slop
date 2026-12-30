@@ -49,7 +49,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `find` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `find`, `bridges` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -72,6 +72,15 @@ A town's origin (`map` in its save) is where every laid square is measured from.
 Heights come from the same free elevation pictures as before, on three grids: 32 feet between points near you, 128 feet for six miles each way, 1,536 feet out to 74 miles. The pictures are unpacked by hand (`heights` in `js/tiles.js`), because Brave and some other browsers change the pixels a page reads back. Every built-in three.js material made while a town is showing gets the lift by itself. Give things their x and z and leave y at the ground. `plan.map.height(x, z)` gives feet above the town's first square.
 
 Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
+
+### Bridges, underpasses and lanes
+
+Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how deep creeks and dipping streets go, how high each bridge runs and what is underneath (`t.K`), and evens out fast roads so they don't follow every dip in the ground data. `js/spans.js` draws it and adds to each map:
+
+- `off(x, z)` and `deep(x, z)`: feet from the lie of the land to the top surface and to the ground under a bridge. `beneath(x, z)`: what is under a bridge there, or -1. `map.height` already includes bridges.
+- `lanes(x, z, r)`: spots down the middle of motorway and trunk lanes, as [x, z, heading, height].
+
+A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same, and only you lay it: helpers stay on top. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
 ## The sky
 
