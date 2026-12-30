@@ -170,7 +170,7 @@ function both(a, b) {
   if (!a) return b; if (!b) return a; const owe = (a.owe || 0) + (b.owe || 0); if (!b.g && !b.low) return { ...a, owe }; if (!a.g) return { ...b, owe: owe + (a.laid || 0) }; // a town finished before its grass was written down: that much grows back
   const u0 = a.map && b.map ? b.map.dx - a.map.dx : 0, v0 = a.map && b.map ? b.map.dz - a.map.dz : 0; let more = 0;
   const join = (p, q) => { const A = Turf.plain(p), B = Turf.plain(q), hot = {}, val = (s, i) => { const v = s.charCodeAt(i >> 1) - 48; return i & 1 ? v % 6 : v / 6 | 0; };
-    for (const k in B) { const X = (Math.floor(k / 8192) - 4096) * 32 + u0, Z = (k % 8192 - 4096) * 32 + v0; for (let i = 0; i < 1024; i++) { const v = val(B[k], i); if (!v) continue; const x = X + (i >> 5), z = Z + (i & 31), n = (Math.floor(x / 32) + 4096) * 8192 + Math.floor(z / 32) + 4096, c = hot[n] ||= A[n] ? Uint8Array.from({ length: 1024 }, (_, e) => val(A[n], e)) : new Uint8Array(1024), e = (x & 31) * 32 + (z & 31), laid = q => q === 1 || q === 2 || q === 4; if (laid(c[e]) || (c[e] && !laid(v))) continue; if (laid(v)) more++; c[e] = v; } }
+    for (const k in B) { if (!u0 && !v0 && A[k] === B[k]) continue; const X = (Math.floor(k / 8192) - 4096) * 32 + u0, Z = (k % 8192 - 4096) * 32 + v0; for (let i = 0; i < 1024; i++) { const v = val(B[k], i); if (!v) continue; const x = X + (i >> 5), z = Z + (i & 31), n = (Math.floor(x / 32) + 4096) * 8192 + Math.floor(z / 32) + 4096, c = hot[n] ||= A[n] ? Uint8Array.from({ length: 1024 }, (_, e) => val(A[n], e)) : new Uint8Array(1024), e = (x & 31) * 32 + (z & 31), laid = q => q === 1 || q === 2 || q === 4; if (laid(c[e]) || (c[e] && !laid(v))) continue; if (laid(v)) more++; c[e] = v; } }
     for (const n in hot) { let q = ''; for (let e = 0; e < 1024; e += 2) q += String.fromCharCode(48 + hot[n][e] * 6 + hot[n][e + 1]); A[n] = q; }
     // Written the short way when there is much of it, exactly as js/walk.js does, so that a joined lawn takes no more room than either would.
     const g = {}, all = [], full = '7'.repeat(512), some = Object.keys(A).map(Number).sort((x, y) => x - y), short = some.filter(k => A[k] !== full).length > Turf.many; let was = 0, t = '';
@@ -190,18 +190,31 @@ function bring(old) {
   const mine = towns(old), theirs = towns(v), o = old?.s || {}, s = { ...o, from: 2, crew: 1, t: o.t || 0, lv: {} }; for (const q of KEEP) if (m[q] !== undefined && s[q] === undefined) s[q] = m[q]; s.total = o.from ? Math.max(m.total || 0, o.total || 0) : (m.total || 0) + (o.total || 0); s.done = [...(m.done || []), ...(o.done || []).filter(q => !m.done?.some(d => d[0] === q[0] && d[1] === q[1]))]; for (const q of new Set([...Object.keys(m.lv || {}), ...Object.keys(o.lv || {})])) { const a = m.lv?.[q] || 0, b = o.lv?.[q] || 0, n = HIRES.includes(q) ? a + b : Math.max(a, b); if (n) s.lv[q] = n; } s.coins = Math.max(m.coins || 0, o.coins || 0); s.more = { ...o.more, ...m.more }; s.towns = {};
   for (const q of HERE) delete s[q];
   for (const q of new Set([...Object.keys(theirs), ...Object.keys(mine)])) { const a = theirs[q], r = both(a && { ...a, found: [], got: [] }, mine[q]); s.towns[q] = { ...r, found: mine[q]?.found || [], got: mine[q]?.got || [], by: mine[q]?.by, homes: [...(a?.homes || []).map(anew), ...(mine[q]?.homes || [])], owe: (o.from ? 0 : a?.owe || 0) + (mine[q]?.owe || 0) }; if (!s.towns[q].name) s.towns[q].name = s.more[q]?.[0] || ''; }
-  s.streets = Object.values(s.towns).reduce((n, q) => n + (q.st?.length || 0), 0);
+  s.streets = Object.values(s.towns).reduce((n, q) => n + (q.st?.length || 0), 0); s.saw = marks(theirs);
   // You stay where you are, unless nobody works there and someone does in the town you came from.
   const crew = q => s.towns[q]?.homes?.length; return { at: o.town && (crew(o.town.join()) || !crew(k)) ? o.town : m.town, sv: { s } }; }
+// After that first time, whatever has been laid in Turf the Planet since comes over by itself each time this game opens: grass, finished streets and lights, never coins or people, which would count twice. It is only ever added. Every square laid here stays as it is, on this game's own map, and Turf the Planet's save is only read.
+// `saw` is what each town over there looked like last time, so an unchanged one isn't gone through again.
+const mark = q => [q.laid || 0, q.st?.length || 0, Object.values(q.awake || {}).reduce((n, v) => n + v, 0)].join(), marks = o => Object.fromEntries(Object.entries(o).map(([k, q]) => [k, mark(q)]));
+function follow(sv) { try {
+  const v = JSON.parse(localStorage.getItem('slop.walk')); if (!v?.s?.town) return null; const theirs = towns(v), saw = marks(theirs), old = sv.s, fresh = Object.keys(theirs).filter(k => old.saw?.[k] !== saw[k]); if (!fresh.length) return null;
+  const here = old.town.join(), mine = towns(sv), s = { ...old, saw, towns: { ...old.towns } }; let grid = sv.grid, n = 0;
+  for (const k of fresh) { const a = mine[k], b = { ...theirs[k], owe: 0, homes: [], found: [], got: [], by: undefined, trod: undefined }; if (!a) { s.towns[k] = { ...b, name: b.name || v.s.more?.[k]?.[0] || '' }; n += b.laid || 0; continue; }
+    if (!a.g) { delete saw[k]; continue; } const q = both(a, b); n += q.laid - (a.laid || 0);
+    if (k === here) { grid = q.g; for (const f of ['low', 'laid', 'awake', 'st', 'lit', 'map']) if (q[f] !== undefined) s[f] = q[f]; } else s.towns[k] = { ...a, g: q.g, ...(q.low ? { low: q.low } : {}), laid: q.laid, awake: q.awake, st: q.st, lit: q.lit, map: q.map }; }
+  s.total = (old.total || 0) + n; s.more = { ...v.s.more, ...old.more }; s.streets = (s.st?.length || 0) + Object.values(s.towns).reduce((m, q) => m + (q.st?.length || 0), 0); return { sv: { ...sv, s, grid }, n }; } catch { return null; } }
+const LATER = 'There is not enough room in this browser to bring over what you have laid in Turf the Planet since last time. Nothing is lost, and it will come once there is room.';
 // Said more quietly here: what you earned, and no cheering.
 const plain = t => /home\.|flowers|porch|woke|buildings lit|light is on|light on the block/i.test(t) ? t.match(/\+\S+$/)?.[0] || '' : /^That's |, as it really is$|is green again$/.test(t) ? '' : t;
 GAMES.still = { title: 'Still Nobody Home', accent: '#8a9a78', ring: true, under: 'walk', poster() {},
   make(sv, api) {
+    const news = sv?.s?.from === 2 && sv.s.town && !sv.at ? follow(sv) : null, fits = news && (!news.n || room(JSON.stringify(news.sv))); if (fits) sv = news.sv;
     let first = sv?.at ? { at: sv.at, sv: { s: sv.s } } : sv?.s?.from === 1 ? mend(sv) : sv?.s?.town || sv?.s?.from ? null : bring(sv); const fresh = first && !sv?.at && !sv?.s, bare = fresh && !room(JSON.stringify(first.sv)) && first.at; if (bare) first = null; const say = (t, hold) => { t = plain(t); if (t) api.toast(t, hold); }, g = GAMES.walk.make(first?.sv || sv || null, { ...api, toast: say }, true), H = ghost, { more, dispose } = g; if (first) g.start(...first.at); else if (bare) { g.start(...bare); api.toast(BARE, 14000); } else if (g.s.from === 1) g.s.from = 2;
     const main = !g.s.crew && !!localStorage.getItem('slop.walk'); const over = () => { const v = g.save(), f = bring(v); return f && { now: JSON.stringify({ ...f.sv, at: f.at }), first: JSON.stringify(v) }; }, no = () => { tool[0] = 'Bring your lawn over: not enough room in this browser'; api.toast(FULL, 9000); };
     const tool = ['Bring your lawn over', () => { const f = over(); if (!f) return api.toast('There is nothing to bring yet.'); if (!room(f.now, f.first)) return no(); tool[0] = 'Bring your lawn over'; api.ask('Bring your lawn over?', 'Every town, all the grass and everyone who works for you in Turf the Planet come into this game. What you have here stays, and Turf the Planet does not change.', 'Not now', 'Bring it', () => {
       const f = over(); if (!f || !room(f.now, f.first) || !swap(f.now, f.first)) return no(); g.nosave = true; SLOP.open('still'); }); }, () => main && !g.s.crew && !!g.s.town && !g.peek().inside]; g.tools.push(tool);
     document.body.classList.add('still'); g.haunt = H; g.say = say; if (g.s.town && !g.s.homes?.length && Object.values(g.s.towns || {}).some(q => q.homes?.length)) api.toast('The people who work for you are all in other towns. People, at the top, takes you to them.', 9000); g.tools[6][2] = () => false;
+    if (news?.n) api.toast(fits ? `${news.n.toLocaleString('en-US')} sq ft you laid in Turf the Planet has come over` : LATER, 9000);
     g.more = () => more().map(t => t.replace(/, [\d,]+ with flowers.*/, '')); g.dispose = () => { dispose(); H.stop(); }; return g; } };
 
 // A row of houses at the foot of Turf the Planet's list. Nothing says what it is for. Put every light out and you are there; leave one on and they all come back after a while.
@@ -216,5 +229,5 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #houses{display:block;grid-column:1/-1;width:250px;height:56px;margin:26px 0 10px;opacity:.55}#houses path{fill:none;stroke:#ffe3a3;stroke-opacity:.55;stroke-width:1;stroke-linejoin:round}#houses .w{fill:#ffcf6b;transition:opacity 2.4s}#houses .off .w{opacity:0}#houses .hit{fill:transparent}
 body.still.ring{--dusk:12,11,18}.still :is(#rstats,#stage .ver){display:none!important}</style>`);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
-window.Still = { haunt, night, row, both };
+window.Still = { haunt, night, row, both, follow };
 }
