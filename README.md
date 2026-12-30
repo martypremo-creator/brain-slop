@@ -84,7 +84,7 @@ Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), o
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 
-How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). A town counts toward the county its middle is in. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
+How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). A town counts toward the county its middle is in. Grass that tagalongs lay between towns is split by the real borders its line crosses (`holds` in `js/tiles.js`) and remembered in `roads`. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
 
 ### The lie of the land
 
