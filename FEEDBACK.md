@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.64
+
+- Shadows of buildings land slowly. With a low sun, a block that had just loaded put its shade on the walls near it in one frame (a step of 0.12 to 0.20 of full brightness since at least 0.0.57). The shade picture now keeps the old and the new and moves between them over a couple of seconds. test/rouse.js always checks deep night and just before sunrise; before, it used whatever time it was.
+
 ## 0.0.63
 
 - Stone garden fountains stood all over the Bellagio's lake: the map lists every water jet there as a fountain. A fountain out in a lake or pond no longer gets a stone basin (Trevi, Bethesda and Trafalgar Square keep theirs). About 15% fewer triangles on that shore. test/maps.js shows.
