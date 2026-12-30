@@ -1,4 +1,6 @@
 [
+{"v": "0.0.54", "notes": ["Bridges meet the street cleanly: no torn road at the ends, no posts through the deck.", "Find any neighborhood by name under Go somewhere, like the French Quarter."]},
+{"v": "0.0.53", "notes": ["Zooming out is slower, about 9 seconds from the street to space.", "In Las Vegas the Bellagio fountains run, the Luxor's beam is lit at night, and the Strat and the Welcome sign have their real shapes.", "In Washington the Lincoln Memorial and the Washington Monument look like themselves."]},
 {"v": "0.0.52", "notes": ["Shorter menus: settings and numbers sit behind Options.", "Your towns are listed from most grass to least."]},
 {"v": "0.0.51", "notes": ["Laying by hand pays off big: 40 strong pieces, one back every 8 seconds.", "Press F to keep going without holding the button.", "Tagalongs keep up with fast boots and lay a narrower strip."]},
 {"v": "0.0.49", "notes": ["Tagalongs run to you from the last town and leave a line of grass behind them.", "Buildings you can see wake up slowly, with light climbing the walls."]},
