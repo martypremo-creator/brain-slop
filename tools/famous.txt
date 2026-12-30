@@ -1,0 +1,110 @@
+# name | lat | lon | 3 = the first thing people come to see, 2 = well known, 1 = worth a look, and after an @ the best spot to stand if there is one | pattern its name on the map must match, or * for one the map has no name for
+Bellagio|36.1130|-115.1760|3@36.1127,-115.1727|^bellagio$
+Caesars Palace|36.1162|-115.1745|2|^caesars palace
+The Venetian|36.1212|-115.1697|2|venetian las vegas
+MGM Grand|36.1024|-115.1698|2|mgm grand las
+Luxor|36.0955|-115.1761|2|^luxor
+Mandalay Bay|36.0920|-115.1750|2|^mandalay bay$
+The Strat|36.1474|-115.1556|2|strat
+Paris Las Vegas Eiffel Tower|36.1125|-115.1723|2|eiffel|paris las vegas
+Welcome to Fabulous Las Vegas sign|36.0821|-115.1728|2|*
+Fremont Street|36.1706|-115.1432|1|fremont street exp
+White House|38.8977|-77.0365|3|white house$
+United States Capitol|38.8899|-77.0091|3|(states|us|u\.s\.) capitol$|^capitol
+Washington Monument|38.8895|-77.0353|3|^washington monument$
+Lincoln Memorial|38.8893|-77.0502|3|^lincoln memorial$
+Jefferson Memorial|38.8814|-77.0365|2|jefferson memorial
+Statue of Liberty|40.6892|-74.0445|3|^statue of liberty$
+Empire State Building|40.7484|-73.9857|3|empire state building
+Times Square|40.7580|-73.9855|3|^times square$
+Brooklyn Bridge|40.7061|-73.9969|2|^brooklyn bridge$
+One World Trade Center|40.7127|-74.0134|2|one world trade
+Chrysler Building|40.7516|-73.9755|2|chrysler building
+Grand Central Terminal|40.7527|-73.9772|2|grand central terminal
+Cloud Gate|41.8827|-87.6233|3|cloud gate
+Willis Tower|41.8789|-87.6359|2|willis tower
+Navy Pier|41.8917|-87.6050|2|^navy pier$
+Wrigley Field|41.9484|-87.6553|2|^wrigley field$
+Golden Gate Bridge|37.8199|-122.4783|2|^golden gate bridge$
+Alcatraz|37.8267|-122.4230|2|^alcatraz island$
+Transamerica Pyramid|37.7952|-122.4028|2|transamerica
+Coit Tower|37.8024|-122.4058|2|coit tower
+Palace of Fine Arts|37.8029|-122.4484|2|palace of fine arts
+Hollywood Sign|34.1341|-118.3215|2|^(the )?hollywood sign$
+TCL Chinese Theatre|34.1020|-118.3410|3|chinese theat
+Griffith Observatory|34.1184|-118.3004|2|griffith observatory
+Santa Monica Pier|34.0083|-118.4988|2|santa monica pier
+Space Needle|47.6205|-122.3493|3|space needle
+Pike Place Market|47.6097|-122.3422|2|^pike place market$
+Gateway Arch|38.6247|-90.1848|3|gateway arch
+The Alamo|29.4260|-98.4861|3|^the alamo$|^alamo mission|^mission san antonio
+Texas State Capitol|30.2747|-97.7404|2|texas.*capitol
+Independence Hall|39.9489|-75.1500|3|independence hall
+Philadelphia Museum of Art|39.9656|-75.1810|2|philadelphia museum of art
+Faneuil Hall|42.3600|-71.0561|3|faneuil hall
+Fenway Park|42.3467|-71.0972|2|fenway park
+Jackson Square|29.9574|-90.0629|3|jackson square
+Cinderella Castle|28.4195|-81.5812|3|cinderella castle
+Sleeping Beauty Castle|33.8128|-117.9190|3|sleeping beauty castle
+Mount Rushmore|43.8791|-103.4591|3|rushmore
+CN Tower|43.6426|-79.3871|3|cn tower
+Eiffel Tower|48.8584|2.2945|3|tour eiffel|eiffel tower
+Arc de Triomphe|48.8738|2.2950|3|arc de triomphe
+Notre-Dame|48.8530|2.3499|3|notre-dame de paris|^cath.*notre-dame
+Louvre|48.8606|2.3376|3|palais du louvre|pyramide du louvre
+Sacré-Cœur|48.8867|2.3431|2|sacr.-c
+Big Ben|51.5007|-.1246|3|elizabeth tower|big ben
+Tower Bridge|51.5055|-.0754|3|^tower bridge$
+Tower of London|51.5081|-.0759|2|tower of london|white tower
+Buckingham Palace|51.5014|-.1419|3|^buckingham palace$
+London Eye|51.5033|-.1196|2|london eye
+St Paul's Cathedral|51.5138|-.0984|2|st\.? paul.s cathedral
+The Shard|51.5045|-.0865|2|shard
+Westminster Abbey|51.4993|-.1273|2|westminster abbey
+Edinburgh Castle|55.9486|-3.1999|3|^edinburgh castle$
+Stonehenge|51.1789|-1.8262|3|stonehenge
+Colosseum|41.8902|12.4922|3|colosseo|colosseum
+Trevi Fountain|41.9009|12.4833|2|^fontana di trevi$|^trevi fountain
+Pantheon|41.8986|12.4769|2|pantheon
+St. Peter's Basilica|41.9022|12.4539|3|san pietro|saint peter|st\.? peter
+Leaning Tower of Pisa|43.7230|10.3966|3|torre.*pi|leaning tower|campanile
+Florence Cathedral|43.7731|11.2560|3|santa maria del fiore|duomo
+St Mark's Basilica|45.4346|12.3397|3|san marco
+Milan Cathedral|45.4641|9.1919|3|duomo
+Sagrada Família|41.4036|2.1744|3|sagrada fam
+Brandenburg Gate|52.5163|13.3777|3|brandenburger tor
+Reichstag|52.5186|13.3762|2|reichstag
+Cologne Cathedral|50.9413|6.9583|3|dom
+Neuschwanstein Castle|47.5576|10.7498|3|^schloss neuschwanstein$
+Schönbrunn Palace|48.1848|16.3122|2|sch.nbrunn
+Charles Bridge|50.0865|14.4114|3|karl.v most|charles bridge
+Hungarian Parliament|47.5071|19.0457|3|parlament|orsz.gh
+Acropolis|37.9715|23.7257|3|^παρθεν|^parthenon
+Hagia Sophia|41.0086|28.9802|3|ayasofya|hagia
+Blue Mosque|41.0054|28.9768|2|sultan ?ahmet
+Saint Basil's Cathedral|55.7525|37.6231|3|василия|basil
+Great Pyramid of Giza|29.9792|31.1342|3|khufu|خوفو|cheops|great pyramid
+Burj Khalifa|25.1972|55.2744|3|burj khalifa|برج خليفة
+Burj Al Arab|25.1412|55.1853|2|burj al arab|برج العرب
+Taj Mahal|27.1751|78.0421|3|taj mahal|ताज
+Forbidden City|39.9163|116.3972|3|^故宫|^太和殿|^hall of supreme|^forbidden city$
+Oriental Pearl Tower|31.2397|121.4998|3|^东方明珠|^oriental pearl
+Petronas Towers|3.1579|101.7116|3|petronas
+Marina Bay Sands|1.2834|103.8607|3|marina bay sands
+Tokyo Tower|35.6586|139.7454|3|東京タワー|tokyo tower
+Senso-ji|35.7148|139.7967|2|浅草寺|sens
+Tokyo Skytree|35.7101|139.8107|2|スカイツリー|skytree
+Sydney Opera House|-33.8568|151.2153|3|sydney opera house
+Sydney Harbour Bridge|-33.8523|151.2108|2|harbour bridge
+Christ the Redeemer|-22.9519|-43.2105|2|^cristo redentor|^christ the red
+Obelisco|-34.6037|-58.3816|3|obelisco
+Angel of Independence|19.4270|-99.1677|2|independencia|.ngel
+Palacio de Bellas Artes|19.4352|-99.1412|3|bellas artes
+Chichén Itzá|20.6830|-88.5686|3|kukulc|castillo
+Little Mermaid|55.6929|12.5993|2|havfrue$|^the little mermaid$
+Atomium|50.8949|4.3415|2|atomium
+Anne Frank House|52.3752|4.8840|2|anne frank (huis|house)
+Royal Palace of Amsterdam|52.3731|4.8913|3|koninklijk paleis|royal palace
+Belém Tower|38.6916|-9.2160|2|torre de bel
+Plaza Mayor|40.4155|-3.7074|3|plaza mayor
+Alhambra|37.1761|-3.5881|3|^alhambra$|palacio.*carlos v|nazar

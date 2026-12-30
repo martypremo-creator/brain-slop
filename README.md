@@ -46,6 +46,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
 - `node test/playtest.js` checks the recorder: helpers made to misbehave are caught, the save is untouched, and private names stay out.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
+- `node test/reach.js` checks how much of the county, state and country is green, and that those lines fit on every screen. `node test/reach.js live` (needs the network) checks real counties against the Census Bureau.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
@@ -63,7 +64,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `find`, `bridges` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `find`, `bridges` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -73,6 +74,8 @@ Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, t
 
 `js/sights.js` draws a few Denver places by hand on their real footprints (the Capitol, the art museum, Civic Center, Wizard's Chest, Washington Park, the Ritchie Center, the Carvana tower), and gives parking garages their decks in any town. `LIST` in it matches a building by where it stands. Stairs lift only the drawing (`Land.deck`); squares stay flat x and z.
 
+`js/famous.js` is about 100 sights people travel to see, each at the spot the map gives it. `tools/famous.txt` is the list to edit; `node tools/make-famous.js` looks every one up again and leaves out what the map doesn't have. It decides three things: a first visit starts beside the best sight when the famous part of town is far from its middle (Las Vegas; `famousStart`), the gold dots around the compass, and what comes first under Places around here. A town somebody already started keeps its origin. Each town gives one free ride to a named place (`s.rode`), before Rides around town is bought.
+
 Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
 What a building is comes from `uses` in `js/tiles.js`: the map's own label first, then the land it stands on, the businesses inside it, and its neighbors. That decides its front in `js/fronts.js`: balconies and an entry for flats, awnings for shops, a glass showroom for car dealers, loading doors for warehouses. `grounds` works out the space between the curb and the door: curbs, stalls and parked cars in paved lots, plus sidewalks, garage drives, yard trees and fences where the map has none. Sidewalks and drives it adds are code 14, which counts as open ground, so where you can walk or turf never changes. Everything between the curbs belongs to the road painting, not to these. The big shapes (glass, sign bands, doors) are always drawn; posts, balconies, awnings and fence boards fade in between 420 and 320 feet from you (`NEAR`), and `clear` in `js/real.js` keeps guessed things off the landmarks.
@@ -80,6 +83,8 @@ What a building is comes from `uses` in `js/tiles.js`: the map's own label first
 Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 8 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
+
+How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). A town counts toward the county its middle is in. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
 
 ### The lie of the land
 
