@@ -119,6 +119,7 @@ function goWindow() {
   g.trips('', null, (t, l, find) => { F.town = find; }); g.sights((t, l, find) => { F.place = find; if (finds === F && $('tw').open && $('tq').value.trim().length > 1) $('tq').oninput(); });
   Ring.pick('Go somewhere', rows, q => { const t = F.town?.(q) || [], p = (F.place?.(q) || []).slice(0, 5), same = t[0]?.[0].toLowerCase() === q.trim().toLowerCase(), out = same ? [...t.slice(0, 1), ...p, ...t.slice(1)] : [...p, ...t]; out.more = t.more; return out; }, { ask: 'Type a place around here, or any town on Earth', hint: 'Union Station, Paris, Tulum', head: 'Or pick one', none: 'Nothing by that name.' });
 }
+const fold = all => { const o = document.getElementById('ropt'); o.parentNode.classList.toggle('all', all); put(o, all ? 'Fewer options' : 'Options'); o.setAttribute('aria-expanded', all); };
 function tell() {
   put($('rdesc'), about(target())); put($('rcash'), `${fmt(Math.floor(cur.s.coins))} coins`);
   for (const it of shown()) { const b = $('b-' + it.id), n = lvl(cur, it.id), m = maxed(cur, it), t = !n ? '' : PEOPLE.includes(it.id) ? `${n} hired` : `Level ${n}`; put(b.querySelector('em'), m && it.id === 'gang' ? it.desc() : it.what || WHAT[it.id] || it.desc()); if (b.firstChild.dataset.n !== t) b.firstChild.dataset.n = t; }
@@ -135,12 +136,15 @@ window.Ring = {
     for (const it of g.shop) { const b = $('b-' + it.id); b.insertAdjacentHTML('beforeend', `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[it.id] || ART.other}</svg><em></em>`); $(PEOPLE.includes(it.id) ? 'rcrew' : 'rme').append(b); }
     const st = document.createElement('button'); st.id = 'rstats'; st.dataset.key = 'P'; st.onclick = () => { Stats.toggle(); Ring.toggle(false); };
     const side = document.createElement('div'); side.id = 'rside'; for (const b of [...S.querySelectorAll('[data-t]'), ...['mute', 'snd', 'rate', 'back'].map($), S.querySelector('[data-u]'), $('extra'), S.querySelector('[data-r]')]) if (b) side.append(b);
-    for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V' }[b.textContent]; if (k) b.dataset.key = k; if (/^(Look from space|Go to a)/.test(b.textContent)) b.classList.add('gone'); } // the ways to travel all live in one window
-    const go = document.createElement('button'); go.id = 'rgo'; go.dataset.key = 'M'; go.textContent = 'Go somewhere'; go.onclick = () => { Ring.toggle(false); goWindow(); }; side.prepend(go); side.querySelector('#rate').after(st); wrap.append(side); put($('back'), g.say ? 'Back to Turf the Planet' : 'All games');
+    for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V' }[b.textContent]; if (k) b.dataset.key = k; if (/^(Look from space|Go to a)/.test(b.textContent)) b.classList.add('gone'); if (['4', '5', '6'].includes(b.dataset.t)) b.classList.add('opt'); } // the ways to travel all live in one window
+    const go = document.createElement('button'); go.id = 'rgo'; go.dataset.key = 'M'; go.textContent = 'Go somewhere'; go.onclick = () => { Ring.toggle(false); goWindow(); }; side.prepend(go); side.querySelector('#rate').after(st);
+    // Only what you reach for while playing shows at first. Settings, numbers and starting over wait behind Options.
+    const opt = document.createElement('button'), at = q => side.querySelector(q), back = at('#back'), up = at('[data-u]'); opt.id = 'ropt'; for (const b of side.querySelectorAll('#mute,#snd,#rate,#rstats,#extra,[data-r]')) b.classList.add('opt'); if (!g.say) back.classList.add('opt'); opt.onclick = () => fold(!side.classList.contains('all'));
+    side.append(...[...side.children].filter(b => b.dataset.t && !b.classList.contains('opt')), ...(g.say ? [back] : []), opt, ...side.querySelectorAll('.opt')); at('#rstats').after(...(g.say ? [] : [back]), ...(up ? [up] : [])); wrap.append(side); fold(false); put($('back'), g.say ? 'Back to Turf the Planet' : 'All games');
     const x = document.createElement('button'); x.id = 'rclose'; x.innerHTML = 'Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'; x.onclick = () => Ring.toggle(false); S.append(x);
     put($('barb'), 'Update, keep progress'); if (stamp++ === 0) S.addEventListener('click', tap, true); last = performance.now(); requestAnimationFrame(frame);
   },
-  stop() { if (!cur) return; cur = null; document.body.classList.remove('ring'); $('game').classList.remove('open'); $('top').append($('pane'), $('mute'), $('snd'), $('rate')); $('top').prepend($('back')); put($('back'), 'Back'); $('pane').textContent = ''; $('pane').removeAttribute('aria-label'); $('pane').removeAttribute('aria-expanded'); put($('barb'), 'Update now'); },
+  stop() { if (!cur) return; cur = null; for (const k of ['mute', 'snd', 'rate', 'back']) $(k).classList.remove('opt'); document.body.classList.remove('ring'); $('game').classList.remove('open'); $('top').append($('pane'), $('mute'), $('snd'), $('rate')); $('top').prepend($('back')); put($('back'), 'Back'); $('pane').textContent = ''; $('pane').removeAttribute('aria-label'); $('pane').removeAttribute('aria-expanded'); put($('barb'), 'Update now'); },
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
     put($('where'), cur.where?.() || '');
@@ -150,7 +154,7 @@ window.Ring = {
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }
     follow(); $('rfolk').hidden = !s.town || !(s.homes?.length || Object.values(s.towns || {}).some(q => q.homes?.length)); offers(performance.now()); if (open()) { tell(); put($('rstats'), Stats.on ? 'Hide stats' : 'Show stats'); }
   },
-  toggle(v) { if (!cur) return; $('game').classList.toggle('open', v); cur.ptr.down = false; if (open()) { if (document.pointerLockElement) document.exitPointerLock(); this.tick(); } $('pane').setAttribute('aria-expanded', open()); },
+  toggle(v) { if (!cur) return; $('game').classList.toggle('open', v); cur.ptr.down = false; if (open()) { fold(false); if (document.pointerLockElement) document.exitPointerLock(); this.tick(); } $('pane').setAttribute('aria-expanded', open()); },
 };
 // Clicking past the list, or using a tool, puts it away.
 function tap(e) { if (!cur) return; const b = e.target.closest('button'); if (!b) { if (!e.target.closest('#rlist,#rside,#rhead')) Ring.toggle(false); } else if (b.dataset.t) setTimeout(() => Ring.toggle(false)); }
