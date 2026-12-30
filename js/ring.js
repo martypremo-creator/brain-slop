@@ -16,9 +16,12 @@ const ART = {
   cut: '<path class="l" d="M7 9l10 17M4.500 8.500h7M13 15l-2 5"/><path d="M15 25h18l5 6v6H13z"/><path d="M20 18h10v7H20z"/><circle cx="18" cy="37.500" r="5"/><circle cx="35" cy="38.500" r="4"/><path class="l" d="M22 20.500h6M18 29h12"/><circle class="y" cx="18" cy="37.500" r="1.500"/><circle class="y" cx="35" cy="38.500" r="1.200"/>',
   roll: `<path class="g" d="M15 13h27v22H15z"/><path class="g" d="${blades(18, 42, 13, 11, 5)}"/><ellipse cx="15" cy="24" rx="8.500" ry="11"/><path class="l" d="M15 17.500c4.500 0 5 11 .5 11.800-3.500 0-4-7.800-.6-8 2 0 2 4.500.4 4.700M27 13v22M35 13v22"/>`,
   gear: '<circle cx="15" cy="32" r="9"/><circle class="y" cx="15" cy="32" r="3"/><circle cx="37" cy="36" r="5"/><path d="M22 32V20h5l3 7h11v7h-1.500M12 22h10"/><path class="l" d="M36 27v-8M22 14l5 2M14 22v-5h6"/><path class="g" d="M4 43h40v1.500H4z"/>',
+  run: `<path d="M17 6h14l9 37H8z"/><path class="g" d="M21.500 6h5l3 37h-11z"/><path class="g" d="${blades(18, 30, 43, 9, 5)}"/><path class="l" d="M14 20l-1 5M12 31l-1 6M34 20l1 5M36 31l1 6"/>`,
+  tag: '<circle cx="17" cy="12" r="5.500"/><path d="M9 34c0-9 2-14 8-14s8 5 8 14z"/><circle cx="34" cy="20" r="4.500"/><path d="M27.500 38c0-7 1.500-11.500 6.500-11.500S40.500 31 40.500 38z"/><path class="g" d="M4 38h40v4H4z"/><path class="l" d="M13 42v-6M20 42v-6"/>',
+  jump: '<path d="M24 5c-7 0-12 5-12 11.500C12 25 24 38 24 38s12-13 12-21.500C36 10 31 5 24 5z"/><circle class="y" cx="24" cy="16.500" r="4.500"/><path class="l" d="M12 40c3 3.500 21 3.500 24 0"/>',
   other: `<path d="M8 30h32v8H8z"/><path class="g" d="${blades(9, 39, 30, 16, 14)}"/>`, // anything new, until it has a drawing
 };
-const PEOPLE = ['kid', 'gang', 'yard', 'cut'];
+const PEOPLE = ['kid', 'gang', 'yard', 'cut', 'run', 'tag'];
 // What each one does for you, short enough to read at a glance. A new item can bring its own `what`; otherwise its own description is used.
 const WHAT = { hands: 'Lay each square faster', stack: 'Carry more sod at once', grow: 'New sod faster, out on bare ground', arms: 'Reach farther without walking', boots: 'Walk and jog faster', roll: 'Each piece covers more ground', kid: 'Lays grass around this spot', gang: 'Four people rolling out grass, block by block', yard: 'Does yards first, to light up houses', cut: 'One person with a machine, a block at a time', gear: 'Crews lay wider strips, and faster' };
 const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#rcoin)"/><circle cx="12" cy="12" r="8.300" fill="none" stroke="#8c5215" stroke-opacity=".6" stroke-width=".7"/><path d="M12 17.500V11M12 13C8 13 7 10.500 7 8c3.500 0 5 1.800 5 5zM12 11.500c0-3 1.500-4.700 4.800-4.700 0 2.700-1.300 4.700-4.800 4.700z" fill="#8c5215" stroke="#8c5215" stroke-width=".8"/></svg>';
@@ -72,7 +75,7 @@ function offers(now) {
   if (more > 0) { const b = document.createElement('button'); b.dataset.more = 1; b.className = 'more'; put(b, `${more} more ready`); $('rready').append(b); }
 }
 // Everyone you have hired, in this town and the others. Neighbors working close together share a line.
-const KIND = { gang: ['Crew of four'], cut: ['Sod cutter', 'sod cutters'], yard: ['Yard pro', 'yard pros'], '': ['Neighbor', 'neighbors'] };
+const KIND = { gang: ['Crew of four'], cut: ['Sod cutter', 'sod cutters'], yard: ['Yard pro', 'yard pros'], run: ['Road roller', 'road rollers'], tag: ['Tagalong', 'tagalongs'], '': ['Neighbor', 'neighbors'] };
 const spotOf = (h, o) => o ? [o.x, o.z] : h[5] || [h[0], h[1]];
 function far(dx, dz) { const d = Math.hypot(dx, dz), w = WAYS[((Math.round(Math.atan2(dx, -dz) / Math.PI * 4) % 8) + 8) % 8]; return d < 60 ? 'right here' : d < 2000 ? `${num(Math.round(d / 10) * 10)} ft ${w}` : `${(d / 5280).toFixed(1)} miles ${w}`; }
 function people() {
