@@ -16,10 +16,79 @@ let air = null; const blow = secs => { const a = Sfx.ac, L = a.sampleRate * secs
 const wind = level => { const a = Sfx.ac; if (!Sfx.on || document.hidden) level = 0; if (!air) { if (!level || !a || a.state !== 'running') return; const f = a.createBiquadFilter(), g = a.createGain(), l = [blow(23), blow(31)]; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; l.forEach((n, i) => { n.connect(f); n.start(0, i * 11); }); f.connect(g).connect(a.destination); air = { l, g, at: 0 }; } if (Math.abs(air.at - level) < .004) return; air.g.gain.setTargetAtTime(level, a.currentTime, level > air.at ? 3 : 1.4); air.at = level; };
 const calmAir = () => { if (!air) return; const q = air; air = null; try { q.g.gain.setTargetAtTime(0, Sfx.ac.currentTime, .2); q.l.forEach(n => n.stop(Sfx.ac.currentTime + 1.5)); } catch {} }; document.addEventListener('visibilitychange', () => { if (document.hidden && air) wind(0); });
 
+// What there is to come across. Every few streets something has been left out in the open, always at the same spot in the same town. Lay grass all the way around one and its light comes up slowly, and stays, and can be seen from high above. Once there is a real lawn, deer come to it. They never let you get close.
+// The Earth is dark in this game. The only lights on it are the towns where you have laid grass, a little brighter the more there is.
+const CELL = 380, LAMP = ['#241d18', '#ffcf86'];
+function scenes(w) {
+  const { s } = w, spots = new Map(), herd = []; let T3 = null, all = null, kit = null, tex = null, pix = null, glowT = null, last = s.t, lookT = 0, herdT = 0, wind = 0, chartT = 0, seen = -1;
+  const town = () => key(w.T()), lit = () => (s.hearth ||= {})[town()] ||= [], mats = {}, col = c => mats[c] ||= new T3.MeshLambertMaterial({ color: c });
+  const soft = () => { if (glowT) return glowT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,196,120,1)'); g.addColorStop(.35, 'rgba(255,170,90,.35)'); g.addColorStop(1, 'rgba(255,150,70,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return glowT = new T3.CanvasTexture(c); };
+  const still = o => o.traverse(m => { m.frustumCulled = false; });
+  function make(q) {
+    const g = q.g = new T3.Group(), R = i => mixed(q.k * 7 + i, 91), box = (a, b, c, k, x, y, z, p = g) => kit.box(p, a, b, c, col(k), x, y, z), tube = (r0, r1, h, k, x, y, z) => { const m = new T3.Mesh(new T3.CylinderGeometry(r0, r1, h, 14), col(k)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    q.chairs = []; const chair = (x, z, a) => { const c = kit.seat(g, x, z, a); q.chairs.push(c); return c; }, bulb = (m, x, y, z, r = 8) => { q.bulb = m; m.position.set(x, y, z); g.add(m); const h = q.halo = new T3.Mesh(new T3.PlaneGeometry(2, 2), new T3.MeshBasicMaterial({ map: soft(), transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false, opacity: 0 })); h.rotation.x = -Math.PI / 2; h.position.set(x, .35, z); q.r = r; g.add(h); }, shine = () => new T3.MeshBasicMaterial({ color: LAMP[0], fog: false });
+    const lamp = (x, z, h = 5.4) => { tube(.55, .65, .14, '#4a443e', x, .07, z); tube(.06, .06, h, '#6d6458', x, h / 2, z); bulb(new T3.Mesh(new T3.CylinderGeometry(.45, .85, 1.1, 18, 1, true), Object.assign(shine(), { side: T3.DoubleSide })), x, h + .2, z); };
+    if (q.t === 0) { box(4.6, .2, 3, '#6b5644', 0, 2.5, 0); for (const a of [-2, 2]) for (const b of [-1.2, 1.2]) box(.2, 2.4, .2, '#5a4838', a, 1.2, b); chair(-3.4, 0, Math.PI / 2); chair(4.6, 1.2, -2.2); for (const a of [-1.4, 1.4]) { tube(.42, .36, .06, '#cfcabd', a, 2.63, 0); tube(.13, .1, .4, '#b9c4c6', a, 2.8, .7); } lamp(0, -3); }
+    else if (q.t === 1) { for (let i = 0; i < 9; i++) if (i !== 4) { const a = i * .6981; chair(Math.sin(a) * 7, Math.cos(a) * 7, a + Math.PI); } lamp(0, 0, 6.4); }
+    else if (q.t === 2) { box(5, .7, 7.2, '#54483d', 0, .9, 0); box(4.8, .8, 6.9, '#b8b2a4', 0, 1.6, 0); box(4.9, .3, 4.4, '#7d8478', 0, 2.05, 1.2); box(3.4, .4, 1.3, '#d2cdbf', 0, 2.2, -2.5).rotation.x = .12; box(5, 3.4, .25, '#54483d', 0, 1.9, -3.7); box(1.5, 2.1, 1.5, '#5d4f42', 3.8, 1.05, -2.8); tube(.2, .3, .7, '#8c8377', 3.8, 2.45, -2.8); bulb(new T3.Mesh(new T3.CylinderGeometry(.3, .6, .75, 18, 1, true), Object.assign(shine(), { side: T3.DoubleSide })), 3.8, 3.1, -2.8); }
+    else if (q.t === 3) { box(4, 2.6, 3.2, '#a9a497', 0, 1.3, 0); const r = new T3.Mesh(new T3.CylinderGeometry(0, 2.9, 1.9, 4, 1), col('#4d4642')); r.position.y = 3.5; r.rotation.y = Math.PI / 4; r.castShadow = true; g.add(r); box(.7, 1.4, .1, '#5a3f34', .9, .7, 1.62); box(.5, 1.1, .5, '#6b5f57', -1, 4, -.4); bulb(new T3.Mesh(new T3.BoxGeometry(.9, .8, .1), shine()), -.8, 1.5, 1.63, 5); q.halo.position.z = 3; }
+    else if (q.t === 4) { const h = 46 + R(1) * 30; for (const e of [-.9, .9]) box(.22, h, .22, '#7a6a58', e, h / 2, 0); for (let i = 0; i < h / 1.4 - 1; i++) box(1.7, .13, .13, '#857562', 0, 1.2 + i * 1.4, 0); bulb(new T3.Mesh(new T3.SphereGeometry(.5, 14, 10), shine()), 0, h + .6, 0, 9); }
+    else { for (const e of [-2.4, 2.4]) box(.35, 7, .35, '#ada697', e, 3.5, 0); box(5.1, .35, .35, '#ada697', 0, 7, 0); box(5.4, .3, .9, '#ada697', 0, 2.1, 0); box(.14, 4.7, .16, '#ada697', 0, 4.6, 0); box(4.6, .14, .16, '#ada697', 0, 4.6, 0); bulb(new T3.Mesh(new T3.PlaneGeometry(4.5, 4.7), Object.assign(shine(), { side: T3.DoubleSide })), 0, 4.6, -.06, 8); chair(0, 5, Math.PI); }
+    g.position.set(q.x, 0, q.z); g.rotation.y = q.a; still(g); all.add(g); show(q);
+  }
+  // `v` runs from dark to lit over about eight seconds.
+  function show(q) { const e = q.v * q.v * (3 - 2 * q.v), d = clamp(w.dist() / 260, 1, 14); q.bulb.material.color.set(LAMP[0]).lerp(shade ||= new T3.Color(LAMP[1]), e); q.halo.material.opacity = e * .8; q.halo.scale.setScalar(q.r * d); q.halo.visible = e > .002; } let shade = null;
+  const drop = q => { if (!q.g) return; q.g.traverse(m => m.geometry?.dispose()); all?.remove(q.g); q.g = null; };
+  function find(m) {
+    const I = Math.floor(s.x / CELL), J = Math.floor(s.z / CELL); for (let a = I - 2; a <= I + 2; a++) for (let b = J - 2; b <= J + 2; b++) { const k = a + ',' + b; if (spots.has(k)) continue; if (mixed(a * 31 + 7, b * 17 + 3) < .3) { spots.set(k, null); continue; }
+      const X = Math.floor((a + .2 + .6 * mixed(a, b * 3 + 1)) * CELL), Z = Math.floor((b + .2 + .6 * mixed(a * 5 + 2, b)) * CELL); if (![[0, 0], [70, 70], [70, -70], [-70, 70], [-70, -70]].every(([u, v]) => m.known(X + u, Z + v))) continue;
+      const ok = (x, z) => { for (let i = -9; i <= 9; i += 1.5) for (let j = -9; j <= 9; j += 1.5) { const e = Math.floor(x + i), f = Math.floor(z + j), c = m.cover(e, f); if (m.cell(e, f) || c === 7 || c === 4) return false; } return true; }; let at = null; for (let q = 0; q < 14 && !at; q++) for (let n = 0; n < Math.max(1, q * 5); n++) { const t = n / Math.max(1, q * 5) * 6.2832, x = X + Math.round(Math.cos(t) * q * 5), z = Z + Math.round(Math.sin(t) * q * 5); if (ok(x, z)) { at = [x, z]; break; } }
+      const n = Math.imul(a, 7349) + b; spots.set(k, at && { id: k, k: n, x: at[0] + .5, z: at[1] + .5, a: mixed(n, 5) * 6.2832, t: mixed(n, 11) * 6 | 0, v: lit().includes(k) ? 1 : 0, on: lit().includes(k), turnAt: 0 }); return; }
+  }
+  // A deer, about four feet at the back, in the colors of dead grass.
+  function deer(i) {
+    const g = new T3.Group(), c = ['#7b6a58', '#6f6153', '#85745f'][i % 3], P = (r, h, x, y, z, rx = 0, k = c, p = g) => { const m = new T3.Mesh(new T3.CapsuleGeometry(r, h, 5, 12), col(k)); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; p.add(m); return m; };
+    P(.66, 2.1, 0, 3.15, 0, Math.PI / 2); P(.7, .5, 0, 3.2, .95, Math.PI / 2); P(.16, .3, 0, 3.4, -1.85, .5, '#c9c0ae'); const legs = [[-.36, 1.15], [.36, 1.15], [-.36, -1.2], [.36, -1.2]].map(([x, z]) => { const l = new T3.Group(); l.position.set(x, 2.9, z); g.add(l); P(.2, .8, 0, -.6, 0, 0, c, l); P(.1, 1.5, 0, -1.95, 0, 0, '#5b4d40', l); return l; });
+    const neck = new T3.Group(); neck.position.set(0, 3.5, 1.45); g.add(neck); P(.33, 1.35, 0, .85, 0, 0, c, neck); const head = new T3.Group(); head.position.set(0, 1.85, 0); neck.add(head); P(.27, .45, 0, 0, .3, Math.PI / 2, c, head); P(.15, .4, 0, -.08, .8, Math.PI / 2, '#4d4238', head); for (const e of [-1, 1]) { const q = P(.1, .4, e * .34, .3, 0, 0, c, head); q.rotation.z = -e * .9; q.scale.z = .5; }
+    if (i % 4 === 1) for (const e of [-1, 1]) { P(.05, 1.3, e * .4, .95, -.1, 0, '#a89a82', head).rotation.z = -e * .35; P(.04, .7, e * .75, 1.3, .2, .7, '#a89a82', head); P(.04, .6, e * .5, 1, .3, 1, '#a89a82', head); }
+    g.scale.setScalar(.88 + mixed(i, 3) * .24); still(g); return { g, legs, neck, head, up: 0, t: i * 1.7 };
+  }
+  function graze(dt, back, look) {
+    const want = s.laid < 1500 ? 0 : Math.min(9, 2 + Math.floor(Math.log2(s.laid / 1500) * .8)); if (!w.plan()?.map) return;
+    if ((herdT -= dt) < 0) { herdT = 2; for (let i = herd.length - 1; i >= 0; i--) { const d = herd[i], x = d.x - s.x, z = d.z - s.z; if (Math.hypot(x, z) > 620 && back(x, z, .5)) { all.remove(d.o.g); d.o.g.traverse(m => m.geometry?.dispose()); herd.splice(i, 1); } }
+      // They are only ever there already, never seen to arrive. The first picks a place and the rest stay near it.
+      if (herd.length < want) for (let n = 0; n < 30; n++) { const lead = herd[0], a = Math.random() * 6.2832, r = lead ? 12 + Math.random() * 34 : 130 + Math.random() * 230, x = (lead ? lead.x : s.x) + Math.cos(a) * r, z = (lead ? lead.z : s.z) + Math.sin(a) * r, D = Math.hypot(x - s.x, z - s.z); if (D < 110 || !w.grass(x, z) || !back(x - s.x, z - s.z, .15) || herd.some(o => Math.hypot(o.x - x, o.z - z) < 7) || ![[3, 0], [-3, 0], [0, 3], [0, -3]].every(([u, v]) => w.free(x + u, z + v))) continue; const o = deer(herd.length ? herd.n = (herd.n || 0) + 1 : herd.n = 0); all.add(o.g); herd.push({ o, x, z, a: Math.random() * 6.28, to: null, up: 0, rest: 5 + Math.random() * 20 }); break; } }
+    const close = Math.min(999, ...herd.map(d => Math.hypot(d.x - s.x, d.z - s.z)));
+    for (const d of herd) { const o = d.o, away = Math.atan2(d.x - s.x, d.z - s.z), wary = close < 120 || !!look, flee = close < 85; let sp = 0, face = d.a; d.rest -= dt;
+      if (flee) { sp = close < 45 ? 15 : 6; face = away; d.to = null; } else if (wary) face = look ? Math.atan2(look[0] - d.x, look[1] - d.z) : away + Math.PI; else if (d.to) { const x = d.to[0] - d.x, z = d.to[1] - d.z; if (Math.hypot(x, z) < 1.5) { d.to = null; d.rest = 9 + Math.random() * 30; } else { sp = 2.4; face = Math.atan2(x, z); } } else if (d.rest < 0) { const x = d.x + (Math.random() - .5) * 40, z = d.z + (Math.random() - .5) * 40; d.rest = 3; if (w.grass(x, z)) d.to = [x, z]; }
+      let e = Math.atan2(Math.sin(face - d.a), Math.cos(face - d.a)); d.a += clamp(e, -1.5 * dt, 1.5 * dt); d.sp = (d.sp || 0) + clamp(sp - (d.sp || 0), -9 * dt, 9 * dt); if (d.sp > .05) { let went = false; for (const t of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const x = d.x + Math.sin(d.a + t) * d.sp * dt, z = d.z + Math.cos(d.a + t) * d.sp * dt; if (w.free(x + Math.sin(d.a + t) * 3, z + Math.cos(d.a + t) * 3) && w.free(x, z)) { d.x = x; d.z = z; d.a += clamp(t, -2 * dt, 2 * dt); went = true; break; } } if (!went) { d.to = null; d.sp = 0; } }
+      const up = wary || d.sp > .5 ? 1 : 0; d.up += clamp(up - d.up, -dt / 1.6, dt / .8); o.t += dt * (d.sp || 0) * .95; const k = d.up * d.up * (3 - 2 * d.up); o.neck.rotation.x = 2.05 - 1.55 * k + (k < .1 && !calm.matches ? Math.sin(s.t * 1.1 + o.t) * .05 : 0); o.head.rotation.x = .1 - .55 * k + (1 - k) * -.5; const st = Math.min(.55, d.sp * .13); o.legs.forEach((l, i) => { l.rotation.x = Math.sin(o.t + [0, 3.14, 3.14, 0][i]) * st; }); o.g.position.set(d.x, 0, d.z); o.g.rotation.y = d.a; }
+  }
+  const own = {
+    sway: () => calm.matches ? 0 : wind,
+    // Which towns are lit from space: a dark Earth, and one soft light for each of yours.
+    chart(t3) { if (t3 && !tex) { T3 = t3; pix = new Uint8Array(2048 * 1024); tex = new T3.DataTexture(pix, 2048, 1024, T3.RedFormat); tex.minFilter = tex.magFilter = T3.LinearFilter; tex.wrapS = T3.RepeatWrapping; } if (!tex) return null; pix.fill(0); const put = (k, laid) => { const [la, lo] = k.split(',').map(Number), r = clamp(1 + Math.log10(Math.max(1, laid)) * .45, 1, 4), x0 = (lo / 360 + .5) * 2048 - .5, y0 = (la / 180 + .5) * 1024 - .5; for (let y = Math.floor(y0 - r); y <= y0 + r + 1; y++) for (let x = Math.floor(x0 - r); x <= x0 + r + 1; x++) { if (y < 0 || y > 1023) continue; const v = 340 * Math.max(0, 1 - Math.hypot(x - x0, y - y0) / (r + .5)) ** 1.4, i = y * 2048 + (x + 2048) % 2048; if (v > pix[i]) pix[i] = Math.min(255, v); } }; for (const [k, q] of Object.entries(s.towns || {})) if (q.laid > 1) put(k, q.laid); if (s.town && s.laid > 1) put(s.town.join(), s.laid); tex.needsUpdate = true; seen = s.laid; return tex; },
+    dress(t3, things, k) { T3 = t3; all = things; kit = k; for (const q of spots.values()) if (q) q.g = null; for (const d of herd) { d.o = deer(herd.indexOf(d)); all.add(d.o.g); } },
+    moved() { spots.clear(); herd.length = 0; last = s.t; chartT = 0; seen = -1; },
+    frame(back, look) {
+      const dt = clamp(s.t - last, 0, .1), m = w.plan()?.map; last = s.t; if (!all) return; wind = (wind + dt * .035) % 4096; if ((chartT -= dt) <= 0) { chartT = 30; if (seen !== s.laid) this.chart(); } const inside = w.inside(); for (const d of herd) d.o.g.visible = !inside; if (inside) return;
+      if (m && (lookT -= dt) <= 0) { lookT = .25; find(m); for (const [k, q] of spots) { if (!q) continue; const x = q.x - s.x, z = q.z - s.z, d = Math.hypot(x, z); if (d > 1500) { drop(q); spots.delete(k); continue; } if (!q.g && kit && (d > 260 || back(x, z) || q.old)) { make(q); q.old = true; }
+          if (q.g && !q.on && d < 60) { let n = 0; for (let i = 0; i < 24; i++) { const a = i * .2618; if (w.grass(q.x + Math.cos(a) * 9.5, q.z + Math.sin(a) * 9.5)) n++; } if (n > 17) { q.on = true; lit().push(k); [57, 64, 69].forEach((p, i) => setTimeout(() => { if (!document.hidden && ghost) Sfx.blip(110 * 2 ** ((p - 45) / 12), 1.6, 'sine', .035, 0); }, 1200 + i * 1500)); } }
+          // Someone has been moving the chairs.
+          if (q.g && q.chairs.length && d > 28 && d < 240 && s.t > q.turnAt && back(x, z)) { if (q.turnAt) for (const c of q.on ? q.chairs : [q.chairs[s.t % q.chairs.length | 0]]) { const lx = z * Math.sin(q.a) - x * Math.cos(q.a), lz = -x * Math.sin(q.a) - z * Math.cos(q.a); c.rotation.y = Math.atan2(lx - c.position.x, lz - c.position.z); } q.turnAt = s.t + 100 + Math.random() * 160; } } }
+      for (const q of spots.values()) if (q?.g) { if (q.on && q.v < 1) q.v = Math.min(1, q.v + dt / 8); show(q); }
+      graze(dt, back, look);
+    },
+    peek: () => ({ spots, herd, chart: () => pix, frame: (back = () => true, look) => own.frame(back, look) }),
+  };
+  return own;
+}
+
 // One of these per game. `w` is what js/walk.js lends it.
 let ghost = null; const chime = Sfx.tune;
 function haunt(w) {
   const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, moving2 = false, gusts = Math.random() * 99;
+  const own = scenes(w);
   const box = b => Math.hypot(Math.max(b.box[0] - s.x, 0, s.x - b.box[2]), Math.max(b.box[1] - s.z, 0, s.z - b.box[3])), soon = () => { lureAt = s.t + 240 + Math.random() * 300; gnomeAt = s.t + 120 + Math.random() * 200; chairAt = s.t + 240 + Math.random() * 120; }; soon();
   const pane = document.createElement('div'); pane.id = 'veil'; $('stage')?.append(pane);
   // The things nobody explains stand around the spot where you first came to this town, not around its middle, which can be miles off. They wait until the streets there are known, and nothing stands where it can't be walked to.
@@ -42,7 +111,8 @@ function haunt(w) {
     clock() { const T = w.T(); return T ? dusk(T.la, T.lo) + Math.min(1, (s.t - came) / 5400) * 18e5 : null; }, // it gets a little later the longer you stay, never all the way to black
     level: (b, v) => out.has(b.uid) ? 0 : lure?.uid === b.uid ? Math.max(v, .6) : v,
     glow: b => shine.get(b.uid) ?? 1, busy: () => moving2, dark: () => veil > .98,
-    moved() { out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
+    chart: own.chart, dress: own.dress, sway: own.sway,
+    moved() { own.moved(); out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
     step(dt, moving) {
       const inside = w.inside(), p = w.plan(), door = p && (inside ? p.out || [.5, .5] : w.ajar() ? w.doorAt() : null);
       // Going through is a slow fade to dark and back, never a cut.
@@ -63,7 +133,7 @@ function haunt(w) {
     },
     // Things only ever move while you are looking somewhere else.
     frame(fw, gnomes, things) {
-      const p = w.plan(), chair = things.getObjectByName('chair'), l0 = Math.hypot(fw[0], fw[2]) || 1, back = (x, z, c = .1) => (x * fw[0] + z * fw[2]) / l0 / (Math.hypot(x, z) || 1) < c; if (w.inside()) return;
+      const p = w.plan(), chair = things.getObjectByName('chair'), l0 = Math.hypot(fw[0], fw[2]) || 1, back = (x, z, c = .1) => (x * fw[0] + z * fw[2]) / l0 / (Math.hypot(x, z) || 1) < c; own.frame(back, gazeT > 0 ? gazeTo : null); if (w.inside()) return;
       if (chair) { chair.visible = !p.map || !!p.sat; if (p.map && p.set && !p.sat && (this.n = (this.n || 0) + 1) % 40 === 0) sit(p, p.map, chair, back); }
       if (s.t > gnomeAt) { const g = gnomes[Math.random() * gnomes.length | 0]?.q.position, a = Math.atan2(fw[0], fw[2]) + 3.14 + (Math.random() - .5) * 1.4, d = 26 + Math.random() * 26, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; if (g && Math.hypot(g.x - s.x, g.z - s.z) > 60 && back(g.x - s.x, g.z - s.z, .2) && w.free(x, z)) { g.x = x; g.z = z; gnomeAt = s.t + 180 + Math.random() * 300; } }
       if (chair?.visible && s.t > chairAt) { const x = p.chair[0] - s.x, z = p.chair[1] - s.z, d = Math.hypot(x, z); if (back(x, z)) { const to = d > 1500 ? 1100 : Math.max(420, d * .94); if (d > 420) p.chair = [s.x + x / d * to, s.z + z / d * to, 0]; p.chair[2] = Math.atan2(s.x - p.chair[0], s.z - p.chair[1]); settle(p, chair); chairAt = s.t + 200 + Math.random() * 200; } }
@@ -71,7 +141,7 @@ function haunt(w) {
     // Now and then they all stop, and look the same way.
     gaze: () => gazeT > 0 ? gazeTo : null,
     stop() { calmAir(); pane.remove(); if (ghost === H) { ghost = null; Sfx.tune = chime; document.body.classList.remove('still'); } },
-    peek: () => ({ out, lure, left, veil, soon() { lureAt = gnomeAt = chairAt = gazeAt = 0; } }),
+    peek: () => ({ own: own.peek(), out, lure, left, veil, soon() { lureAt = gnomeAt = chairAt = gazeAt = 0; } }),
   };
   ghost = H; Sfx.tune = ns => chime.call(Sfx, ns.slice(0, 3).map(n => n / 4)); return H;
 }
@@ -110,7 +180,8 @@ function bring(old) {
   const mine = towns(old), theirs = towns(v), o = old?.s || {}, s = { ...o, from: 2, crew: 1, t: o.t || 0, lv: {} }; for (const q of KEEP) if (m[q] !== undefined && s[q] === undefined) s[q] = m[q]; s.total = o.from ? Math.max(m.total || 0, o.total || 0) : (m.total || 0) + (o.total || 0); s.done = [...(m.done || []), ...(o.done || []).filter(q => !m.done?.some(d => d[0] === q[0] && d[1] === q[1]))]; for (const q of new Set([...Object.keys(m.lv || {}), ...Object.keys(o.lv || {})])) { const a = m.lv?.[q] || 0, b = o.lv?.[q] || 0, n = HIRES.includes(q) ? a + b : Math.max(a, b); if (n) s.lv[q] = n; } s.coins = Math.max(m.coins || 0, o.coins || 0); s.more = { ...o.more, ...m.more }; s.towns = {};
   for (const q of HERE) delete s[q];
   for (const q of new Set([...Object.keys(theirs), ...Object.keys(mine)])) { const a = theirs[q], r = both(a && { ...a, found: [], got: [] }, mine[q]); s.towns[q] = { ...r, found: mine[q]?.found || [], got: mine[q]?.got || [], homes: [...(a?.homes || []), ...(mine[q]?.homes || [])], owe: (o.from ? 0 : a?.owe || 0) + (mine[q]?.owe || 0) }; if (!s.towns[q].name) s.towns[q].name = s.more[q]?.[0] || ''; }
-  return { at: o.town || m.town, sv: { s } }; }
+  // You stay where you are, unless nobody works there and someone does in the town you came from.
+  const crew = q => s.towns[q]?.homes?.length; return { at: o.town && (crew(o.town.join()) || !crew(k)) ? o.town : m.town, sv: { s } }; }
 // Said more quietly here: what you earned, and no cheering.
 const plain = t => /home\.|flowers|porch|woke|buildings lit|light is on|light on the block/i.test(t) ? t.match(/\+\S+$/)?.[0] || '' : /^That's |, as it really is$|is green again$/.test(t) ? '' : t;
 GAMES.still = { title: 'Still Nobody Home', accent: '#8a9a78', ring: true, under: 'walk', poster() {},
@@ -119,7 +190,7 @@ GAMES.still = { title: 'Still Nobody Home', accent: '#8a9a78', ring: true, under
     const main = !g.s.crew && !!localStorage.getItem('slop.walk'); const over = () => { const v = g.save(), f = bring(v); return f && { now: JSON.stringify({ ...f.sv, at: f.at }), first: JSON.stringify(v) }; }, no = () => { tool[0] = 'Bring your lawn over: not enough room in this browser'; api.toast(FULL, 9000); };
     const tool = ['Bring your lawn over', () => { const f = over(); if (!f) return api.toast('There is nothing to bring yet.'); if (!room(f.now, f.first)) return no(); tool[0] = 'Bring your lawn over'; api.ask('Bring your lawn over?', 'Every town, all the grass and everyone who works for you in Turf the Planet come into this game. What you have here stays, and Turf the Planet does not change.', 'Not now', 'Bring it', () => {
       const f = over(); if (!f || !room(f.now, f.first) || !swap(f.now, f.first)) return no(); g.nosave = true; SLOP.open('still'); }); }, () => main && !g.s.crew && !!g.s.town && !g.peek().inside]; g.tools.push(tool);
-    document.body.classList.add('still'); g.haunt = H; g.say = say; g.tools[6][2] = () => false;
+    document.body.classList.add('still'); g.haunt = H; g.say = say; if (g.s.town && !g.s.homes?.length && Object.values(g.s.towns || {}).some(q => q.homes?.length)) api.toast('The people who work for you are all in other towns. People, at the top, takes you to them.', 9000); g.tools[6][2] = () => false;
     g.more = () => more().map(t => t.replace(/, [\d,]+ with flowers.*/, '')); g.dispose = () => { dispose(); H.stop(); }; return g; } };
 
 // A row of houses at the foot of Turf the Planet's list. Nothing says what it is for. Put every light out and you are there; leave one on and they all come back after a while.
@@ -136,5 +207,6 @@ body.still.ring{--cream:#e4e0d6;--gold:#b9b6a4;--dusk:12,11,18}.still :is(#pane 
 </style>`);
 // Dust on everything they wear.
 const dusty = {}, ash = c => typeof c !== 'string' ? c : dusty[c] ??= (() => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = v[0] * .3 + v[1] * .59 + v[2] * .11; return '#' + v.map((q, i) => Math.round((q * .22 + m * .78) * [.86, .84, .8][i] + 14).toString(16).padStart(2, '0')).join(''); })();
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
 window.Still = { haunt, dusk, row, both, ash };
 }
