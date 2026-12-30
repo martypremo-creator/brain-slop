@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.50
+
+- Moving progress between games checks first that both can still save, and says so if they can't. Turf the Planet looks and plays the same.
+
 ## 0.0.49
 
 - Tagalongs run between towns in a straight line at 25 miles an hour, from wherever they are, and leave real grass along the way. They never teleport.

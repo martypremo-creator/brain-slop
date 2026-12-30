@@ -109,7 +109,7 @@ Belém Tower|38.6916|-9.2160|2|torre de bel
 Plaza Mayor|40.4155|-3.7074|3|plaza mayor
 Alhambra|37.1761|-3.5881|3|^alhambra$|palacio.*carlos v|nazar
 # Neighborhoods: a ~ in front of the pattern looks among the map's neighborhoods instead of its buildings.
-French Quarter|29.9584|-90.0644|3|~^(french quarter|vieux carr)
+French Quarter|29.9584|-90.0644|3@29.9569,-90.0624|~^(french quarter|vieux carr)
 Garden District|29.9290|-90.0850|2|~^garden district$
 Bourbon Street|29.9590|-90.0654|1|*
 St. Louis Cathedral|29.9580|-90.0637|2|(st\.?|saint) louis cathedral|cathedral.basilica of saint louis
