@@ -2,8 +2,6 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next
-
 ## 0.0.57
 
 - The pit on I-25: one height tile loading could wipe heights another was using. Fixed for every town. test/maps.js pit.
