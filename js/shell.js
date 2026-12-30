@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.48';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.53';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -38,11 +38,11 @@ const api = {
   toast(t, hold) { const now = performance.now(); if (!hold && now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; if (hold) p.className = 'hold'; $('toasts').append(p); while ($('toasts').children.length > 2) ($('toasts').querySelector(':not(.hold)') || $('toasts').firstChild).remove(); setTimeout(() => p.remove(), hold || 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
-  pick(t, items, find, say = {}) { const SORTS = [['Most done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];
-    // Your last few towns, one line each. All of them, with the ways to sort, only when asked.
-    let all = false; const board = list => { const few = list.length > 6 && !all, n = few || list.length < 7 ? 1 : Math.min(3, load('sort') ?? 1); $('ts').hidden = few || list.length < 7;
-      $('ts').replaceChildren(...SORTS.map(([nm], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; b.setAttribute('aria-pressed', k === n); b.onclick = () => { store('sort', k); board(list); }; return b; }));
-      const r = [...list].sort(SORTS[n][1]); show((few ? r.slice(0, 5) : r).map(q => [q.name, q.here ? 'You are here' : q.group.split(',')[0] + (q.crew ? `, ${q.crew} working` : ''), q.go, q.laid.toLocaleString('en-US') + ' sq ft']));
+  pick(t, items, find, say = {}) { const SORTS = [['Most grass', (a, b) => b.laid - a.laid], ['% done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];
+    // Your towns from most grass to least, with that number beside each. The first few, then all of them with other ways to sort when asked.
+    let all = false; const board = list => { const few = list.length > 6 && !all, n = few || list.length < 7 ? 0 : Math.min(4, load('order') ?? 0), done = q => { const p = q.area ? q.laid / q.area * 100 : 0; return p ? `, ${p >= 1 ? p.toFixed(1) : p.toFixed(Math.min(12, 1 - Math.floor(Math.log10(p))))}% done` : ''; }; $('th').textContent = (say.head || 'Your towns') + (n ? '' : ', most grass first'); $('ts').hidden = few || list.length < 7;
+      $('ts').replaceChildren(...SORTS.map(([nm], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; b.setAttribute('aria-pressed', k === n); b.onclick = () => { store('order', k); board(list); }; return b; }));
+      const r = [...list].sort(SORTS[n][1]); show((few ? r.slice(0, 5) : r).map(q => [q.name, (q.here ? 'You are here' : q.group.split(',')[0]) + done(q) + (q.crew && !q.here ? `, ${q.crew} working` : ''), q.go, q.laid.toLocaleString('en-US') + ' sq ft']));
       if (few) { const b = document.createElement('button'); b.className = 'all'; b.textContent = `See all ${list.length} towns`; b.onclick = () => { all = true; board(list); $('tl').querySelector('button')?.focus(); }; $('tl').append(b); } };
     const show = list => $('tl').replaceChildren(...list.map(([n, note, fn, far]) => { const b = document.createElement('button'), i = document.createElement('small'); b.textContent = n; i.textContent = note; b.append(i); if (far) { const e = document.createElement('em'); e.textContent = far; b.append(e); } b.onclick = () => { $('tw').close(); fn(); }; return b; }));
     $('tq').onkeydown = e => { if (e.key === 'Enter' && $('tq').value.trim().length > 1) { e.preventDefault(); $('tl').querySelector('button')?.click(); } };

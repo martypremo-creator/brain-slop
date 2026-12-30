@@ -241,6 +241,6 @@ GAMES.planet = { title: 'Seed the Planet', blurb: 'The first try at the big one.
     return g;
   } };
 
-window.earthCanvas = () => earthMap();
+window.earthCanvas = () => earthMap(); window.lakeGrid = () => lakes();
 let em; function earthMap() { if (em) return em; em = document.createElement('canvas'); em.width = 1440; em.height = 720; const G = landGrid(), L = lakes(), x = em.getContext('2d'), im = x.createImageData(1440, 720); for (let q = 0; q < G.length; q++) { const id = G[q], v = id * 7919 % 97 / 97, ice = icy(90 - (q / 1440 | 0) / 4, (q % 1440) / 4 - 180); const c = !id || L[q] ? [38, 104, 168] : ice ? [206, 219, 228] : tint(dirOf(90 - (q / 1440 | 0) / 4, (q % 1440) / 4 - 180)).map((m, i) => ([150, 104, 66][i] + v * 8) * m); im.data.set([c[0], c[1], c[2], 255], q * 4); } x.putImageData(im, 0, 0); return em; }
 }
