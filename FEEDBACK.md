@@ -2,11 +2,15 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next
+## 0.0.36
+
+- Puts back work that 0.0.35 left out by mistake, joined with 0.0.35 so both are in. Turf the Planet itself plays the same. Spoilers are kept in the code, not here.
+
+## 0.0.35
 
 - "Yes, half speed, up to 8 hours": crews keep working while the game is closed or its tab is hidden, at about half speed, for up to eight hours at a time. A note says what they laid and earned when you come back. The same hours never count twice, and people in other towns work too.
 - Found while testing: the first time someone opened Nobody Home, it started from a garbled copy of a recent Turf the Planet lawn. It now starts from the real one, or the 1.5 million sq ft nearest the middle if it is bigger. Turf the Planet's own save was never touched, and existing Nobody Home saves are left as they are.
-- Saves of very big lawns are about ten times smaller, so the extra grass always fits in the browser. Old saves open as before, with every square in place.
+- This version can also read a new, much smaller way of saving very big lawns, and only uses it for lawns far bigger than anyone has yet. An old copy of the page, brought back by the browser, now fetches the newest version instead of opening a newer save.
 
 ## 0.0.34
 

@@ -43,7 +43,8 @@ const TONE = [
 function toneAt(a) { let i = 1; while (i < TONE.length - 1 && TONE[i][0] < a) i++; const p = TONE[i - 1], q = TONE[i], t = clamp01((a - p[0]) / (q[0] - p[0])); return [1, 2, 3, 4, 5].map(k => mix3(p[k], q[k], t)); }
 
 // Shared by the ground, the hills and the buildings, so that all of them stand in the same light.
-let kitFor = null; const kit = T3 => kitFor?.T3 === T3 ? kitFor : kitFor = { T3, sd: { value: new T3.Vector3(0, 1, 0) }, ss: { value: new T3.Vector3(0, 1, 0) }, sc: { value: new T3.Vector3(.8, .75, .65) }, am: { value: new T3.Vector3(.5, .53, .6) }, sp: { value: 0 }, snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, hz: { value: new T3.Color(.7, .8, .88) }, cast: { value: null }, castAt: { value: new T3.Vector2() } };
+// none: 1 where nobody is home anywhere (js/still.js), so no window, shop or lamp comes on by itself.
+let kitFor = null; const kit = T3 => kitFor?.T3 === T3 ? kitFor : kitFor = { T3, sd: { value: new T3.Vector3(0, 1, 0) }, ss: { value: new T3.Vector3(0, 1, 0) }, sc: { value: new T3.Vector3(.8, .75, .65) }, am: { value: new T3.Vector3(.5, .53, .6) }, sp: { value: 0 }, snow: { value: 0 }, wet: { value: 0 }, night: { value: 0 }, none: { value: 0 }, hz: { value: new T3.Color(.7, .8, .88) }, cast: { value: null }, castAt: { value: new T3.Vector2() } };
 const LIT = 'uniform vec3 sd,ss,sc,am;uniform float sp,snow,wet,night;';
 
 const FBM = 'float h1(vec2 p){p=mod(p,997.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float cl(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}';

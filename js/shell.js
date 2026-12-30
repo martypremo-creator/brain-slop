@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.34';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.36';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
@@ -44,13 +44,15 @@ async function flush(why) {
   busy = true; try { await db.doc(key).set(doc); } catch {} busy = false;
 }
 
+// A browser can bring back an old copy of the page. It must never open, or write over, what a newer version saved: it fetches the newer page instead, once.
+const behind = k => { try { const v = localStorage.getItem('slop.' + k + '.v'); return v && newer(v, BUILD) ? v : ''; } catch { return ''; } };
 function open(k) {
-  if (cur) close();
+  if (cur) close(); { const v = behind(k); if (v && !hosted && location.protocol !== 'file:' && !location.search.includes('again=')) return location.replace(location.pathname + '?v=' + v + '&again=' + Date.now().toString(36) + '#' + k); }
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
   keep(k); let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
   $('game').style.setProperty('--a', G.accent);
   $('game').classList.toggle('quiet', !!cur.quiet); $('pane').hidden = !cur.quiet; $('game').classList.remove('open'); $('shop').innerHTML = (cur.more ? '<p id="extra"></p>' : '') + (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
-  if (k === 'walk') { Ring.say = api.toast; Ring.pick = api.pick; Ring.start(cur); Stats.start(cur, BUILD); }
+  if (k === 'walk' || G.ring) { Ring.say = cur.say || api.toast; Ring.pick = api.pick; Ring.start(cur); if (k === 'walk') Stats.start(cur, BUILD); }
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
@@ -70,7 +72,7 @@ function journal() {
   cur.ptr.down = false; $('jr').showModal();
 }
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
-const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
+const save = () => { if (cur && !cur.nosave && !behind(id)) store(id, cur.save()); };
 // Saves, then loads the newest build. The new address gets around the browser's cache.
 let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
 let news = '', told = '';
@@ -83,7 +85,7 @@ $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => 
 $('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
 function close() { save(); flush('back to menu'); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
-$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
+$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
