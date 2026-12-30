@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.69.1
+
+- PR 13 joined. Las Vegas at night in Turf the Planet is the same picture as 0.0.69, pixel for pixel. Signs hold steady from frame to frame in both games.
+
 ## 0.0.69
 
 - cfa39bd joined: 86 famous parks by name (js/parks.js). Their latitude and longitude are keys in saves, so entries never move.
