@@ -49,7 +49,7 @@ function townPlan3(T, done) { const p = townPlan2(T, done), m = realPlace(realId
 
 // How a lawn is written down. `text` is the way it was always done: two squares to a letter, repeats counted. `tight` is about ten times smaller, for big lawns: grass or not is guessed from the squares above and to the left, and one letter is kept for each wrong guess, saying where it is.
 const Turf = window.Turf = {
-  many: 6000, // up to this many part-done squares of land, a town is saved the way it always was. Versions before 0.0.35 can't read `z`, so this stays high until no browser could still bring one back
+  many: 8, // up to this many part-done squares of land, a town is saved the way it always was. Versions before 0.0.35 can't read `z`: if one ever opens such a save, `keep` in shell.js brings the full one back
   text(c) { let q = ''; for (let i = 0; i < 1024; i += 2) q += String.fromCharCode(48 + (c[i] === 6 ? 4 : c[i]) * 6 + (c[i + 1] === 6 ? 4 : c[i + 1])); return q.replace(/(.)\1{4,}/g, (m, c) => `${c}{${m.length}}`); },
   swell: q => q.replace(/(.)\{(\d+)\}/g, (m, c, n) => c.repeat(+n)),
   guess(c, i) { const up = i < 32 ? 0 : c[i - 32], le = i & 31 ? c[i - 1] : up, ul = i & 31 && i > 31 ? c[i - 33] : up, q = le + up - ul; return q < 0 ? 0 : q > 1 ? 1 : q; },
@@ -107,6 +107,8 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       if (some.length > Turf.many) { const z = []; for (const q of some) if (q[2].plain ??= q[1].every(v => v < 2)) z.push(q); else o[q[0]] = q[2].text ??= Turf.text(q[1]); z.sort((a, b) => a[0] - b[0]); let was = 0, t = ''; for (const [k, c, n] of z) { const d = k - was; was = k; t += (d < 8192 ? '' : String.fromCharCode(0x5000 + (d >> 13))) + String.fromCharCode(0x2800 + (d & 8191)) + (n.tight ??= Turf.tight(c)); } o.z = t; } else for (const [k, c, n] of some) o[k] = n.text ??= Turf.text(c);
       if (all.length) { all.sort((a, b) => a - b); const r = []; for (let i = 0; i < all.length;) { let n = 1; while (all[i + n] === all[i] + n) n++; r.push(n > 1 ? all[i] + '+' + n : all[i]); i += n; } o.all = r.join(); } return o; };
     const swell = Turf.swell, plain = Turf.plain;
+    // Towns saved the long way are written again the short way, once. Every square is compared, and if a single one differs the town stays as it was.
+    const shrink = o => { let n = 0; for (const k in o || {}) if (k !== 'z' && k !== 'all') n++; if (n <= Turf.many) return o; const P = plain(o), m = new Map(); for (const k in P) { const c = new Uint8Array(1024), q = P[k]; for (let i = 0; i < 512; i++) { const v = q.charCodeAt(i) - 48, x = v / 6 | 0, y = v % 6; c[i * 2] = x === 4 ? REAL : x; c[i * 2 + 1] = y === 4 ? REAL : y; } m.set(+k, c); } const r = pack(m), Q = plain(r), none = '0'.repeat(512); for (const k of new Set([...Object.keys(P), ...Object.keys(Q)])) if ((P[k] || none) !== (Q[k] || none)) return o; return JSON.stringify(r).length < JSON.stringify(o).length ? r : o; };
     const unpack = o => { const at = k => { let c = chunks.get(k); if (!c) chunks.set(k, c = new Uint8Array(1024)); packed.delete(c); stale.add(k); return c; }; for (const [k, q0] of Object.entries(o || {})) { if (k === 'z') { Turf.loose(q0, (n, i) => { at(n)[i] = GRASS; }); continue; } if (k === 'all') { for (const e of q0.split(',')) { const [a, n = 1] = e.split('+').map(Number); for (let i = 0; i < n; i++) at(a + i).fill(GRASS); } continue; } const c = at(+k), q = swell(q0); for (let i = 0; i < 512; i++) { const v = q.charCodeAt(i) - 48, x = v / 6 | 0, y = v % 6; if (x) c[i * 2] = x === 4 ? REAL : x; if (y) c[i * 2 + 1] = y === 4 ? REAL : y; } } center(); dirty = true; };
     const kids = n => n === 1 ? '1 crew member' : n + ' crew', busy = q => q.homes?.length > 0, job = h => h?.[4]?.t, strips = h => job(h) === 'gang' || job(h) === 'cut', rate = (q, big) => q.homes.reduce((n, h) => { const t = job(h); if (t === 'tag') return n; if (!strips(h) && t !== 'run') return n + (big ? 0 : .9); if (!big) return n; const [w, v] = gear(t); return n + w * v * (t === 'run' ? .25 : .5) / (1 + w / 24); }, 0); // wide machines lose more time to corners and houses, so working out of sight never beats being watched
     // Every town you have been to, except the one you are standing in.
@@ -449,6 +451,7 @@ GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,00
       P0.down = false; api.ask(`Go to ${where(best)}?`, `${T.name} stays just as you leave it, and you can come back.`, 'Stay here', 'Go there', () => land0(best));
     }
 
+    for (const q of Object.values(s.towns || {})) { if (q.g) q.g = shrink(q.g); if (q.low) q.low = shrink(q.low); }
     if (s.town) { const t = allTowns().find(q => q.la === s.town[0] && q.lo === s.town[1]) || { name: 'Somewhere', la: s.town[0], lo: s.town[1], v: dirOf(...s.town) }; arrive(t, false); unpack(sv.grid); lowIn(s.low); settle(); for (const h of plan.houses) h.on = s.lit?.includes(h.k) || false; for (const h of plan.houses) h.y = yard(h); rouse(); sendHome(); owed(); mend(); refill(); cam.dist = HOME(); cam.pitch = s.first ? .7 : LOOK(); }
     else cam.dist = 4.2e7;
 
