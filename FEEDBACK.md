@@ -7,6 +7,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 - A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
 - "I might as well be running": laying by hand paid in coins, but the ground barely showed it and nothing said so. Each big piece now unrolls a round patch as wide as your equipment and rolls allow, up to 16 feet, under a hoop that shows its size first. A count of square feet and coins runs while you lay, and one short note explains it. A piece that half fits uses up half. Still 40 at most, one back every 8 seconds, nothing extra for speed. A big piece makes one sound, not one per square.
 
+## 0.0.55
+
+- "if you don't get me off of this fucking Roblox shit": film-like color, soft shade where things meet, real wall and window detail, shadows on walls, more windows lit at night, fresher green. Marty saw the pictures and said to put it in. Nothing about the save changed.
+
+
 ## 0.0.54
 
 - Bridge ends meet the ground, no posts poke up through the deck, and nobody sinks into the road.
