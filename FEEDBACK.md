@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.40
+
+- Some of the music was sour: four of the seven pieces had minor chords or clashing notes, and now they don't. Sound also fades out properly when you leave a game. test/music.js.
+
 ## 0.0.39
 
 - Work behind the scenes. Turf the Planet plays the same, and its own save and crews are only ever read by the new code.
