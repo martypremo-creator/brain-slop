@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.68';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.69';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -93,7 +93,7 @@ let news = '', told = '';
 function update() { if (!save()) return api.toast('Not updating yet: your game could not be saved, and a reload would lose what is new. Keep this page open and tell Claude.'); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
   const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
-async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
+async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+(\.\d+)?$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
 // Patch notes, read only when asked for. notes.json is newest first; each release adds its entry on top.
 async function whatsNew() {
   let l = []; try { const r = await fetch('notes.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) l = await r.json(); } catch {}

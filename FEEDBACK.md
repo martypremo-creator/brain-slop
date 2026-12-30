@@ -2,6 +2,14 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.69
+
+- cfa39bd joined: 86 famous parks by name (js/parks.js). Their latitude and longitude are keys in saves, so entries never move.
+- 5003c6e joined: skate parks, rinks, open roofs, sheds, signs, no green tint on far fields. Its test is now called roofs, because both threads had named theirs parks.
+- Marty: "the big circle shrinks and I don't know why". Big pieces are counted above the sod, and a message says when they run out.
+- Marty couldn't work out how to get the roller. It now shows from the first helper on, with what it needs.
+- A fourth version number, like 0.0.69.1, counts as newer. It is for updates of the other game alone.
+
 ## 0.0.68
 
 - PR 12 joined: buying Crew equipment while crews pick their next block, calling the crew over before a new hire has moved, and See what they laid. New test: test/call.js.
