@@ -14,7 +14,7 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
-Its list also has Your people (jump to anyone you hired), Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
+Everything about getting around is in one window, Go somewhere (M): Your people (jump to anyone you hired), places nearby, your towns, a search for any of them, Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
 
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
 
