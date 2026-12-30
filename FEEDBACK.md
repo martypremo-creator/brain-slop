@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.66
+
+- PR 11 joined. Turf the Planet's own code is unchanged. Its save is only read, checked with 10 rounds of made-up play in up to six towns: no square lost on either side, also with browser storage almost full.
+
 ## 0.0.65
 
 - Nobody Home has what Turf the Planet gained from 0.0.55 to 0.0.64: photographed walls and roofs, shop glass, plank fences, tree shade, the ride-on roller, finished streets, who laid what, and big pieces by hand (PR 10). Bringing a lawn over brings its finished streets. Turf the Planet is meant to be unchanged. test/still.js extras.
