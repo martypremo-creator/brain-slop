@@ -56,8 +56,10 @@ const Turf = window.Turf = {
   loose(t, put) { let k = 0, hi = 0; for (let p = 0; p < t.length;) { let v = t.charCodeAt(p++); if (v >= 0x5000) { hi = v - 0x5000; v = t.charCodeAt(p++); } k += hi * 8192 + v - 0x2800; hi = 0; const c = new Uint8Array(1024); for (let i = 0; i < 1024; i++) { let g = this.guess(c, i); if (p < t.length && t.charCodeAt(p) === 0x100 + i) { g = 1 - g; p++; } if (g) { c[i] = 1; put(k, i); } } } },
   // Every square of land written out in full.
   plain(o) { const r = {}; for (const [k, q] of Object.entries(o || {})) if (k === 'z') { const m = new Map(); Turf.loose(q, (n, i) => { let c = m.get(n); if (!c) m.set(n, c = new Uint8Array(1024)); c[i] = 1; }); for (const [n, c] of m) r[n] = Turf.swell(Turf.text(c)); } else if (k !== 'all') r[k] = Turf.swell(q); else for (const e of q.split(',')) { const [a, n = 1] = e.split('+').map(Number); for (let i = 0; i < n; i++) r[a + i] = '7'.repeat(512); } return r; },
-  // The old way, for Nobody Home, which starts as a copy of this game's save and can't read the new one.
+  // Back to the format before z, which is how the tests prove that older saves open without a change.
   old(o) { if (!o?.z) return o; const { z, ...r } = o; for (const [k, q] of Object.entries(Turf.plain({ z }))) r[k] = q.replace(/(.)\1{4,}/g, (m, c) => `${c}{${m.length}}`); return r; },
+  // The very first format, all that Nobody Home can read: two squares a letter and nothing shortened. Real ground becomes grass. That takes room, so only the `most` blocks nearest the middle go along.
+  first(o, most = 1500) { const far = k => Math.hypot(Math.floor(k / 8192) - 4096, k % 8192 - 4096), fix = [0, 1, 2, 3, 1, 0], r = {}; for (const [k, q] of Object.entries(Turf.plain(o)).sort((a, b) => far(a[0]) - far(b[0])).slice(0, most)) r[k] = q.replace(/[^]/g, c => { const v = c.charCodeAt(0) - 48; return String.fromCharCode(48 + fix[v / 6 | 0] * 6 + fix[v % 6]); }); return r; },
 };
 
 GAMES.walk = { title: 'Turf the Planet', blurb: 'You, some sod, and 1,604,000,000,000,000 square feet of dirt.', accent: '#7bcf4a', big: true,

@@ -12,7 +12,7 @@ const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : '
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 // Nobody Home starts from wherever Turf the Planet was when the two split.
-if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.old(v.grid); for (const q of Object.values(v.s?.towns || {})) q.g = Turf.old(q.g); store('empty', v); } // Nobody Home can only read lawns written the old way
+if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.first(v.grid); delete v.s?.towns; delete v.s?.low; store('empty', v); } // it reads only the first kind of save, and knows nothing of other towns
 // The planet leads, popcorn is second, and the first sketches wait behind a button.
 const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
 $('cards').innerHTML = ['walk', 'popcorn', 'empty'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
