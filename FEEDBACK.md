@@ -5,6 +5,8 @@ Newest first. Each entry: build, game, what was said, what changed.
 ## Next
 
 - Finishing a street is a real ending: one named street from one corner to the next, all green. Its signs turn cream with green letters, a pale line marks it from above, and the line by the compass says how green the street you are on is. The last few stray squares fill themselves in. Streets that were already green count too. test/streets.js.
+- "me and my little trolly just feel so small to this brigade behind me": a ride-on roller of your own (js/ride.js). It shows up in the list after your first finished street, for 1.5 million coins. R climbs on and off, WASD drives, F keeps it rolling with no key held. 10 to 20 ft wide with Wider roll, quicker with Better boots, Tagalongs run along both sides. It comes along to every town. test/ride.js.
+- A crew on its way to a far block walked as one person; now everyone has their own pace. Road rollers left single bare squares on sharp turns and slow frames; the stripe is now filled from where they were to where they are. test/spread.js, which also takes an older copy to compare.
 
 ## 0.0.58
 

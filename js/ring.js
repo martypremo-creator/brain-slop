@@ -18,6 +18,7 @@ const ART = {
   gear: '<circle cx="15" cy="32" r="9"/><circle class="y" cx="15" cy="32" r="3"/><circle cx="37" cy="36" r="5"/><path d="M22 32V20h5l3 7h11v7h-1.500M12 22h10"/><path class="l" d="M36 27v-8M22 14l5 2M14 22v-5h6"/><path class="g" d="M4 43h40v1.500H4z"/>',
   run: `<path d="M17 6h14l9 37H8z"/><path class="g" d="M21.500 6h5l3 37h-11z"/><path class="g" d="${blades(18, 30, 43, 9, 5)}"/><path class="l" d="M14 20l-1 5M12 31l-1 6M34 20l1 5M36 31l1 6"/>`,
   tag: '<circle cx="17" cy="12" r="5.500"/><path d="M9 34c0-9 2-14 8-14s8 5 8 14z"/><circle cx="34" cy="20" r="4.500"/><path d="M27.500 38c0-7 1.500-11.500 6.500-11.500S40.500 31 40.500 38z"/><path class="g" d="M4 38h40v4H4z"/><path class="l" d="M13 42v-6M20 42v-6"/>',
+  ride: '<ellipse cx="10" cy="32" rx="7" ry="10"/><path class="g" d="M10 22h9v20h-9c9-2 9-18 0-20z"/><path d="M19 24h13v9H19z"/><circle cx="35" cy="34" r="8.500"/><circle class="y" cx="35" cy="34" r="3"/><path class="l" d="M30 24l-3-8M24 15l6 2M38 25v-9M36 25h6M4 43.500h40"/>',
   jump: '<path d="M24 5c-7 0-12 5-12 11.500C12 25 24 38 24 38s12-13 12-21.500C36 10 31 5 24 5z"/><circle class="y" cx="24" cy="16.500" r="4.500"/><path class="l" d="M12 40c3 3.500 21 3.500 24 0"/>',
   other: `<path d="M8 30h32v8H8z"/><path class="g" d="${blades(9, 39, 30, 16, 14)}"/>`, // anything new, until it has a drawing
 };
@@ -148,7 +149,7 @@ const mouse = () => matchMedia('(pointer:fine)').matches;
 function keys() {
   const g = cur, no = () => {}, t = n => g.tools[n]; if (!g) return; Ring.toggle(false);
   Ring.pick('Controls', [['Walk', '', no, 'W A S D'], ['Run', '', no, 'Shift'], ['Hop', '', no, 'Tap Space'], ['Look around', '', no, 'Right-drag, or Q and E'], ['Lay grass', '', no, 'Hold left mouse'], ['Zoom, out to space', '', no, 'Scroll'], ['Upgrades', '', () => Ring.toggle(true), 'Tab'], ['Go somewhere', '', goWindow, 'M'],
-    ...(cur.s.back ? [['Back where you were', '', goBack, 'B']] : []), ...(t(7) ? [['Keep going by itself', '', () => g.keep(), 'F']] : []), ['Call your crew over', '', () => g.call(), 'H'], ['Through your own eyes', '', t(5)[1], 'V'], ['Grass or the real ground', '', () => g.swap(), 'G'], ['This list', '', no, 'C'], ['Close anything', '', no, 'Esc']], null, { tight: true });
+    ...(cur.s.back ? [['Back where you were', '', goBack, 'B']] : []), ...(t(7) ? [['Keep going by itself', '', () => g.keep(), 'F']] : []), ...(t(8)?.[2]() ? [[t(8)[0], '', () => g.mount(), 'R']] : []), ['Call your crew over', '', () => g.call(), 'H'], ['Through your own eyes', '', t(5)[1], 'V'], ['Grass or the real ground', '', () => g.swap(), 'G'], ['This list', '', no, 'C'], ['Close anything', '', no, 'Esc']], null, { tight: true });
 }
 const fold = all => { const o = document.getElementById('ropt'); o.parentNode.classList.toggle('all', all); put(o, all ? 'Fewer options' : 'Options'); o.setAttribute('aria-expanded', all); };
 function tell() {
@@ -167,7 +168,7 @@ window.Ring = {
     for (const it of g.shop) { const b = $('b-' + it.id); b.insertAdjacentHTML('beforeend', `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${ART[it.id] || ART.other}</svg><em></em>`); $(PEOPLE.includes(it.id) ? 'rcrew' : 'rme').append(b); }
     const st = document.createElement('button'); st.id = 'rstats'; st.dataset.key = 'P'; st.onclick = () => { Stats.toggle(); Ring.toggle(false); };
     const side = document.createElement('div'); side.id = 'rside'; for (const b of [...S.querySelectorAll('[data-t]'), ...['mute', 'snd', 'rate', 'back'].map($), S.querySelector('[data-u]'), $('extra'), S.querySelector('[data-r]')]) if (b) side.append(b);
-    for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V', 'Keep going by itself': 'F' }[b.textContent]; if (k) b.dataset.key = k; if (/^(Look from space|Go to a)/.test(b.textContent)) b.classList.add('gone'); if (['4', '5', '6'].includes(b.dataset.t)) b.classList.add('opt'); } // the ways to travel all live in one window
+    for (const b of side.querySelectorAll('[data-t]')) { const k = { 'Call the crew': 'H', 'Switch view': 'V', 'Keep going by itself': 'F', 'Climb on your roller': 'R', 'Climb off your roller': 'R' }[b.textContent]; if (k) b.dataset.key = k; if (/^(Look from space|Go to a)/.test(b.textContent)) b.classList.add('gone'); if (['4', '5', '6'].includes(b.dataset.t)) b.classList.add('opt'); } // the ways to travel all live in one window
     const go = document.createElement('button'); go.id = 'rgo'; go.dataset.key = 'M'; go.textContent = 'Go somewhere'; go.onclick = () => { Ring.toggle(false); goWindow(); }; side.prepend(go); side.querySelector('#rate').after(st);
     // Only what you reach for while playing shows at first. Settings, numbers and starting over wait behind Options.
     const opt = document.createElement('button'), at = q => side.querySelector(q), back = at('#back'), up = at('[data-u]'); opt.id = 'ropt'; for (const b of side.querySelectorAll('#mute,#snd,#rate,#rstats,#extra,[data-r]')) b.classList.add('opt'); if (!g.say) back.classList.add('opt'); opt.onclick = () => fold(!side.classList.contains('all'));
