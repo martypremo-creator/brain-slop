@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.44
+
+- One "Go somewhere" window, top right or M, holds everything to do with getting around: home spots, back where you were, your people, places nearby, your towns and space, with one search box for all of it. The travel buttons are gone from the upgrade list.
+
 ## 0.0.43
 
 - Start playtest, Add a note (N) and End session, bottom right. Ending saves one report file to Downloads. Nothing is sent anywhere, and saves are not touched. test/playtest.js.
