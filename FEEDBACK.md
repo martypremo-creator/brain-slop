@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.43
+
+- Start playtest, Add a note (N) and End session, bottom right. Ending saves one report file to Downloads. Nothing is sent anywhere, and saves are not touched. test/playtest.js.
+
 ## 0.0.42
 
 - "i wish the green was easier to see when zoomed out": far off, grass gets brighter, and from high up every bit of lawn has a small green mark exactly where it is. The marks fade as you come down, and as a town fills in and shows by itself. test/far.js.
