@@ -54,6 +54,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
 - `node test/far.js` checks that a small lawn can be picked out from high up, that the marks come only from laid squares, and that zooming never makes them jump.
+- `node test/save.js` checks that long games fit in the browser with every square, coin and person in place, also when storage is full.
 - `node test/away.js` checks work done while the game is closed (half speed, eight hours at most, never twice) and that big lawns survive a save with every square in place.
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
@@ -76,7 +77,7 @@ Names stand in the world, never on the screen (`js/names.js`): street signs at t
 
 What a building is comes from `uses` in `js/tiles.js`: the map's own label first, then the land it stands on, the businesses inside it, and its neighbors. That decides its front in `js/fronts.js`: balconies and an entry for flats, awnings for shops, a glass showroom for car dealers, loading doors for warehouses. `grounds` works out the space between the curb and the door: curbs, stalls and parked cars in paved lots, plus sidewalks, garage drives, yard trees and fences where the map has none. Sidewalks and drives it adds are code 14, which counts as open ground, so where you can walk or turf never changes. Everything between the curbs belongs to the road painting, not to these. The big shapes (glass, sign bands, doors) are always drawn; posts, balconies, awnings and fence boards fade in between 420 and 320 feet from you (`NEAR`), and `clear` in `js/real.js` keeps guessed things off the landmarks.
 
-Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 1,500 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
+Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 8 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 

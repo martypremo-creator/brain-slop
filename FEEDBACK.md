@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.47
+
+- Long games could have filled the browser's storage. Every town is now saved the short way, which makes a long game's save 4 to 6 times smaller. It happens when the game opens, and each town is compared square by square before the old form is let go.
+- If the game can't save, a notice stays up until it can, with a button to keep a copy in a file. If a very old copy of the page ever writes over a newer save, the newer one comes back.
+
 ## 0.0.46
 
 - A very big lawn can never fill up the browser's storage without a way out. When a save doesn't fit, the copies set aside at updates make room, those copies are only kept while there is plenty of room, and updating or leaving the game stops if the game could not be saved first. test/room.js.
