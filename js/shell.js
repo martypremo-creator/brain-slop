@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.66';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.67';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -125,11 +125,19 @@ cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wh
 
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
-function frame(t) {
+// One error must never stop the game. The next frame is asked for before this one is played, what went wrong is kept (the last five, in this browser only, and in Copy report), and the player is told once.
+const faults = window.Faults = { list: (() => { try { return JSON.parse(localStorage.getItem('brainslop.faults')) || []; } catch { return []; } })(), told: 0, note(e, what) {
+  const at = (e?.stack || '').split('\n').filter(l => /\.js/.test(l)).slice(0, 4).map(l => l.replace(/^\s*at /, '').replace(/https?:\S*?\/(\w+\.js)[^:)]*/g, '$1').trim()).join(' < ').slice(0, 300), text = String(e?.message || e).slice(0, 200), l = this.list, old = l.find(q => q.text === text && q.v === BUILD); const now = Date.now(), fresh = !old || now - old.last > 6e4;
+  if (old) { old.n++; old.last = now; } else { l.push({ v: BUILD, game: id || '', what, text, at, n: 1, last: now }); if (l.length > 5) l.shift(); console.error(e); } if (fresh) try { localStorage.setItem('brainslop.faults', JSON.stringify(l)); } catch {}
+  if (now - this.told > 6e4) { this.told = now; api.toast(`Something went wrong, and the game kept going. Tell Claude: ${text} (${at.split(' < ')[0].slice(0, 60) || what}, ${BUILD})`, 20000); } },
+  lines() { return this.list.map(q => `- v${q.v} ${q.game} ${q.what}, ${q.n} time${q.n > 1 ? 's' : ''}, last ${new Date(q.last).toISOString().slice(0, 16)} UTC: ${q.text} at ${q.at}`); } };
+addEventListener('error', e => { if (e.error && /\/js\/\w+\.js/.test(e.filename || '')) faults.note(e.error, 'click or key'); });
+document.addEventListener('webglcontextlost', e => { if (e.target.isConnected) faults.note({ message: 'The graphics card stopped drawing for a moment' }, 'graphics'); }, true);
+function frame(t) { requestAnimationFrame(frame); try { play(t); } catch (e) { faults.note(e, 'frame'); } }
+function play(t) {
   const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
-  if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { try { cur.step(dt); } catch (e) { faults.note(e, 'step'); } } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 const held = new Set();
