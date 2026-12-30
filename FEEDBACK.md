@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.36
+
+- Puts back work that 0.0.35 left out by mistake, joined with 0.0.35 so both are in. Turf the Planet itself plays the same. Spoilers are kept in the code, not here.
+
 ## 0.0.35
 
 - "Yes, half speed, up to 8 hours": crews keep working while the game is closed or its tab is hidden, at about half speed, for up to eight hours at a time. A note says what they laid and earned when you come back. The same hours never count twice, and people in other towns work too.
