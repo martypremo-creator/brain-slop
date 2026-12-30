@@ -2,14 +2,18 @@
 // The game itself stays flat: every square is still just x and z, so nothing anyone laid can move. Only the drawing goes up and down.
 // The person stands at height 0 and the world is drawn relative to them.
 {
-const T3 = THREE, S1 = 1024, blank = () => { const t = new T3.DataTexture(new Float32Array(1), 1, 1, T3.RedFormat, T3.FloatType); t.needsUpdate = true; return t; }, none = blank(), bare = new T3.DataTexture(new Uint8Array(4), 1, 1); bare.needsUpdate = true;
+const T3 = THREE, S1 = 1024, LEVELS = 13, blank = () => { const t = new T3.DataTexture(new Float32Array(1), 1, 1, T3.RedFormat, T3.FloatType); t.needsUpdate = true; return t; }, none = blank(), bare = new T3.DataTexture(new Uint8Array(4), 1, 1); bare.needsUpdate = true;
 const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) }, lS: { value: 1 } };
 // lA: where you are (x, z), the ground there, and how much of the relief is showing. lB and lC: corner, spacing and size of the middle and far grids. lR: middle of the fine grid, 1 if there is one, 1 for real-town haze. lD: middle of the wide picture, 1 if there is one, the town's height above the sea. lS: how much the city's smog thickens the haze.
 const GLSL = `uniform sampler2D lN,lM,lF;uniform vec4 lA,lB,lC,lR;
 float lGrid(sampler2D t,vec2 u,int n){vec2 i=floor(u),f=u-i;ivec2 a=clamp(ivec2(i),ivec2(0),ivec2(n-1)),b=clamp(ivec2(i)+1,ivec2(0),ivec2(n-1));return mix(mix(texelFetch(t,a,0).r,texelFetch(t,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(t,ivec2(a.x,b.y),0).r,texelFetch(t,b,0).r,f.x),f.y);}
 float lNear(vec2 u){vec2 i=floor(u),f=u-i;ivec2 a=ivec2(i)&127,b=(ivec2(i)+1)&127;return mix(mix(texelFetch(lN,a,0).r,texelFetch(lN,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(lN,ivec2(a.x,b.y),0).r,texelFetch(lN,b,0).r,f.x),f.y);}
-float lHigh(vec2 p){if(lA.w<=0.)return 0.;vec2 q=abs(p-lR.xy);float d=max(q.x,q.y),w=lR.z*(1.-smoothstep(1500.,1950.,d)),h=0.;if(w>0.)h=lNear(p/32.)*w;
+float lHigh(vec2 p){if(lA.w<=0.)return 0.;vec2 q=abs(p-lA.xy);float w=lR.z*(1.-smoothstep(1050.,1500.,max(q.x,q.y))),h=0.;if(w>0.)h=lNear(p/32.)*w;
 if(w<1.){vec2 e=(p-lB.xy)/lB.z,o=abs(e/lB.w-.5);float v=1.-smoothstep(.37,.47,max(o.x,o.y)),m=0.;if(v>0.)m=lGrid(lM,e,int(lB.w))*v;if(v<1.){vec2 g=(p-lC.xy)/lC.z,s=abs(g/lC.w-.5);m+=(1.-v)*lGrid(lF,g,int(lC.w))*(1.-smoothstep(.4,.49,max(s.x,s.y)));}h+=m*(1.-w);}return h*lA.w;}
+// One corner of the ground sheet: where it is from you (x, z) and how high the ground is there (y). Toward the edge of its grid every other corner slides onto the line between its neighbors, which is where the next, coarser grid has it, so there is never a gap or a jump between the two.
+vec2 lMid;float lMix;
+vec3 lPin(vec3 a){float s=4.*exp2(a.y),S=s*2.;vec2 c=floor(lA.xy/S)*S,o=floor(lA.xy/(S*2.))*S*2.,w=clamp(c+a.xz*s,o-12.*S,o+13.*S),r=w-lA.xy,g=abs(r)/s;lMix=clamp((max(g.x,g.y)-14.)/7.,0.,1.);lMid=step(.5,mod(floor(w/s+.5),2.))*s;float h=lHigh(w);if(lMix>0.&&(lMid.x>0.||lMid.y>0.))h=mix(h,(lHigh(w-lMid)+lHigh(w+lMid))*.5,lMix);return vec3(r.x,h,r.y);}
+vec3 lLean(vec2 w,vec2 r){float e=max(24.,length(r)*.045),h=lHigh(w);return normalize(vec3(h-lHigh(w+vec2(e,0.)),e,h-lHigh(w+vec2(0.,e))));}
 `;
 const Land = window.Land = { U, on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
   // Ground height in feet above the town's first square, the same as the picture shows.
@@ -17,12 +21,13 @@ const Land = window.Land = { U, on: false, GLSL, map: null, deck: 0, // deck: ho
   // The same from where you stand: under a bridge, that is the ground under the bridge. `under` says which of the two you would be on at a spot, by which is nearer to where your feet are now.
   under(x, z) { const M = this.map; if (!M || !(M.up > .5)) return false; const q = M.two(x, z), y = this.own ?? 0; return !!q && q[0] - q[1] > 6 && Math.abs(y - q[1]) < Math.abs(y - q[0]); },
   lift(x, z) { const M = this.map; return (M && this.under(x, z) ? (M.solid(x, z) + M.deep(x, z)) * M.up : this.height(x, z)) - U.lA.value.z; },
-  // The sheet of ground: rings a foot wide at your feet, a few miles wide at the horizon, and the rest of the Earth after that. The hills get three times as many spokes as your feet do. With `edge`, just the middle, so shadows lie exactly on it.
-  sheet(R, edge = 1e99) { const P = [], D = [], N = [], I = [], rows = [], put = (th, n) => { const q = Math.sin(th / 2), y = -2 * q * q, s = Math.sin(th); rows.push([P.length / 3, n]); for (let a = 0; a <= n; a++) { const f = a / n * 6.283185307, x = s * Math.cos(f), z = s * Math.sin(f); P.push(x * R, y * R, z * R); D.push(x, y, z); N.push(0, 1, 0); } }; put(0, 128); let r = 1; for (; r < Math.min(edge, 700); r *= 1.07) put(2 * Math.asin(r / 2 / R), 128); if (edge > 700) { for (; r < 4.2e5; r *= 1.05) put(2 * Math.asin(r / 2 / R), 384); const last = Math.log(2 * Math.asin(r / 2 / R)); for (let i = 0; i <= 50; i++) put(Math.min(Math.PI, Math.exp(last + (Math.log(Math.PI) - last) * i / 50)), 128); }
-    for (let i = 1; i < rows.length; i++) { const [p, n] = rows[i - 1], [q, m] = rows[i]; for (let a = 0; a < Math.min(n, m); a++) { if (n === m) I.push(p + a, p + a + 1, q + a, p + a + 1, q + a + 1, q + a); else if (n < m) { for (let k = 0; k < 3; k++) I.push(p + a, q + a * 3 + k + 1, q + a * 3 + k); I.push(p + a, p + a + 1, q + a * 3 + 3); } else { for (let k = 0; k < 3; k++) I.push(p + a * 3 + k, p + a * 3 + k + 1, q + a); I.push(p + a * 3 + 3, q + a + 1, q + a); } } }
+  // The sheet of ground. Its corners are pinned to the world, on a grid of four feet near you that doubles in size again and again toward the horizon, and only whole steps of the grid come and go as you walk. If the corners moved along with you, every hill would ripple. Far beyond the hills it turns into rings around the rest of the Earth.
+  // In `position`: which corner (x and z, counted from the middle) and which grid (y). `lPin` below turns that into a place and a height. With `edge`, just the middle, so shadows lie exactly on it.
+  sheet(R, edge = 1e99) { const P = [], D = [], N = [], I = [], H = 26, W = H * 2 + 1, top = edge < 1e6 ? Math.ceil(Math.log2(edge / 48)) : LEVELS; for (let l = 0; l < top; l++) { const at = P.length / 3; for (let j = -H; j <= H; j++) for (let i = -H; i <= H; i++) { P.push(i, l, j); D.push(0, 0, 0); N.push(0, 1, 0); } for (let j = 0; j < W - 1; j++) for (let i = 0; i < W - 1; i++) { const x = i - H, z = j - H; if (l && x >= -12 && x < 13 && z >= -12 && z < 13) continue; const k = at + j * W + i; I.push(k, k + W, k + W + 1, k, k + W + 1, k + 1); } }
+    if (edge > 1e6) { let r = 3.3e5, was = -1; const put = th => { const q = Math.sin(th / 2), y = -2 * q * q, s = Math.sin(th), at = P.length / 3; for (let a = 0; a <= 128; a++) { const f = a / 128 * 6.283185307, x = s * Math.cos(f), z = s * Math.sin(f); P.push(x * R, y * R, z * R); D.push(x, y, z); N.push(0, 1, 0); if (was >= 0 && a < 128) I.push(was + a, was + a + 1, at + a, was + a + 1, at + a + 1, at + a); } was = at; }; for (; r < 4.2e5; r *= 1.05) put(2 * Math.asin(r / 2 / R)); const last = Math.log(2 * Math.asin(r / 2 / R)); for (let i = 0; i <= 50; i++) put(Math.min(Math.PI, Math.exp(last + (Math.log(Math.PI) - last) * i / 50))); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('d', new T3.Float32BufferAttribute(D, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; },
   // Pieces for the ground shader in walk.js. `vert` moves the sheet and works out which way the ground leans; lPaint paints the town and the hills beyond the streets around you, and lRange the mountains on the horizon: dark blue forest and snow, with no fine detail, so nothing shimmers out there.
-  vars: 'varying vec3 vn;varying float va;', vert: `vec3 lp=position;vn=vec3(0.,1.,0.);va=0.;if(lA.w>0.&&abs(lp.x)<4.4e5&&abs(lp.z)<4.4e5&&lp.y>-1e5){vec2 w=lp.xz+lA.xy;float h=lHigh(w),e=max(24.,length(lp.xz)*.045);vn=normalize(vec3(h-lHigh(w+vec2(e,0.)),e,h-lHigh(w+vec2(0.,e))));va=h;lp.y+=h-lA.z;}`,
+  vars: 'varying vec3 vn;varying float va;', vert: `vec3 lp=position,ld=d;vn=vec3(0.,1.,0.);va=0.;if(d.y>=0.){vec3 a=lPin(position);vec2 m=lMid;float k=lMix;lp=vec3(a.x,-dot(a.xz,a.xz)/4.18e7,a.z);ld=lp/20902231.;va=a.y;if(lA.w>0.){vec2 w=lp.xz+lA.xy;vn=lLean(w,lp.xz);if(k>0.&&(m.x>0.||m.y>0.))vn=normalize(mix(vn,(lLean(w-m,lp.xz-m)+lLean(w+m,lp.xz+m))*.5,k));lp.y+=va-lA.z;}}else lp.y-=200.*(1.-smoothstep(4.2e5,8e5,length(lp.xz)));`,
   pars: `uniform sampler2D lW;uniform vec4 lA,lD,lR;varying vec3 vn;varying float va;
 float lh(vec2 p){return fract(sin(dot(mod(p,997.),vec2(12.9898,78.233)))*43758.5453);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);}
 vec3 lPaint(vec3 c,vec2 p,float d,float px,vec2 at){vec3 n=normalize(vn);float s=1.-n.y;if(d<900.&&s<.05)return c;float z=ln(p/900.)*.55+ln(p/240.)*.3+ln(p/61.)*.15*(1.-smoothstep(20.,80.,px)),far=smoothstep(900.,5200.,d);vec2 e=abs(p-at),o=abs(p-lD.xy)/${MapTiles.WIDTH}.;float out1=smoothstep(1960.,2036.,max(e.x,e.y)),has=lD.z*(1.-smoothstep(.45,.495,max(o.x,o.y)));vec4 w=has>0.?texture2D(lW,(p-lD.xy)/${MapTiles.WIDTH}.+.5)/.988:vec4(0.);
@@ -40,7 +45,9 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     #else
     mvPosition=modelMatrix*mvPosition;vec2 lq=mvPosition.xz;
     #endif
-    #ifdef LAND_BASE
+    #ifdef LAND_PIN
+    lUp=lA.w>0.?lPinY-lA.z:0.;
+    #elif defined(LAND_BASE)
     lUp=base*lA.w-lA.z;
     #else
     lUp=lA.w>0.&&abs(lq.x)<4.4e5&&abs(lq.y)<4.4e5?lHigh(lq+lA.xy)-lA.z:0.;
