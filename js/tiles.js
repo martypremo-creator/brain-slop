@@ -420,6 +420,8 @@ const work = {
   high: (o, X, Z) => patch(o, X, Z),
   // Lane lines alone, for the part of Denver that ships with the game.
   async lanes(o, X, Z) { return stripes(o, await near(o, X, Z), X, Z, null); },
+  // And the fields, playgrounds, benches and stairs there.
+  async plays(o, X, Z) { const { fields } = cut(await near(o, X, Z), X, Z, null, o); fields.grave = []; return fields; },
   // The town from further off: streets, water, woods and roofs over nine miles, 24 feet to a dot, and the bigger buildings by the source tile they stand in. `reach` says how much of it to fetch.
   async wide(o, cx, cz, reach) { const N = 4096, step = WIDTH / N, x0 = cx - WIDTH / 2, z0 = cz - WIDTH / 2, F = frame(o), A = tileAt(...F.back(cx - reach, cz - reach), 12), B = tileAt(...F.back(cx + reach, cz + reach), 12), todo = [], g = new Uint8Array(N * N), sh = p => p.map(([x, z]) => [(x - x0) / step, (z - z0) / step]), blds = {}; for (let x = Math.floor(A[0]); x <= Math.floor(B[0]); x++) for (let y = Math.floor(A[1]); y <= Math.floor(B[1]); y++) todo.push([x, y]);
     const got = (await Promise.all(todo.map(q => afar(o, ...q).catch(() => null)))).filter(Boolean); if (!got.length) throw new Error('no map'); for (let z = 0; z < 5; z++) for (const q of got) for (const s of q.g) if (s.z === z) fill(g, N, s.rings.map(sh), s.code); for (const q of got) for (const r of q.r) strip(g, N, sh(r.p), Math.max(1.3, r.w / step), r.code); for (const q of got) for (const b of q.b) { fill(g, N, [sh(b.p)], 1); if (b.big) (blds[b.at] ||= []).push({ h: b.h, p: b.p }); }
