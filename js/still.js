@@ -203,10 +203,9 @@ function row(list, g) {
 document.head.insertAdjacentHTML('beforeend', `<style>
 #veil,#nightfall{position:absolute;inset:0;background:#07060b;pointer-events:none;z-index:3}#nightfall{position:fixed;z-index:50;opacity:0;transition:opacity 2.4s;pointer-events:auto}#nightfall.on{opacity:1}
 #houses{display:block;grid-column:1/-1;width:250px;height:56px;margin:26px 0 10px;opacity:.55}#houses path{fill:none;stroke:#ffe3a3;stroke-opacity:.55;stroke-width:1;stroke-linejoin:round}#houses .w{fill:#ffcf6b;transition:opacity 2.4s}#houses .off .w{opacity:0}#houses .hit{fill:transparent}
-body.still.ring{--cream:#e4e0d6;--gold:#b9b6a4;--dusk:12,11,18}.still :is(#pane canvas,.coin,.art,#rsod){filter:saturate(.3) brightness(.85)}.still :is(#rstats,#stage .ver){display:none!important}.still #rlist button[data-i]>i::before,.still #rtown span:last-child::before{filter:saturate(.3)}
-</style>`);
+body.still.ring{--dusk:12,11,18}.still :is(#rstats,#stage .ver){display:none!important}</style>`);
 // Dust on everything they wear.
-const dusty = {}, ash = c => typeof c !== 'string' ? c : dusty[c] ??= (() => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = v[0] * .3 + v[1] * .59 + v[2] * .11; return '#' + v.map((q, i) => Math.round((q * .22 + m * .78) * [.86, .84, .8][i] + 14).toString(16).padStart(2, '0')).join(''); })();
+const dusty = {}, ash = c => typeof c !== 'string' ? c : dusty[c] ??= (() => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = v[0] * .3 + v[1] * .59 + v[2] * .11; return '#' + v.map((q, i) => Math.round((q * .5 + m * .5) * [.94, .92, .88][i] + 10).toString(16).padStart(2, '0')).join(''); })();
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 window.Still = { haunt, dusk, row, both, ash };
 }
