@@ -9,14 +9,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 - People no longer stretch on hills and bridges, and helpers can work under a bridge.
 - "a conglomerated mess once you get really far out": green marks melt into one shape, and town dots that would overlap wait until you zoom in.
 - Playtest reports stay in the game and carry the date and time.
+- A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
 
 ## 0.0.55
 
 - "if you don't get me off of this fucking Roblox shit": film-like color, soft shade where things meet, real wall and window detail, shadows on walls, more windows lit at night, fresher green. Marty saw the pictures and said to put it in. Nothing about the save changed.
-
-## Next
-
-- A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
 
 ## 0.0.54
 
