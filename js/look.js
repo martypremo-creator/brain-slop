@@ -13,9 +13,9 @@ const BRICK = [[.45, .12, .04], [.75, .25, .1], [.35, .15, .05]], ZONES = la => 
 const paint = (la, kind, sd) => { const z = ZONES(la), k = KIN[['cool', 'dry', 'warm'][z]], l = kind < 3 && sd < BRICK[kind][z] ? k.brick : kind === 0 ? k.wood : kind === 1 ? k.flat : k.tall; return l[Math.floor(sd * 7919 % 1 * l.length)]; };
 const NOISE = 'float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}\n';
 // Shingles in rows on a slope, stained gravel on the flat.
-const ROOF = `if(vw.z<=0.&&abs(gn.y)>.2){float sl=vq.y/max(.3,sqrt(1.-gn.y*gn.y)),row=floor(sl/.46),k=1.-smoothstep(.1,.42,fwidth(sl)),t=(wx+hh(vec2(row,5.))*3.)/1.05;if(abs(gn.y)<.97)diffuseColor.rgb*=(1.+k*(.34*(hh(vec2(floor(t),row))-.5)-.3*(1.-smoothstep(0.,.16,fract(sl/.46)))-.12*(1.-smoothstep(0.,.05,fract(t)))))*(.84+.32*hn(vec2(wx*.7,sl*.12)))*(.88+.24*hn(vq.xz*.11));else if(vq.y>9.)diffuseColor.rgb*=(.74+.4*hn(vq.xz*.09))*(.86+.28*hn(vq.xz*1.7));}`;
+const ROOF = `if(vw.z<=0.&&abs(gn.y)>.2){float sl=vq.y/max(.3,sqrt(1.-gn.y*gn.y)),row=floor(sl/.46),k=1.-smoothstep(.1,.42,fwidth(sl)),t=(wx+hh(vec2(row,5.))*3.)/1.05;if(abs(gn.y)<.97)diffuseColor.rgb*=(1.+k*(.34*(hh(vec2(floor(t),row))-.5)-.3*(1.-smoothstep(0.,.16,fract(sl/.46)))-.12*(1.-smoothstep(0.,.05,fract(t)))))*(.93+.14*hn(vec2(wx*.9,sl*.2)))*(.84+.32*hn(vq.xz*.13));else if(vq.y>9.)diffuseColor.rgb*=(.74+.4*hn(vq.xz*.09))*(.86+.28*hn(vq.xz*1.7));}`;
 // Walls: siding, brick or plaster with the weather on it, and windows that sit back in the wall. The glass shows the sky and what hangs behind it, and the sun throws the shadow of the frame across it.
-const WALL = la => { const z = ZONES(la); return `if(vw.z>0.){float kd=floor(vw.z),sd=floor(fract(vw.z)*1024.+.5)/1024.;vec2 at=vec2(wx,vw.y);float px=max(fwidth(vw.y),.002)+fwidth(wx)*.5,nr=1.-smoothstep(.2,.8,px);
+const WALL = (la, bright) => { const z = ZONES(la); return `if(vw.z>0.){float kd=floor(vw.z),sd=floor(fract(vw.z)*1024.+.5)/1024.;vec2 at=vec2(wx,vw.y);float px=max(fwidth(vw.y),.002)+fwidth(wx)*.5,nr=1.-smoothstep(.2,.8,px);
   bool bk=(kd<.5&&sd<${BRICK[0][z]})||(kd>.5&&kd<1.5&&sd<${BRICK[1][z]})||(kd>1.5&&kd<2.5&&sd<${BRICK[2][z]});
   if(bk)diffuseColor.rgb*=clamp(pow(texture2D(tB,at/5.2).rgb/mB,vec3(1.25)),.45,1.7);else{diffuseColor.rgb*=clamp(pow(texture2D(tP,at/11.).rgb/mP,vec3(1.2)),.6,1.5);if(kd<.5)diffuseColor.rgb*=1.-nr*.34*(1.-smoothstep(0.,.22,fract(vw.y/.62)));}
   diffuseColor.rgb*=.8+.2*hn(at*.06+sd*50.)+.18*hn(at*vec2(.55,.09)+sd*9.);diffuseColor.rgb*=mix(vec3(.62,.58,.53),vec3(1.),smoothstep(-.3,3.2,vw.y+hn(vec2(wx*.6,1.))*1.6));
@@ -34,7 +34,7 @@ const WALL = la => { const z = ZONES(la); return `if(vw.z>0.){float kd=floor(vw.
       #endif
       vec3 glass=mix(in3*(1.-fz),trim*.8,bar*(.35+.65*nr))*(1.-.6*sh);glass=mix(wall*.5,glass,in1);diffuseColor.rgb=mix(diffuseColor.rgb,glass,win);
       float dayl=1.-.93*night;totalEmissiveRadiance+=sky*fz*win*in1*(1.-bar*nr)*dayl;
-      float on=max(ON*.5*(1.-none),smoothstep(0.,.05,vl*.42-1.+id)*.95);on=max(on*(.45+.55*night),(1.-none)*night*.5*smoothstep(1.-.13*night,1.-.11*night,id));totalEmissiveRadiance+=mix(vec3(1.,.52,.20),vec3(1.,.80,.55),i3)*(.45+.75*cur)*(.75+.35*smoothstep(-H.y,H.y,g.y))*win*in1*(1.-bar*.85)*on;}}}`; };
+      float on=max(ON*.5*(1.-none),smoothstep(0.,.05,vl*.42-1.+id)*.95);on=max(on*(.45+.55*night),(1.-none)*night*${bright ? '.9*smoothstep(1.-.42*night,1.-.40*night,id)' : '.8*smoothstep(1.-.24*night,1.-.22*night,id)'});totalEmissiveRadiance+=mix(vec3(1.,.52,.20),vec3(1.,.80,.55),i3)*(.6+.75*cur)*(1.+.7*night*smoothstep(.3,1.6,px))*(.75+.35*smoothstep(-H.y,H.y,g.y))*win*in1*(1.-bar*.85)*on;}}totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.60,.30)*night*(1.-none)*.42*exp(-max(vw.y,0.)/11.)*(.35+.65*smoothstep(.35,.8,hn(vq.xz*.022+7.)));}`; };
 // Sunlight that another building is standing in never reaches the wall.
 const SUN = s => s.replace('#include <lights_fragment_begin>', () => THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );{vec3 nw=inverseTransformDirection(geometryNormal,viewMatrix);directLight.color*=1.-castOn(vq.xz+nw.xz*1.6,max(vq.y,0.));}'));
 const calmer = new Map();
@@ -50,9 +50,9 @@ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.,.45)*directionalLights[0].co
 #endif
 `, roofs: la => KIN[['cool', 'dry', 'warm'][ZONES(la)]].roof,
   // Turns the old wall shader into this one.
-  walls(s, SK, la, far) { s.uniforms.shadeT = SK.cast; s.uniforms.castAt = SK.castAt; s.uniforms.castBy = SK.castBy; s.uniforms.hz = SK.hz; let f = s.fragmentShader; const cut = (a, b, to) => { const i = f.indexOf(a), j = b ? f.indexOf(b, i) : i + a.length; if (i < 0 || j < 0) throw Error('look: ' + a); f = f.slice(0, i) + to + f.slice(j); };
+  walls(s, SK, la, far, bright) { s.uniforms.shadeT = SK.cast; s.uniforms.castAt = SK.castAt; s.uniforms.castBy = SK.castBy; s.uniforms.hz = SK.hz; let f = s.fragmentShader; const cut = (a, b, to) => { const i = f.indexOf(a), j = b ? f.indexOf(b, i) : i + a.length; if (i < 0 || j < 0) throw Error('look: ' + a); f = f.slice(0, i) + to + f.slice(j); };
     cut('if(abs(gn.y)>.2&&abs(gn.y)<.97)q=pow(texture2D(tR', 'diffuseColor.rgb*=clamp(q,.25,2.2);', ''); cut('diffuseColor.rgb*=clamp(q,.25,2.2);', null, 'q=mix(vec3(1.),q,.6);diffuseColor.rgb*=clamp(q,.5,1.6);' + ROOF);
-    cut('if(vw.z>0.){float kd=', 'vec3(1.,.62,.24)*win*on;}}', WALL(la).replace('ON*', (far ? 'step(.985,id)' : 'step(.996,id)') + '*')); cut('vec3(1.,.62,.24)*win*on;}}', null, '');
+    cut('if(vw.z>0.){float kd=', 'vec3(1.,.62,.24)*win*on;}}', WALL(la, bright).replace('ON*', (far ? 'step(.985,id)' : 'step(.996,id)') + '*')); cut('vec3(1.,.62,.24)*win*on;}}', null, '');
     s.fragmentShader = 'uniform vec3 hz;' + Heavens.CAST + SUN(f).replace('void main() {', NOISE + 'void main() {'); },
   make(T3, r) {
   const gl = r.getContext(); if (!r.capabilities.isWebGL2 || !gl.getExtension('EXT_color_buffer_float')) return null;
@@ -72,14 +72,14 @@ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.,.45)*directionalLights[0].co
     vec3 film(vec3 x){return x*(x*2.51+.03)/(x*(x*2.43+.59)+.14);}
     void main(){vec3 c0=clamp(texture2D(t,u).rgb,0.,4.),c=pow(c0,vec3(2.2));float w=far(u),a=0.,n=0.;
       for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 q=u+vec2(float(i),float(j))*px*1.3;float k=1./(1.+abs(far(q)-w)/(w*.02+.05)*4.);a+=texture2D(ao,q).r*k;n+=k;}a=mix(1.,a/n,deep);
-      c*=mix(vec3(a),vec3(1.),vec3(.06,.07,.11)*(1.-a)*2.);c+=texture2D(gl,u).rgb*mix(.10,.55,night);
-      c*=mix(.98,1.02,night);float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,mix(1.02,.95,night)));vec3 f=mix(film(c*.95),1.-exp(-c*1.5),.5);f=mix(f,f*mix(vec3(.96,.99,1.05),vec3(1.035,1.005,.955),smoothstep(.04,.7,l)),.8*(1.-night));
+      c*=mix(vec3(a),vec3(1.),vec3(.06,.07,.11)*(1.-a)*2.);c+=texture2D(gl,u).rgb*mix(.10,.8,night);
+      c*=mix(vec3(1.),vec3(1.05,1.22,1.08),night);float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,mix(1.02,.74,night)));vec3 f=mix(film(c*.95),1.-exp(-c*1.5),.5);f=mix(f,f*mix(vec3(.96,.99,1.05),vec3(1.035,1.005,.955),smoothstep(.04,.7,l)),.8*(1.-night));
       f=pow(clamp(f,0.,1.),vec3(1./2.2));f+=(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5)/255.;gl_FragColor=vec4(mix(c0,f,amt),1.);}`);
   let W = 0, H = 0; const v2 = new T3.Vector2(), pass = (m, to) => { quad.material = m; r.setRenderTarget(to); r.render(stage, eye); };
   return { main, U,
     // amt: 1 on the ground, 0 out in space. deep: how much of the soft shade to use.
     draw(scene, c, { night = 0, amt = 1, deep = 1 } = {}) { r.getDrawingBufferSize(v2); if (v2.x !== W || v2.y !== H) { W = v2.x; H = v2.y; main.setSize(W, H); ao.setSize(Math.ceil(W / 2), Math.ceil(H / 2)); for (const q of [g1, g2]) q.setSize(Math.ceil(W / 6), Math.ceil(H / 6)); }
-      const t = Math.tan(c.fov * Math.PI / 360), auto = r.shadowMap.autoUpdate; ta.value.set(t * c.aspect, t); r.setRenderTarget(main); r.render(scene, c); r.shadowMap.autoUpdate = false; AO.uniforms.px.value.set(1 / W, 1 / H); U.px.value.set(2 / W, 2 / H); if (deep > 0) pass(AO, ao); PICK.uniforms.px.value.set(1.5 / W, 1.5 / H); pass(PICK, g1); BLUR.uniforms.t.value = g1.texture; BLUR.uniforms.d.value.set(6 / W, 0); pass(BLUR, g2); BLUR.uniforms.t.value = g2.texture; BLUR.uniforms.d.value.set(0, 6 / H); pass(BLUR, g1);
+      const t = Math.tan(c.fov * Math.PI / 360), auto = r.shadowMap.autoUpdate; ta.value.set(t * c.aspect, t); r.setRenderTarget(main); r.render(scene, c); r.shadowMap.autoUpdate = false; AO.uniforms.px.value.set(1 / W, 1 / H); U.px.value.set(2 / W, 2 / H); if (deep > 0) pass(AO, ao); PICK.uniforms.px.value.set(1.5 / W, 1.5 / H); pass(PICK, g1); for (const k of [4, 9]) { BLUR.uniforms.t.value = g1.texture; BLUR.uniforms.d.value.set(k / W, 0); pass(BLUR, g2); BLUR.uniforms.t.value = g2.texture; BLUR.uniforms.d.value.set(0, k / H); pass(BLUR, g1); }
       U.night.value = night; U.amt.value = amt; U.deep.value = deep; pass(LAST, null); r.shadowMap.autoUpdate = auto; },
     dispose() { for (const q of [main, ao, g1, g2]) q.dispose(); dep.dispose(); for (const q of [AO, PICK, BLUR, LAST]) q.dispose(); quad.geometry.dispose(); } };
 } };
