@@ -4,6 +4,14 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## Next
 
+## 0.0.57
+
+- The pit on I-25: one height tile loading could wipe heights another was using. Fixed for every town. test/maps.js pit.
+- Dry ground by the sea is no longer drawn blue.
+- Laying by hand: each big piece unrolls a round patch, up to 16 ft wide, with a hoop to show the size and a count of what it brought in. One sound instead of sixteen.
+- Tab opens Upgrades, Q and E only turn, Shift runs, C or Controls lists every key.
+- Your towns rank by percent done.
+
 ## 0.0.56
 
 - What's new lists recent versions in plain words (notes.json, add an entry at each release).
