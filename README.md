@@ -48,7 +48,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
 - `node test/playtest.js` checks the recorder: helpers made to misbehave are caught, the save is untouched, and private names stay out.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
-- `node test/reach.js` checks how much of the county, state and country is green, and that those lines fit on every screen. `node test/reach.js live` (needs the network) checks real counties against the Census Bureau.
+- `node test/reach.js` checks how much of the county, state and country is green, and that the Progress menu lists it right and fits on every screen. `node test/reach.js live` (needs the network) checks real counties against the Census Bureau.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
@@ -66,7 +66,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `shows`, `quarter`, `find`, `bridges` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -78,7 +78,7 @@ Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, t
 
 `js/famous.js` is about 100 sights people travel to see, each at the spot the map gives it. `tools/famous.txt` is the list to edit; `node tools/make-famous.js` looks every one up again and leaves out what the map doesn't have. It decides three things: a first visit starts beside the best sight when the famous part of town is far from its middle (Las Vegas; `famousStart`), the gold dots around the compass, and what comes first under Places around here. A town somebody already started keeps its origin. Each town gives one free ride to a named place (`s.rode`), before Rides around town is bought.
 
-Outside Denver, `WORLD1` and `SMALL` in `js/sights.js` list hand-drawn sights by latitude and longitude (the Strat, the Welcome sign, the Lincoln Memorial, the Washington Monument, St. Louis Cathedral). `js/shows.js` runs the Fountains of Bellagio and the Luxor's beam, slow enough that nothing flashes, and still under reduced motion.
+Outside Denver, `WORLD1` and `SMALL` in `js/sights.js` list hand-drawn sights by latitude and longitude (the Strat, the Welcome sign, the Lincoln Memorial, the Washington Monument, St. Louis Cathedral). The big ones live in `js/grand.js`: the Eiffel Towers in Paris and Las Vegas (one drawing, two sizes), the Bellagio with its lake village, and Fremont Street's canopy, each inside a triangle budget that `test/maps.js grand` checks. `js/shows.js` runs the Fountains of Bellagio and the Luxor's beam, slow enough that nothing flashes, and still under reduced motion.
 
 Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
@@ -88,7 +88,7 @@ Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), o
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 
-How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). A town counts toward the county its middle is in. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
+How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). `Reach.tree(game, open)` nests the same sums from the planet through continents and their parts (`PARTS`, the United Nations' grouping) down to towns; the Progress menu (`progress` in `js/ring.js`) shows it, one place at a time, most done first. A town counts toward the county its middle is in. Grass that tagalongs lay between towns is split by the real borders its line crosses (`holds` in `js/tiles.js`) and remembered in `roads`. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
 
 ### The lie of the land
 
