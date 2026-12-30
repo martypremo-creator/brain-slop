@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.49
+
+- Tagalongs run between towns in a straight line at 25 miles an hour, from wherever they are, and leave real grass along the way. They never teleport.
+- Buildings that wake up where you can see them do it slowly, with light climbing the walls once. The rest are counted.
+
 ## 0.0.48
 
 - Las Vegas dropped Marty far from the Strip. New towns now start beside a famous sight when it is far from the middle, small gold dots around the compass lead to famous sights, each town gives one free ride to a named place, and the places list puts famous sights first. Towns already started stay exactly where they were. test/maps.js famous.
