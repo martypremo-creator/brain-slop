@@ -1,4 +1,6 @@
 [
+{"v": "0.0.52", "notes": ["Shorter menus: settings and numbers sit behind Options.", "Your towns are listed from most grass to least."]},
+{"v": "0.0.51", "notes": ["Laying by hand pays off big: 40 strong pieces, one back every 8 seconds.", "Press F to keep going without holding the button.", "Tagalongs keep up with fast boots and lay a narrower strip."]},
 {"v": "0.0.49", "notes": ["Tagalongs run to you from the last town and leave a line of grass behind them.", "Buildings you can see wake up slowly, with light climbing the walls."]},
 {"v": "0.0.48", "notes": ["Gold dots on the compass lead to famous sights, and each town gives you one free ride to a named place.", "New towns start near a famous sight when it's far from the middle of town.", "See how much of your county, state and country is green."]},
 {"v": "0.0.47", "notes": ["Long games save 4 to 6 times smaller, with every square in place.", "A notice shows if the game ever can't save."]},
