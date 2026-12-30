@@ -1,0 +1,4 @@
+// Takes a saved playtest report apart: node tools/read-playtest.js report.html outdir. Prints the text and writes its pictures as files. Reports are private: never commit one.
+const fs = require('fs'), path = require('path'), [, , file, out = '.'] = process.argv, h = fs.readFileSync(file, 'utf8'), plain = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); fs.mkdirSync(out, { recursive: true });
+console.log(plain(h.match(/<pre id="log">([^]*?)<\/pre>/)[1])); console.log('\n## Pictures');
+for (const [, id, type, data, why] of h.matchAll(/<figure id="(p\d+)"><img alt="" src="data:image\/(\w+);base64,([^"]+)"><figcaption>([^<]*)/g)) { const f = path.join(out, `${id}.${type === 'jpeg' ? 'jpg' : 'png'}`); fs.writeFileSync(f, Buffer.from(data, 'base64')); console.log(f, plain(why)); }
