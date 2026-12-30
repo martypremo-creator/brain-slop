@@ -14,6 +14,10 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
+Its list also has Your people (jump to anyone you hired), Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
+
+Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
+
 ## Feedback loop
 
 1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
@@ -42,6 +46,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
+- `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
 - `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places` or `world` to run one part.
 
 ## Real maps anywhere
@@ -49,6 +54,8 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 `js/tiles.js` reads Overture Maps' public PMTiles files straight from the browser with byte-range requests: no key, no server, no build step. It runs as a worker, cuts the data into 1,024 ft tiles in feet from the town's origin, and keeps what it fetched in the browser. Overture deletes releases after 60 days, so it looks up the newest one. `js/real.js` keeps the tiles around the player and draws them. Denver's middle (`js/denver.js`) ships with the game, so it works at once and offline. Opened as a file, the game doesn't fetch maps unless the address has `?live`.
 
 Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
+
+`js/sights.js` draws a few Denver places by hand on their real footprints (the Capitol, the art museum, Civic Center, Wizard's Chest, Washington Park, the Ritchie Center, the Carvana tower), and gives parking garages their decks in any town. `LIST` in it matches a building by where it stands. Stairs lift only the drawing (`Land.deck`); squares stay flat x and z.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
 

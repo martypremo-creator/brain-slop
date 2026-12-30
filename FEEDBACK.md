@@ -2,6 +2,28 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next version
+
+From a walk around Denver:
+
+- The Capitol "just doesn't have the stairs or anything": it has its west and north stairs, which can be climbed, plus porches, columns, windows and a proper gold dome.
+- The art museum shows its underside, has no "crazy front doors" and is "pretty square still": the floor is closed, the entrance is there, and the walls lean and fold like the real one.
+- "Civic Center Park looks boring": flower beds, statues, the stone colonnades and City Hall. Flower beds give way to grass.
+- Wizard's Chest should look cooler: it has its castle front.
+- Washington Park looked bad: trees, reeds and stones along the lakes, geese and the boathouse. The map has almost no trees there, so their spots are approximate. The goose island takes grass.
+- "you can't really tell this is DU", a garage with only its elevator shafts, "no big gold building": parking garages have their decks in every town, and the Ritchie Center has its gold tower.
+- Carvana "still looks wrong": it is a glass tower with the cars stacked inside.
+- Walls that face away from the sun were lit wrongly on landmarks. Fixed.
+
+## 0.0.28
+
+- "buy like home points that you want to go back to", "Not too many, but a couple": Home spots in the Menu. Three at most, for 500, 5,000 and 50,000 coins. Name them, move them, go back from anywhere.
+- Coming back to a town now puts you where you last stood there, and B takes you back to where you were before a jump.
+- Your people: a list of everyone you hired, and a way to go see them.
+- "I do kind of miss the daunting like zero point 0.0000125% done meter": back, under the town name, every zero included.
+- "I don't need a suggested buy": gone. "I know how a compass works": the words beside it are gone.
+- "monitor stats, monitor FPS": P shows a small stats view, T marks a tear, and there is a report to copy.
+
 ## 0.0.27
 
 - "Everything's still just flat, huh?", and mountains that should be walkable: the ground now has its real height, everywhere. You can climb the hills around Glenwood and turf them. Nothing already laid moves.

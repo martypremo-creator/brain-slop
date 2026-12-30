@@ -6,7 +6,7 @@ body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Ge
 .ring #stage::after{content:'';position:absolute;left:0;bottom:0;width:620px;max-width:100%;height:330px;pointer-events:none;background:radial-gradient(75% 95% at 10% 94%,rgba(var(--dusk),.82),rgba(var(--dusk),.45) 50%,rgba(var(--dusk),0))}
 .ring #game :is(#hud,#place){display:none}
 .ring #game button{background:none!important;color:var(--cream);border-radius:0;font-weight:500}
-.ring #game :is(#rtown,#hint,#toasts,#rtrips,.ver,#shop){text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
+.ring #game :is(#rfolk,#rtown,#hint,#toasts,#rtrips,.ver,#shop){text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
 .ring :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .ring #top{position:static;display:block}
 /* the small ring */
@@ -16,12 +16,13 @@ body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Ge
 #pane>span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;text-shadow:0 1px 4px rgb(var(--dusk))}
 #pane b{font-weight:500;font-size:28px;line-height:1;font-variant-numeric:lining-nums tabular-nums}.coin{width:24px;height:24px;display:block;flex:none}
 #pane small{font:500 15px/1 Fraunces,Georgia,serif;color:var(--gold)}#pane small:empty{display:none}
-#rtown,#rsod,#rtrips,#rready,#rway{display:none}
+#rfolk,#rtown,#rsod,#rtrips,#rready,#rway{display:none}
 /* what you can afford, by name */
 .ring #rready{display:flex;flex-direction:column;align-items:flex-start;position:absolute;z-index:5;left:34px;bottom:212px;pointer-events:none;text-shadow:0 0 12px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
 .ring #game #rready button{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:3px 8px 3px 0;min-height:44px;font-size:18px;transition:color 1s;background:radial-gradient(closest-side,rgba(var(--dusk),.6),rgba(var(--dusk),0))!important}#rready .art{width:38px;height:38px}#rready i{font-style:normal;font-size:16px;opacity:.8}.ring #game #rready .hot{color:var(--gold);font-size:21px}.ring #game #rready button:hover{color:var(--gold)}#rready .hot.in{animation:rin .9s ease-out}.ring #game #rready .more{font-size:16px;font-style:italic;min-height:36px;padding-left:50px}
 .ring #rtown{display:block;position:absolute;z-index:5;left:212px;bottom:66px;pointer-events:none}
-#rtown b{display:block;font-size:44px;line-height:1.05;font-weight:500;font-style:italic}#rtown span{display:block;font-size:18px;margin-top:4px}#rtown span+span{font-size:15px;margin-top:2px;opacity:.85}#rtown span:empty{display:none}
+#rtown b{display:block;font-size:44px;line-height:1.05;font-weight:500;font-style:italic}#rtown span{display:block;font-size:18px;margin-top:4px}#rtown span+span{font-size:16px;margin-top:3px;color:var(--gold)}#rtown span:empty{display:none}
+.ring #rfolk:not([hidden]){display:block;position:absolute;z-index:6;right:104px;top:14px;font-size:20px;font-style:italic;padding:8px 6px}.ring #tw :is(#tq,label)[hidden]{display:none}#rtown span:last-child::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:0 80% 0 80%;background:linear-gradient(#d6f57e,#6fbf3a)}
 .ring #rtrips{display:block;position:absolute;z-index:6;right:22px;top:14px;font-size:20px;font-style:italic;padding:8px 6px}
 .ring #stage .ver{left:auto;right:28px;bottom:16px;font-size:15px;font-weight:500;color:var(--cream);z-index:5}
 .ring #rsod{display:flex;gap:5px;position:absolute;right:28px;bottom:48px;z-index:4;pointer-events:none}
@@ -31,21 +32,24 @@ body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Ge
 @keyframes rin{from{transform:translateY(10px);opacity:0}}
 /* the compass */
 .ring #rway:not([hidden]){display:flex;align-items:center;gap:12px;position:absolute;z-index:5;left:22px;top:18px;pointer-events:none;font-size:18px;text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
-#rway::before{content:'';position:absolute;left:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(closest-side,rgba(var(--dusk),.7),rgba(var(--dusk),0));z-index:-1}
+#rway span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#rway::before{content:'';position:absolute;left:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(closest-side,rgba(var(--dusk),.7),rgba(var(--dusk),0));z-index:-1}
 #rway svg{width:88px;height:88px;overflow:visible;flex:none}#rway .l{fill:none;stroke:url(#rgold);stroke-width:1}#rway circle.l{stroke:rgba(255,244,220,.5)}#rway path.l{stroke:rgba(255,244,220,.5)}#rway .at,#rway .n{fill:var(--gold)}#rway .s{fill:rgba(255,244,220,.4)}#rway .bg{fill:rgba(var(--dusk),.85)}
 #rway text{fill:var(--cream);font:600 15px Fraunces,Georgia,serif;text-anchor:middle;dominant-baseline:central}#rway .N{fill:var(--gold)}
+/* how it is running, only when asked for */
+#rstat{display:none}.ring #rstat:not([hidden]){display:block;position:absolute;z-index:5;right:22px;top:66px;width:272px;padding:4px 6px;font-size:15px;line-height:1.35;text-shadow:0 1px 3px rgb(var(--dusk));font-variant-numeric:lining-nums tabular-nums}
+#rstat::before{content:'';position:absolute;inset:-70px -70px -60px;z-index:-1;background:radial-gradient(closest-side,rgba(var(--dusk),.88) 45%,rgba(var(--dusk),.5) 75%,rgba(var(--dusk),0));pointer-events:none}#rstat b{font-size:22px;font-weight:500;font-style:italic}#rstat canvas{display:block;width:100%;height:44px;margin:6px 0}#rstat dl{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:0}#rstat dd{margin:0;text-align:right}#rstat dt{opacity:.85}#rstat p{margin:4px 0 0;display:flex;gap:16px;min-height:20px}#rstat textarea{width:100%;font:12px/1.3 monospace;background:none;color:var(--cream);border:1px solid rgba(255,227,163,.4)}
+.ring #game #rstat button{white-space:nowrap;padding:6px 0;min-height:40px;font-size:16px;color:var(--gold)}.ring #game.open #rstat{visibility:hidden}body.ring.bar #rstat{margin-top:84px}
 /* the list */
 .ring #game #shop{display:none;position:absolute;inset:0;z-index:4;padding:0;overflow:hidden;background:rgba(var(--dusk),.88)}
 .ring #game.open #shop{display:block;animation:rfade .25s}@keyframes rfade{from{opacity:0}}
-.ring #game.open :is(#rtown,#rway,#rtrips,#hint,#rsod,#rready,#rready button){opacity:0;pointer-events:none}.ring #game.open #stage{position:static}.ring #game.open #pane{z-index:7}.ring #game.open #toasts{z-index:8;top:22px}
+.ring #game.open :is(#rfolk,#rtown,#rway,#rtrips,#hint,#rsod,#rready,#rready button){opacity:0;pointer-events:none}.ring #game.open #stage{position:static}.ring #game.open #pane{z-index:7}.ring #game.open #toasts{z-index:8;top:22px}
 #rwrap{display:contents}#rhead{position:absolute;left:230px;top:18px;display:flex;align-items:baseline;gap:20px}#rhead h2{font-size:36px;font-weight:500;font-style:italic}#rhead p{margin:0;font-size:19px;color:var(--gold)}
 #rlist{position:absolute;left:230px;right:280px;top:82px;bottom:16px;max-width:900px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#e9b87288 transparent;display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-content:start;grid-auto-rows:max-content}
-#rlist h3{margin:20px 0 4px;font-size:17px;font-weight:500;color:var(--gold)}#rbest,#rdesc{grid-column:1/-1}#rdesc{margin:20px 0 6px;font-size:16px;line-height:1.35;opacity:.85}
+#rlist h3{margin:20px 0 4px;font-size:17px;font-weight:500;color:var(--gold)}#rdesc{grid-column:1/-1}#rdesc{margin:20px 0 6px;font-size:16px;line-height:1.35;opacity:.85}
 .ring #game #rlist button{position:relative;order:0;display:grid;grid-template-columns:44px 1fr auto;gap:1px 14px;align-items:center;width:100%;min-height:62px;margin:0;padding:7px 4px;text-align:left}.ring #game #rlist button[hidden]{display:none}
 .ring #rlist button>*{grid-column:2}.ring #rlist button>span{font-size:19px;line-height:1.15;align-self:end}.ring #rlist button>em{font-style:normal;font-size:15px;line-height:1.25;opacity:.85;align-self:start}.ring #rlist button>svg{grid-area:1/1/span 2/auto}.ring #rlist button>i{grid-area:1/3/span 2/auto;font-style:normal;font-size:19px;white-space:nowrap}
 .ring #rlist button>span::after{content:attr(data-n);font-size:14px;opacity:.7;margin-left:10px}.ring #rlist button[data-i]>small{display:none}
 .ring #rlist button[data-i]:not(.can){opacity:.62}.ring #rlist .can>i{color:var(--gold)}.ring #rlist .can>i::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:0 80% 0 80%;background:linear-gradient(#d6f57e,#6fbf3a);vertical-align:1px}.ring #rlist button:hover>span{color:var(--gold)}
-.ring #game #rlist #rbest{grid-template-columns:64px 1fr auto;padding:4px 4px 12px;border-bottom:1px solid rgba(255,227,163,.35)}.ring #rbest>small{font:500 15px/1.2 Fraunces,Georgia,serif;color:var(--gold)}.ring #rlist #rbest>span{font-size:27px}.ring #rlist #rbest>em{font-size:17px}.ring #rlist #rbest>svg{grid-row:1/span 3;--size:62px}.ring #rlist #rbest>i{grid-row:1/span 3;font-size:25px}
 .art{--size:42px;width:var(--size);height:var(--size);overflow:visible;filter:drop-shadow(0 3px 5px rgba(12,7,20,.7))}
 .art :is(path,circle,ellipse){fill:rgba(42,26,58,.85);stroke:url(#rgold);stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}.art .l{fill:none;stroke-width:.9}.art .g{fill:url(#rgrass);stroke:#d9f59a;stroke-width:.5}.art .y{fill:#ffcf6b}
 /* everything else, as plain words down the right */
@@ -59,7 +63,7 @@ body.ring.bar{padding-top:0}body.ring.bar #game{height:100vh;height:100dvh}
 .ring #bar{height:auto;padding:16px 18px 60px;border:0;background:linear-gradient(rgba(214,120,44,.92),rgba(214,120,44,.6) 45%,rgba(214,120,44,0));color:#fff;pointer-events:none;gap:4px 22px;text-shadow:0 0 12px #5a2508,0 1px 3px #3d1804}
 .ring #bar::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--gold);box-shadow:0 0 22px 4px #ffcf7a}
 .ring #bar b{font:500 27px/1.1 Fraunces,Georgia,serif}.ring #bar span{font-size:15px}.ring #bar button{pointer-events:auto;animation:none;background:none;color:#fff;font-size:25px;font-weight:600;border-radius:0;padding:4px 2px;min-height:44px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-shadow:inherit}
-body.ring.bar :is(#hint,#rtrips,#toasts,#rway){margin-top:84px}body.ring.bar :is(#rside,#rlist){top:150px}body.ring.bar :is(#rclose,#rhead){top:90px!important}
+body.ring.bar :is(#rfolk,#hint,#rtrips,#toasts,#rway){margin-top:84px}body.ring.bar :is(#rside,#rlist){top:150px}body.ring.bar :is(#rclose,#rhead){top:90px!important}
 /* windows: towns, start over, rate it */
 .ring dialog{background:rgba(var(--dusk),.95);color:var(--cream);border-radius:4px;padding:28px 30px;box-shadow:0 24px 70px rgba(0,0,0,.55);font-weight:500}.ring dialog::backdrop{background:rgba(var(--dusk),.55)}
 .ring dialog h2{font-weight:500;font-style:italic;font-size:32px}
@@ -77,6 +81,8 @@ body.ring.bar :is(#hint,#rtrips,#toasts,#rway){margin-top:84px}body.ring.bar :is
  .coin{width:19px;height:19px}
  .ring #rtown{right:12px;bottom:36px}#rtown span+span{font-size:14px;line-height:1.15}#rtown b{font-size:30px}#rtown span{font-size:15px}
  .ring #stage .ver{right:12px;bottom:8px;font-size:13px}.ring #rsod{right:12px;bottom:auto;top:64px;gap:3px}#rsod i{width:11px;height:7px}
+ .ring #rstat:not([hidden]){right:12px;top:150px;width:236px;font-size:13px}#rstat b{font-size:18px}#rstat canvas{height:30px}#rstat p{gap:12px}.ring #game #rstat button{font-size:14px}
+ .ring #rfolk:not([hidden]){display:none}
  .ring #rway:not([hidden]){left:8px;top:8px;gap:8px;font-size:15px}#rway svg{width:64px;height:64px}#rway text{font-size:18px}
  .ring #hint{top:74px;font-size:17px;padding:16px 34px;width:100%}.ring #toasts{top:170px}.ring #toasts p{font-size:21px;text-align:center}.ring #rtrips{right:12px;top:8px}
  .ring #rready{left:16px;bottom:146px}.ring #game #rready button{font-size:16px;min-height:40px;gap:8px}#rready .art{width:30px;height:30px}.ring #game #rready .hot{font-size:18px}#pane small{font-size:12px}#pane>span{gap:3px}

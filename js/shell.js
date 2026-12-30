@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.27';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.28';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
@@ -32,7 +32,7 @@ const api = {
       if (few) { const b = document.createElement('button'); b.className = 'all'; b.textContent = `See all ${list.length} towns`; b.onclick = () => { all = true; board(list); $('tl').querySelector('button')?.focus(); }; $('tl').append(b); } };
     const show = list => $('tl').replaceChildren(...list.map(([n, note, fn, far]) => { const b = document.createElement('button'), i = document.createElement('small'); b.textContent = n; i.textContent = note; b.append(i); if (far) { const e = document.createElement('em'); e.textContent = far; b.append(e); } b.onclick = () => { $('tw').close(); fn(); }; return b; }));
     $('tq').onkeydown = e => { if (e.key === 'Enter' && $('tq').value.trim().length > 1) { e.preventDefault(); $('tl').querySelector('button')?.click(); } };
-    $('tt').textContent = t; $('tw').querySelector('label').textContent = say.ask || 'Type any town on Earth'; $('tq').placeholder = say.hint || 'Paris, Tulum, Glenwood Springs'; $('tq').value = ''; $('tq').oninput = () => { const q = $('tq').value; $('th').textContent = q.trim().length > 1 ? '' : say.head || 'Your towns'; $('th').hidden = q.trim().length > 1 || !items.length; const rank = !Array.isArray(items[0]) && items.length > 0 && q.trim().length < 2; $('ts').hidden = !rank; if (rank) return board(items); const r = q.trim().length > 1 ? find(q) : Array.isArray(items[0]) ? items : []; show(r); if (!r.length && q.trim().length > 1) $('tl').textContent = say.none || 'No town by that name.'; }; $('tq').oninput(); if (cur) cur.ptr.down = false; $('tw').showModal(); $('tq').focus(); },
+    $('tt').textContent = t; $('tw').querySelector('label').textContent = say.ask || 'Type any town on Earth'; $('tq').placeholder = say.hint || 'Paris, Tulum, Glenwood Springs'; $('tq').value = ''; $('tq').hidden = $('tw').querySelector('label').hidden = !find; $('tq').oninput = () => { const q = $('tq').value; $('th').textContent = q.trim().length > 1 ? '' : say.head || 'Your towns'; $('th').hidden = !find || q.trim().length > 1 || !items.length; const rank = !Array.isArray(items[0]) && items.length > 0 && q.trim().length < 2; $('ts').hidden = !rank; if (rank) return board(items); const r = q.trim().length > 1 ? find(q) : Array.isArray(items[0]) ? items : []; show(r); if (!r.length && q.trim().length > 1) $('tl').textContent = say.none || 'No town by that name.'; }; $('tq').oninput(); if (cur) cur.ptr.down = false; $('tw').showModal(); (find ? $('tq') : $('tl').querySelector('button') || $('tx')).focus(); },
   win(t, p) { mark('marks', 'WON'); $('wt').textContent = t; $('wp').textContent = p; if (cur) cur.ptr.down = false; setTimeout(() => { if (cur && !$('win').open) $('win').showModal(); }, 1200); } };
 
 // Play log: one document per sitting, so pacing can be read without anyone writing it up.
@@ -50,7 +50,7 @@ function open(k) {
   keep(k); let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
   $('game').style.setProperty('--a', G.accent);
   $('game').classList.toggle('quiet', !!cur.quiet); $('pane').hidden = !cur.quiet; $('game').classList.remove('open'); $('shop').innerHTML = (cur.more ? '<p id="extra"></p>' : '') + (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
-  if (k === 'walk') { Ring.say = api.toast; Ring.start(cur); }
+  if (k === 'walk') { Ring.say = api.toast; Ring.pick = api.pick; Ring.start(cur); Stats.start(cur, BUILD); }
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
@@ -80,8 +80,8 @@ function showUpdate() { const n = newer(latest, BUILD); for (const b of document
 async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
 $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !$('bar').hidden && !e.ctrlKey && !e.metaKey && !/TEXTAREA|INPUT/.test(e.target.tagName)) update(); }); if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
-$('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Ring.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
-function close() { save(); flush('back to menu'); Ring.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+$('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
+function close() { save(); flush('back to menu'); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
 $('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
@@ -102,8 +102,8 @@ cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wh
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
-  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !window.SLOP_PAUSE) { cur.step(dt); } if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
+  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }
