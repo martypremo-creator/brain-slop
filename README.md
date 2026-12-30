@@ -20,7 +20,7 @@ Press P in Turf the Planet, or pick Show stats in its list, to see how it is run
 
 ## Playtests
 
-**Start playtest** at the bottom right records a sitting (`js/playtest.js`). **Add a note** (N) pauses the game and takes a picture. **End session** saves one HTML file to Downloads: notes, purchases, a line a minute, which menus were used, errors, pictures, and maps from above. It also watches the helpers once a second and writes down who stopped, paced, bunched up, fell behind, jumped, stood in a wall or left gaps, where, and what they were trying to do, with a small map of that spot.
+**Start playtest** at the bottom right records a sitting (`js/playtest.js`). **Add a note** (N) pauses the game and takes a picture. **End session** keeps a report in the browser, where it can be read from the open tab (`Playtest.reports()`, `Playtest.report(id)`, `Playtest.picture(id, 'p3')`); "Save a file too" puts it in Downloads as one HTML file. The last three are kept, 3 MB of pictures each at most, in a database apart from the saves. A report has notes, purchases, a line a minute, which menus were used, errors, pictures, and maps from above. Every line and picture has the local date and time, and the screen shows the same clock while recording, so a screen video can be matched to it. It also watches the helpers once a second and writes down who stopped, paced, bunched up, fell behind, jumped, stood in a wall or left gaps, where, and what they were trying to do, with a small map of that spot.
 
 A recording lives in the browser's own database until it is ended, so it survives updates and reloads. It never touches the save and is never sent anywhere. Reports say where somebody played, so never commit one. `node tools/read-playtest.js report.html outdir` prints the text and unpacks the pictures. `Playtest.text()` in the console gives the text so far.
 
@@ -34,7 +34,7 @@ A recording lives in the browser's own database until it is ended, so it survive
 
 ## Releasing
 
-Bump `BUILD` in `js/shell.js`, `version.json`, and every `?v=` in `index.html`. Open games check `version.json` once a minute and offer the update.
+Bump `BUILD` in `js/shell.js`, `version.json`, and every `?v=` in `index.html`, and add the new version on top of `notes.json`, one plain line for each thing a player would notice. That list is what What's new shows. Open games check `version.json` once a minute and offer the update.
 
 ## Tests
 
@@ -76,7 +76,7 @@ Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, t
 
 `js/famous.js` is about 100 sights people travel to see, each at the spot the map gives it. `tools/famous.txt` is the list to edit; `node tools/make-famous.js` looks every one up again and leaves out what the map doesn't have. It decides three things: a first visit starts beside the best sight when the famous part of town is far from its middle (Las Vegas; `famousStart`), the gold dots around the compass, and what comes first under Places around here. A town somebody already started keeps its origin. Each town gives one free ride to a named place (`s.rode`), before Rides around town is bought.
 
-Outside Denver, `WORLD1` and `SMALL` in `js/sights.js` list hand-drawn sights by latitude and longitude (the Strat, the Welcome sign, the Lincoln Memorial, the Washington Monument). `js/shows.js` runs the Fountains of Bellagio and the Luxor's beam, slow enough that nothing flashes, and still under reduced motion.
+Outside Denver, `WORLD1` and `SMALL` in `js/sights.js` list hand-drawn sights by latitude and longitude (the Strat, the Welcome sign, the Lincoln Memorial, the Washington Monument, St. Louis Cathedral). `js/shows.js` runs the Fountains of Bellagio and the Luxor's beam, slow enough that nothing flashes, and still under reduced motion.
 
 Names stand in the world, never on the screen (`js/names.js`): street signs at the main corners and lettering on key places. `corners` in `js/tiles.js` finds where named streets really meet; `keys` ranks buildings by size and by how public they are, keeps at most three within 450 feet, and names a big unnamed store or hotel from Overture's places file. Lettering is plain type, no logos. The one line on screen is `#where`, beside the compass: `where()` on the game gives the street and the neighborhood, park or best known thing nearby.
 
