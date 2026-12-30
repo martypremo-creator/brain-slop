@@ -98,7 +98,7 @@ const Sfx = { on: true, ac: null, last: 0,
   motor(d = 3, vol = .1) { const a = this.ac; if (!a || !this.on || a.state !== 'running') return; const t = a.currentTime, o = a.createOscillator(), q = a.createOscillator(), m = a.createGain(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(28, t); o.frequency.linearRampToValueAtTime(58, t + d * .3); o.frequency.linearRampToValueAtTime(34, t + d); q.type = 'square'; q.frequency.setValueAtTime(5, t); q.frequency.linearRampToValueAtTime(17, t + d * .3); q.frequency.linearRampToValueAtTime(4, t + d); m.gain.value = .6; lg.gain.value = .4; f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * 2.4, t + d * .25); g.gain.setValueAtTime(vol * 2.4, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d); q.connect(lg).connect(m.gain); o.connect(m).connect(f).connect(g).connect(a.destination); o.start(t); q.start(t); o.stop(t + d); q.stop(t + d); },
   tune(ns) { ns.forEach((n, i) => setTimeout(() => this.blip(n, .16, 'triangle', .1, 0), i * 90)); } };
 const lvl = (g, id) => g.s.lv[id] || 0;
-const costOf = (g, it) => Math.ceil(it.base * it.mul ** lvl(g, it.id));
+const costOf = (g, it) => Math.ceil(it.base * it.mul ** (it.n ? it.n() : lvl(g, it.id))); // `n` lets a game price something by more than how many were bought
 const maxed = (g, it) => lvl(g, it.id) >= (it.max ?? Infinity);
 const canBuy = (g, it) => !maxed(g, it) && (!it.show || it.show()) && g.s[it.cur] >= costOf(g, it);
 function buy(g, it) {
