@@ -49,6 +49,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
+- `node test/music.js` checks that no piece in Turf the Planet has sour or minor chords, and that one game's music never hangs on into the next.
 - `node test/wake.js` checks buildings lighting up in stages, and `node test/crew.js` watches every kind of helper work.
 
 - `node test/away.js` checks work done while the game is closed (half speed, eight hours at most, never twice) and that big lawns survive a save with every square in place.

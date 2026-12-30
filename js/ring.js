@@ -36,7 +36,7 @@ function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.pe
 
 // In words, what the ring is counting: how close this lawn is to something you can picture.
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };
-function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(12, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
+function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(18, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
 const land = () => cur.peek?.().plan?.map?.area || 0;
 function about(q) { const s = cur.s, T = cur.peek?.().T?.name, a = land(); return !s.town ? 'Lay grass anywhere on Earth. The ring fills as you go.' : !q ? `${num(s.laid)} sq ft, and every bit of it is green.` : /^all /.test(q[1]) ? `The ring is ${T} itself: ${num(s.laid)} of ${num(q[0])} sq ft, ${share(s.laid / q[0])} done.` : `The ring fills toward your next goal, ${q[1]} of grass: ${num(s.laid)} of ${num(q[0])} sq ft.${a ? ` ${T} as a whole is ${share(s.laid / a)} done.` : ''}`; }
 
@@ -119,7 +119,7 @@ window.Ring = {
   get on() { return !!cur; },
   start(g) {
     cur = g; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Towns</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur?.trips(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rearth"></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Towns</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur?.trips(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; if (b.dataset.more) Ring.toggle(true); else $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; window.Still?.row(list, g); wrap.append(list); S.prepend(head, wrap);
@@ -134,7 +134,7 @@ window.Ring = {
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
     put($('where'), cur.where?.() || '');
-    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rtown').children[2], q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : '');
+    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rearth'), s.town && cur.earth && !cur.haunt ? `${share(s.total / cur.earth)} of the planet` : ''); put($('rtown').lastChild, q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : '');
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }
