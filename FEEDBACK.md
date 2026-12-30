@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.53
+
+- Bellagio fountains rise and fall slowly and stand still for anyone who asked for less motion. The Luxor has its beam at night.
+- Real shapes for the Strat, the Welcome sign, the Lincoln Memorial (you can climb the stairs) and the Washington Monument. test/maps.js shows.
+
 ## 0.0.52
 
 - The right side of the upgrades window shows only what you reach for while playing. The rest is behind Options, and the update button still shows by itself.
