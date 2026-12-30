@@ -12,7 +12,7 @@ const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : '
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 // Nobody Home starts from wherever Turf the Planet was when the two split.
-if (load('empty') === null && load('walk')) store('empty', load('walk'));
+if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.old(v.grid); for (const q of Object.values(v.s?.towns || {})) q.g = Turf.old(q.g); store('empty', v); } // Nobody Home can only read lawns written the old way
 // The planet leads, popcorn is second, and the first sketches wait behind a button.
 const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
 $('cards').innerHTML = ['walk', 'popcorn', 'empty'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
@@ -21,7 +21,7 @@ const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
 const api = {
-  toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
+  toast(t, hold) { const now = performance.now(); if (!hold && now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; if (hold) p.className = 'hold'; $('toasts').append(p); while ($('toasts').children.length > 2) ($('toasts').querySelector(':not(.hold)') || $('toasts').firstChild).remove(); setTimeout(() => p.remove(), hold || 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
   pick(t, items, find, say = {}) { const SORTS = [['Most done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];

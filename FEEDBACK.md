@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- "Yes, half speed, up to 8 hours": crews keep working while the game is closed or its tab is hidden, at about half speed, for up to eight hours at a time. A note says what they laid and earned when you come back. The same hours never count twice, and people in other towns work too.
+- Saves of very big lawns are about ten times smaller, so the extra grass always fits in the browser. Old saves open as before, with every square in place.
+
 ## 0.0.34
 
 - Found while testing, not reported: a crew sent to ground behind walls could walk back and forth in front of it until the game was reloaded. They now leave what they can't reach, and they no longer cross a nearly finished block for a few squares when there is a fresh one not much farther.
