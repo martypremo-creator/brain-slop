@@ -119,3 +119,6 @@ body.ring.bar :is(#rfolk,#hint,#rtrips,#rkeys,#toasts,#rway){margin-top:84px}bod
 .ring #tl{max-height:min(64vh,560px)}.ring #tl .prog{padding:7px 190px 7px 2px}.ring #tl .prog em{font-size:17px;font-variant-numeric:lining-nums tabular-nums;color:var(--gold);opacity:1}.ring #tl .prog.up{padding-right:2px;font-size:17px;color:var(--gold);font-style:italic}
 @media(max-width:700px){.ring #tl .prog:not(.up){padding-right:150px;font-size:18px}.ring #tl .prog em{font-size:14px}}
 .ring #tl em{font-variant-numeric:lining-nums tabular-nums}
+/* Something being said comes first, and the hint waits its turn, so they never sit on each other. */
+.ring #hint{transition:opacity .5s}.ring #stage:has(#toasts p) #hint{opacity:0}
+.ring #pane[data-key]::after{bottom:3px;background:rgb(var(--dusk))}

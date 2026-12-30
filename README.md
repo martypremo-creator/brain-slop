@@ -16,7 +16,7 @@ Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell'
 
 Everything about getting around is in one window, Go somewhere (M): Your people (jump to anyone you hired), places nearby, your towns, a search for any of them, Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
 
-Keys (`keys()` in `js/ring.js`, C in the game): WASD walks, Shift runs, Space hops, right-drag or Q and E turn the view, Tab opens the upgrades, M goes somewhere, F keeps going by itself, H calls the crew, V switches view, G swaps grass and real ground, B goes back. A new key goes in that list too, and in `KEYS` in `js/playtest.js`.
+Keys (`keys()` in `js/ring.js`, C in the game): WASD walks, Shift runs, Space hops, right-drag or Q and E turn the view, Tab opens the upgrades, M rises to a map of your green and back (`atlas()` in `js/walk.js`), J goes somewhere, F keeps going by itself, H calls the crew, V switches view, G swaps grass and real ground, B goes back. A new key goes in that list too, and in `KEYS` in `js/playtest.js`.
 
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
 
