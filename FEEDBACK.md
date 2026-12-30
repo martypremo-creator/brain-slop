@@ -5,6 +5,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 ## 0.0.45
 
 - "dude my guys follow me between towns", "no", "i dont like tha tloses the realizem": Tagalongs stay in the town they are in, like everyone else, and run to you when you come back. Old saves don't say where each one was hired, so the ones that already traveled stay where they are now.
+- Marty's stats report showed the game drawing at about two thirds of its size. A slow load was taken for a slow computer, for good. Now loading doesn't count, and the picture goes back to full size once frames are steady. test/sharp.js.
 
 ## 0.0.44
 
