@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.68
+
+- PR 12 joined: buying Crew equipment while crews pick their next block, calling the crew over before a new hire has moved, and See what they laid. New test: test/call.js.
+- Bridges in the ready-made Denver were measured before the hills had loaded, so posts, lamps, trim and weeds stood too high or too low. They are measured again once the hills are in, and the hills load first.
+- Parked cars are walked around by the same rule as cars on the highway. Grass still goes under them. Fences, walls and hedges stay passable, so no yard is cut off.
+
 ## 0.0.67
 
 - A single error used to stop the next frame from being asked for, so any game froze for good and left no trace. Now the next frame is asked for first, the last five errors are kept in this browser and in Copy report, and one message says what it was. Also for a graphics card that drops out.
