@@ -18,6 +18,12 @@ Its list also has Your people (jump to anyone you hired), Back where you were (B
 
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
 
+## Playtests
+
+**Start playtest** at the bottom right records a sitting (`js/playtest.js`). **Add a note** (N) pauses the game and takes a picture. **End session** saves one HTML file to Downloads: notes, purchases, a line a minute, which menus were used, errors, pictures, and maps from above. It also watches the helpers once a second and writes down who stopped, paced, bunched up, fell behind, jumped, stood in a wall or left gaps, where, and what they were trying to do, with a small map of that spot.
+
+A recording lives in the browser's own database until it is ended, so it survives updates and reloads. It never touches the save and is never sent anywhere. Reports say where somebody played, so never commit one. `node tools/read-playtest.js report.html outdir` prints the text and unpacks the pictures. `Playtest.text()` in the console gives the text so far.
+
 ## Feedback loop
 
 1. Play a game and press **Rate it**. The note is stored with playtime and upgrades bought.
@@ -38,6 +44,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
+- `node test/playtest.js` checks the recorder: helpers made to misbehave are caught, the save is untouched, and private names stay out.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
