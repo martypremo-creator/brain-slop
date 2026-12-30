@@ -95,3 +95,8 @@ body.ring.bar :is(#rfolk,#hint,#rtrips,#toasts,#rway){margin-top:84px}body.ring.
 @media(prefers-reduced-motion:reduce){.ring #toasts p,#rready .hot.in,.ring #game.open #shop{animation:none}}
 @media(max-width:700px){body.ring.bar #rwrap{top:140px}}
 @media(min-width:701px) and (max-width:1320px){.ring #hint{top:112px}}
+/* Where you are, in a few words, beside the compass. */
+#where{display:none}.ring #where{display:block;position:absolute;z-index:5;left:124px;top:50px;max-width:min(300px,24vw);font-size:18px;line-height:1.25;pointer-events:none;text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}.ring #game.open #where{opacity:0}body.ring.bar #where{margin-top:84px}
+@media(min-width:1321px) and (max-width:1500px){.ring #hint:not(:empty)~#where{top:84px}}
+@media(max-width:700px){.ring #where{left:84px;top:28px;font-size:15px;max-width:170px}}
+.ring #rway[hidden]~#where{display:none}

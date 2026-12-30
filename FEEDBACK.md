@@ -13,6 +13,12 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Wider roll goes up six times a level instead of nine.
 - With the biggest machines, crews in a town you had left worked faster than crews you were watching. They no longer do.
 
+## 0.0.30
+
+- Street signs stand at main corners, key places carry their real names, and one small line by the compass says which street and neighborhood you are in.
+- "I want more people to hire": the Road roller rolls a stripe down the street, takes the turns and keeps going. The Tagalong follows you and lays grass where you wander. Crews now go past twelve, yard pros and sod cutters to ten.
+- Getting dropped off inside a town is something you earn: "Rides around town", 10,000 coins, once. Walking, picking a town and home spots work as before.
+
 ## 0.0.29
 
 - "might as well doo active liught and active weather and stars per area": every town now has its own real sun, moon, planets, stars and weather, right now. Building shadows move with the sun, lamps and some windows come on after dark, and from space you see day, night and city lights.
