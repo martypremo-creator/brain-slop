@@ -2,6 +2,13 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.27
+
+- "Everything's still just flat, huh?", and mountains that should be walkable: the ground now has its real height, everywhere. You can climb the hills around Glenwood and turf them. Nothing already laid moves.
+- "you can't get to the Bellagio": Go to a place in the Menu takes the name of a park, hotel, landmark or street corner the map knows, and sets you down there.
+- "So weird to zoom out and only see like the small square sections": the whole town shows when you zoom out.
+- The goal for a town no longer counts its lakes and rivers.
+
 ## 0.0.26
 
 From a walk down Colfax and Broadway in Denver:

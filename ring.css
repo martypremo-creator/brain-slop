@@ -88,3 +88,4 @@ body.ring.bar :is(#hint,#rtrips,#toasts,#rway){margin-top:84px}body.ring.bar :is
 }
 @media(prefers-reduced-motion:reduce){.ring #toasts p,#rready .hot.in,.ring #game.open #shop{animation:none}}
 @media(max-width:700px){body.ring.bar #rwrap{top:140px}}
+@media(min-width:701px) and (max-width:1320px){.ring #hint{top:112px}}
