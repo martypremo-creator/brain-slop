@@ -7,6 +7,17 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Apartments looked bad: flat boxes, some drawn as shops or offices, carports as little houses. Whole complexes are now recognized in every town and drawn as 2 to 5 floors with open stairs, stacked balconies, real railings, pitched roofs where they belong, covered parking, trees and walks. js/flats.js, test/maps.js flats.
 - Buildings go up a little at a time as you walk, so big blocks don't make a hitch. Windows on slanted walls no longer speckle.
 
+## 0.0.60
+
+- "me and my little trolly just feel so small to this brigade behind me": a ride-on roller of your own (js/ride.js). It shows up in the list after your first finished street, for 1.5 million coins. R climbs on and off, WASD drives, F keeps it rolling with no key held. 10 to 20 ft wide with Wider roll, quicker with Better boots, Tagalongs run along both sides. It comes along to every town. test/ride.js.
+- A crew on its way to a far block walked as one person; now everyone has their own pace. Road rollers left single bare squares on sharp turns and slow frames; the stripe is now filled from where they were to where they are. test/spread.js, which also takes an older copy to compare.
+- M rises to a map of your green and M again goes back down to where you stood. Go somewhere is J. The Tab key and hints no longer sit under other text. test/ring.js keys.
+
+## 0.0.59
+
+- Finishing a street is a real ending: one named street from one corner to the next, all green. Its signs turn cream with green letters, a pale line marks it from above, and the line by the compass says how green the street you are on is. The last few stray squares fill themselves in. Streets that were already green count too. test/streets.js.
+- "everything was lagging out" in Las Vegas: not reproduced here. Three things that fit it are fixed. Each new square near you sent the whole 4 MB grass picture to the graphics card, now only the 64-foot pieces that changed. Map pieces arriving for far-off helpers kept the sharpness control from ever stepping in. Its lowest step rebuilt 37 drawing programs in one frame, now none. test/patch.js and test/sharp.js.
+
 ## 0.0.58
 
 - A quiet line shows how far off the Tagalongs are, and they keep chasing across several towns. People shows what everyone has laid, and can color the ground by worker. test/ledger.js.
