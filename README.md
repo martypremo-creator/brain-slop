@@ -117,7 +117,7 @@ Nothing stands on a bridge that would hang in the air: `unhang` in `js/tiles.js`
 
 ### Buildings and names
 
-`settle` in `js/tiles.js` tidies the building outlines before anything else reads them: a second outline of the same building goes, and a height too low for its kind is raised to the least that kind has (`LEAST`). Where a name is written in letters most players can't read and the map has an English or Latin spelling, names read `English · own name` (joined by `DOT`). A save must keep only the part after the dot, because the English spelling can change between map releases; `own` in `js/streets.js` does that.
+`settle` in `js/tiles.js` tidies the building outlines before anything else reads them: a second outline of the same building goes, and a height too low for its kind is raised to the least that kind has (`LEAST`). Where a name is written in letters most players can't read and the map has an English or Latin spelling, names read `English · own name` (joined by `DOT`). Greek and Cyrillic names with no such spelling in the map are spelled out letter by letter (`spell`). A save must keep only the part after the dot, because the English spelling can change between map releases; `own` in `js/streets.js` does that.
 
 ### Fields, playgrounds and graves
 
