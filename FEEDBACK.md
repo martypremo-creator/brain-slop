@@ -4,7 +4,17 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## Next
 
+- Long games could have filled the browser's storage. Every town is now saved the short way, which makes a long game's save 4 to 6 times smaller. It happens when the game opens, and each town is compared square by square before the old form is let go.
+
+## 0.0.45
+
 - "dude my guys follow me between towns", "no", "i dont like tha tloses the realizem": Tagalongs stay in the town they are in, like everyone else, and run to you when you come back. Old saves don't say where each one was hired, so the ones that already traveled stay where they are now.
+- Marty's stats report showed the game drawing at about two thirds of its size. A slow load was taken for a slow computer, for good. Now loading doesn't count, and the picture goes back to full size once frames are steady. test/sharp.js.
+
+## 0.0.44
+
+- One "Go somewhere" window, top right or M, holds everything to do with getting around: home spots, back where you were, your people, places nearby, your towns and space, with one search box for all of it. The travel buttons are gone from the upgrade list.
+- The "ready" notices at the bottom left shrink to small lines a few seconds after they appear.
 
 ## 0.0.43
 
