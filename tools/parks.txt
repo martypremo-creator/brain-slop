@@ -1,0 +1,88 @@
+# name | country | state or province | lat | lon of the spot you come down at | what the map calls it, when that differs. A last |=number gives its published acres, where the map has only a piece of it
+# A park's lat and lon are its key in every save. Once released, never change them.
+Zion National Park|US|Utah|37.2380|-112.9580
+Bryce Canyon National Park|US|Utah|37.6283|-112.1677
+Arches National Park|US|Utah|38.7436|-109.4993
+Canyonlands National Park|US|Utah|38.4598|-109.8208
+Capitol Reef National Park|US|Utah|38.2916|-111.2615
+Grand Canyon National Park|US|Arizona|36.0612|-112.1080
+Petrified Forest National Park|US|Arizona|35.0654|-109.7816
+Saguaro National Park|US|Arizona|32.2543|-111.1973
+Yosemite National Park|US|California|37.7456|-119.5936
+Sequoia National Park|US|California|36.5647|-118.7730
+Kings Canyon National Park|US|California|36.7908|-118.6690
+Death Valley National Park|US|California|36.4617|-116.8656
+Joshua Tree National Park|US|California|34.0126|-116.1682
+Redwood National Park|US|California|41.3650|-124.0230|redwood
+Lassen Volcanic National Park|US|California|40.4377|-121.5337
+Pinnacles National Park|US|California|36.4937|-121.1465
+Channel Islands National Park|US|California|34.0480|-119.5580
+Yellowstone National Park|US|Wyoming|44.4590|-110.8300
+Grand Teton National Park|US|Wyoming|43.7904|-110.6818
+Rocky Mountain National Park|US|Colorado|40.3664|-105.5610
+Mesa Verde National Park|US|Colorado|37.1844|-108.4887
+Great Sand Dunes National Park|US|Colorado|37.7331|-105.5122|great sand dunes
+Black Canyon of the Gunnison National Park|US|Colorado|38.5550|-107.6866|black canyon of the gunnison
+Glacier National Park|US|Montana|48.6170|-113.8760|^glacier national park
+Mount Rainier National Park|US|Washington|46.7860|-121.7350
+Olympic National Park|US|Washington|47.9693|-123.4985
+North Cascades National Park|US|Washington|48.4755|-121.0750|^north cascades national
+Crater Lake National Park|US|Oregon|42.9100|-122.1430
+Badlands National Park|US|South Dakota|43.7490|-101.9410
+Wind Cave National Park|US|South Dakota|43.5563|-103.4780
+Theodore Roosevelt National Park|US|North Dakota|46.9160|-103.5270|theodore roosevelt
+Great Basin National Park|US|Nevada|39.0056|-114.2200
+Carlsbad Caverns National Park|US|New Mexico|32.1752|-104.4440
+White Sands National Park|US|New Mexico|32.7797|-106.1717
+Big Bend National Park|US|Texas|29.2700|-103.3000
+Guadalupe Mountains National Park|US|Texas|31.8940|-104.8220
+Great Smoky Mountains National Park|US|Tennessee|35.6858|-83.5367|great smoky mountains
+Shenandoah National Park|US|Virginia|38.5190|-78.4360
+New River Gorge National Park|US|West Virginia|38.0700|-81.0760|new river gorge
+Mammoth Cave National Park|US|Kentucky|37.1870|-86.1010
+Acadia National Park|US|Maine|44.3770|-68.2280
+Cuyahoga Valley National Park|US|Ohio|41.2630|-81.5580
+Congaree National Park|US|South Carolina|33.8298|-80.8235
+Everglades National Park|US|Florida|25.3830|-80.6100
+Biscayne National Park|US|Florida|25.4643|-80.3350
+Dry Tortugas National Park|US|Florida|24.6285|-82.8732
+Hot Springs National Park|US|Arkansas|34.5139|-93.0530
+Gateway Arch National Park|US|Missouri|38.6247|-90.1860|gateway arch
+Indiana Dunes National Park|US|Indiana|41.6600|-87.0090|indiana dunes
+Isle Royale National Park|US|Michigan|48.1460|-88.4840
+Voyageurs National Park|US|Minnesota|48.4350|-92.8500
+Haleakala National Park|US|Hawaii|20.7600|-156.2470|haleakal
+Hawaii Volcanoes National Park|US|Hawaii|19.4290|-155.2570|volcanoes
+Denali National Park|US|Alaska|63.7310|-148.9170|denali
+Kenai Fjords National Park|US|Alaska|60.1880|-149.6310
+Glacier Bay National Park|US|Alaska|58.4550|-135.8850|^glacier bay national
+Katmai National Park|US|Alaska|58.5550|-155.7790|katmai
+Devils Tower|US|Wyoming|44.5900|-104.7190|devils tower
+Mount Rushmore|US|South Dakota|43.8765|-103.4560|mount rushmore
+Monument Valley|US|Arizona|36.9810|-110.0990|monument valley|=91696
+Dinosaur National Monument|US|Colorado|40.2440|-108.9720|dinosaur
+Muir Woods|US|California|37.8920|-122.5710|muir woods
+Red Rock Canyon|US|Nevada|36.1350|-115.4270|red rock canyon
+Valley of Fire|US|Nevada|36.4300|-114.5140|valley of fire
+Garden of the Gods|US|Colorado|38.8765|-104.8800|garden of the gods
+Dead Horse Point|US|Utah|38.4973|-109.7438|dead horse point
+Antelope Island|US|Utah|41.0420|-112.2330|antelope island
+Banff National Park|CA|Alberta|51.4254|-116.1773
+Jasper National Park|CA|Alberta|52.8770|-118.0810
+Yoho National Park|CA|British Columbia|51.3990|-116.4860
+Torres del Paine National Park|CL|Region of Magallanes|-51.0700|-73.0900|torres del paine
+Los Glaciares National Park|AR|Santa Cruz|-50.4880|-73.0390|nacional los glaciares
+Iguazu National Park|AR|Misiones|-25.6830|-54.4480|iguaz
+Kruger National Park|ZA|Mpumalanga|-24.9960|31.5930|kruger
+Serengeti National Park|TZ||-2.4340|34.8230|serengeti
+Kilimanjaro National Park|TZ||-3.1820|37.5140|kilimanjaro
+Plitvice Lakes National Park|HR||44.8810|15.6230|plitvi
+Lake District National Park|GB|England|54.4310|-2.9620|lake district
+Snowdonia National Park|GB|Wales|53.0800|-4.0210|cenedlaethol eryri|snowdonia national
+Cairngorms National Park|GB|Scotland|57.1690|-3.8280|cairngorms
+Thingvellir National Park|IS||64.2560|-21.1300|ingvellir
+Uluru-Kata Tjuta National Park|AU|Northern Territory|-25.3520|131.0280|uluru
+Kakadu National Park|AU|Northern Territory|-12.6790|132.8300|kakadu
+Fiordland National Park|NZ|Southland|-44.6720|167.9250|fiordland
+Tongariro National Park|NZ||-39.2010|175.5400|tongariro
+Fuji-Hakone-Izu National Park|JP||35.5010|138.7680|fuji.hakone|富士箱根

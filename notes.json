@@ -1,4 +1,5 @@
 [
+{"v": "0.0.69", "notes": ["Zion, Yosemite, Yellowstone and 83 more famous parks: type the name in Go somewhere.", "The screen shows how many big pieces you have left to lay by hand, and says why the circle shrinks when they run out.", "The Ride-on roller is in Upgrades from your first helper on, and says what it takes to get it.", "Skate parks and hockey rinks, where the map has them. Picnic shelters and gas station canopies are roofs on posts.", "Fields no longer look green from far away when nobody has laid grass there. More gyms and clubs have signs."]},
 {"v": "0.0.68", "notes": ["Fixed three clicks that could freeze the game: Crew equipment, calling your crew over, and See what they laid.", "You walk around parked cars now, not through them.", "Posts, lamps and weeds no longer float at some Denver bridges, like Santa Fe at Evans."]},
 {"v": "0.0.67", "notes": ["If something in the game breaks, it now keeps going instead of freezing.", "A message says what broke. In Turf the Planet, P then Copy report has it too."]},
 {"v": "0.0.66", "notes": ["Nothing new to see in Turf the Planet in this one. It plays and looks the same as 0.0.65."]},

@@ -66,7 +66,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `parks`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -75,6 +75,8 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 Landmarks come from the same data: buildings mapped in 3D (stadiums, stations, the Eiffel Tower) are drawn from their real parts, and statues, fountains and towers are simple shapes where the real ones stand. Ground under and around them can be walked on but not turfed (`bare`). `map.near(x, z, r)` lists the buildings by a point.
 
 `js/sights.js` draws a few Denver places by hand on their real footprints (the Capitol, the art museum, Civic Center, Wizard's Chest, Washington Park, the Ritchie Center, the Carvana tower), and gives parking garages their decks in any town. `LIST` in it matches a building by where it stands. Stairs lift only the drawing (`Land.deck`); squares stay flat x and z.
+
+`js/parks.js` is 86 famous parks you can travel to by name, like a town. `tools/parks.txt` is the list to edit, and `node tools/make-parks.js` checks each spot against the real map and adds up the park's land, lakes left out. A park's lat and lon are its key in every save, so a released one never moves. You come down 84 feet or more from any wall, facing the tallest cliff or deepest drop. `test/maps.js parks` checks them.
 
 `js/famous.js` is about 100 sights people travel to see, each at the spot the map gives it. `tools/famous.txt` is the list to edit; `node tools/make-famous.js` looks every one up again and leaves out what the map doesn't have. It decides three things: a first visit starts beside the best sight when the famous part of town is far from its middle (Las Vegas; `famousStart`), the gold dots around the compass, and what comes first under Places around here. A town somebody already started keeps its origin. Each town gives one free ride to a named place (`s.rode`), before Rides around town is bought.
 
@@ -88,7 +90,7 @@ Apartments are mostly unlabeled on the map. `homesteads` in `js/tiles.js` finds 
 
 Most houses are unlabeled too, big ones included. A blank building by a side street, among others like it and with nobody trading there, is a house (`blank`), and several of a size round a lot are condos or lodges (`lotted`).
 
-What the map calls only a `roof` (a train hall, a platform shelter, a gas station canopy) has `air`: `canopy` in `js/real.js` puts it on posts, and the ground under it can be walked on but not turfed. A building that is all below the street (`level` under 0) shows only the parts that come up, in glass (`sunk`). The slice of Denver that ships with the game lists its own at the end of `js/denver.js`; `tools/make-denver.py` would drop that, so put it back after a new bake.
+What the map calls only a `roof` or a `shelter` has use `open`: `shelter` in `js/real.js` puts it on posts, small ones as a `pavilion` and train halls, platforms and gas stations as a `canopy`. The ground under every one is code 14, which can be walked on and turfed. Keep it so: people have grass there. A building that is all below the street (`level` under 0) shows only the parts that come up, in glass (`sunk`). The slice of Denver that ships with the game lists its own at the end of `js/denver.js`; `tools/make-denver.py` would drop that, so put it back after a new bake.
 
 Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 8 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
@@ -126,6 +128,10 @@ Nothing stands on a bridge that would hang in the air: `unhang` in `js/tiles.js`
 ### Fields, playgrounds and graves
 
 `playing` in `js/tiles.js` finds sports fields, playgrounds, dog parks, benches, stairs and cemeteries in the map and lays them out (`t.fields`); `js/fields.js` draws them. The map gives the outline and the sport. The size of the markings follows the real rules of the sport, and what stands on a playground is a general guess. Everything can be turfed except gravestones, which are marked like monuments. Which kind of stone stands in a cemetery goes by region, and where each one stands is a guess, because the map only has the outline. The part of Denver that ships with the game gets its fields, benches and stairs from the live map (`plays`), a tile at a time. `node test/maps.js fields` checks it.
+
+Skate parks are bare concrete with ramps, boxes and rails (the map has the outline, the layout is a guess), and hockey rinks get boards, goals and lines. Buildings the map calls `shelter` or `roof` are a roof on posts with open ground underneath (`use: 'open'`, `pavilion` in `js/real.js`): picnic pavilions and gas station canopies. A small nameless building inside a park is a shed or restroom, never a house. From afar only mapped woods look green, because a green lawn nobody laid looked like turf. `node test/maps.js parks` checks these in ten places.
+
+Some places are marked in their parking lot, not on their building. `keys` in `js/tiles.js` gives such a name to the nearest big nameless building within 130 feet, only if no other building is nearly as close and nobody else is marked inside. Gyms and clubs name a building only where no shop does.
 
 A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same. Helpers work on whichever level they are on (`o.low`, `eye` in `js/walk.js`) and change levels only where the two meet; the side of a bridge is a drop. People carry their whole height themselves (`Land.solo`), so a slope or a bridge edge never bends them. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
