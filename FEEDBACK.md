@@ -2,13 +2,14 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next
+## 0.0.62
 
 - "hyper realism": walls and roofs are photographs of real brick, siding, stucco, concrete, shingle and clay tile, with their bumps (js/photo.js, js/photos.js). Homes have corner boards, gutters, vents and air conditioners, garages have doors, fences have planks, shops have glass you can see into. Las Vegas tubes glow only after dark.
 - The child helper looked "a little creepy": everyone in the daylight game has a new body, hands and a friendly face. Nobody Home keeps the old ones.
 - Loading a town no longer waits on the graphics card, and cuts each tile with less work.
 - Apartments looked bad: flat boxes, some drawn as shops or offices, carports as little houses. Whole complexes are now recognized in every town and drawn as 2 to 5 floors with open stairs, stacked balconies, real railings, pitched roofs where they belong, covered parking, trees and walks. js/flats.js, test/maps.js flats.
 - Buildings go up a little at a time as you walk, so big blocks don't make a hitch. Windows on slanted walls no longer speckle.
+- The Bellagio with its lake village, the Eiffel Tower in Paris and Las Vegas, Fremont Street's canopy, the Sphere and the High Roller wheel (js/grand.js). Nothing on them moves or flashes. test/maps.js grand.
 
 ## 0.0.61
 
