@@ -2,7 +2,7 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next
+## 0.0.63
 
 - Stone garden fountains stood all over the Bellagio's lake: the map lists every water jet there as a fountain. A fountain out in a lake or pond no longer gets a stone basin (Trevi, Bethesda and Trafalgar Square keep theirs). About 15% fewer triangles on that shore. test/maps.js shows.
 
