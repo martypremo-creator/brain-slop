@@ -1,5 +1,5 @@
 /* Turf the Planet's screen. Everything is scoped to body.ring, so the other games keep theirs. */
-body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1}
+body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:15,19,18;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1}
 .ring :is(button,h1,h2,h3,input,textarea,.ver,#place){font-family:Fraunces,Georgia,serif}
 .ring #game{color:var(--cream);font-weight:500;font-variant-numeric:lining-nums;display:block!important;position:relative}
 .ring #stage{height:100%}
