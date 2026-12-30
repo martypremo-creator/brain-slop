@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.41
+
+- "ive noticed npsc stopping, bad spread just strange things": watched every kind of helper for minutes at a time. Neighbors and yard pros froze for good once the lawn around them was finished, and stood still about 80% of the time even when it wasn't. Now they keep moving and walk to fresh ground. Yard pros take separate stretches of wall, road rollers find a street from much farther off, and nobody gets boxed in behind a building.
+- Tagalongs only followed in a line and stayed behind in the old town: they now walk side by side and roll out one wide stripe, spread out around you when you stop, and come along to the next town. The ones left in other towns catch up with you by themselves.
+
 ## 0.0.40
 
 - Some of the music was sour: four of the seven pieces had minor chords or clashing notes, and now they don't. Sound also fades out properly when you leave a game. test/music.js.
