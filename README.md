@@ -46,6 +46,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
+- `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `hills`, `slopes`, `places`, `find` or `world` to run one part.
 

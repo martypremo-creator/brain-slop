@@ -9,6 +9,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Moving to a second town was a wall: prices counted everyone hired anywhere and yard pros had no room left, so the first new hire took nearly ten minutes and there were two people after half an hour. Every town now has its own room, and people elsewhere raise its prices less than half as much.
 - Bigger stack and Good soil ate about a third of the coins and did almost nothing, because sod never runs out on grass. Good soil now also pays 8% more a level for squares you lay yourself. Bigger stack stops at level 6; higher levels already bought stay.
 - The sod cutter cost twice as much as a whole crew and did half the work. It starts at 900.
+- Road rollers hired in the same spot walked inside each other and did the work of one. They now split up, and start at 1,500.
 - Wider roll goes up six times a level instead of nine.
 - With the biggest machines, crews in a town you had left worked faster than crews you were watching. They no longer do.
 
