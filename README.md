@@ -96,6 +96,8 @@ Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how
 - `off(x, z)` and `deep(x, z)`: feet from the lie of the land to the top surface and to the ground under a bridge. `beneath(x, z)`: what is under a bridge there, or -1. `map.height` already includes bridges.
 - `lanes(x, z, r)`: spots down the middle of motorway and trunk lanes, as [x, z, heading, height].
 
+Where a bridge starts or ends on the ground it leans the way the ground there leans (`lean`), so the two meet without a step. The height picture the shaders read holds real heights, not feet above the land: a bridge is smooth, the slope under it isn't.
+
 A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same, and only you lay it: helpers stay on top. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
 ## The sky
