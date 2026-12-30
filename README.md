@@ -66,7 +66,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `parks`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -124,6 +124,10 @@ Nothing stands on a bridge that would hang in the air: `unhang` in `js/tiles.js`
 ### Fields, playgrounds and graves
 
 `playing` in `js/tiles.js` finds sports fields, playgrounds, dog parks, benches, stairs and cemeteries in the map and lays them out (`t.fields`); `js/fields.js` draws them. The map gives the outline and the sport. The size of the markings follows the real rules of the sport, and what stands on a playground is a general guess. Everything can be turfed except gravestones, which are marked like monuments. Which kind of stone stands in a cemetery goes by region, and where each one stands is a guess, because the map only has the outline. The part of Denver that ships with the game gets its fields, benches and stairs from the live map (`plays`), a tile at a time. `node test/maps.js fields` checks it.
+
+Skate parks are bare concrete with ramps, boxes and rails (the map has the outline, the layout is a guess), and hockey rinks get boards, goals and lines. Buildings the map calls `shelter` or `roof` are a roof on posts with open ground underneath (`use: 'open'`, `pavilion` in `js/real.js`): picnic pavilions and gas station canopies. A small nameless building inside a park is a shed or restroom, never a house. From afar only mapped woods look green, because a green lawn nobody laid looked like turf. `node test/maps.js parks` checks these in ten places.
+
+Some places are marked in their parking lot, not on their building. `keys` in `js/tiles.js` gives such a name to the nearest big nameless building within 130 feet, only if no other building is nearly as close and nobody else is marked inside. Gyms and clubs name a building only where no shop does.
 
 A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same. Helpers work on whichever level they are on (`o.low`, `eye` in `js/walk.js`) and change levels only where the two meet; the side of a bridge is a drop. People carry their whole height themselves (`Land.solo`), so a slope or a bridge edge never bends them. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
