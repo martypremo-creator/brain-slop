@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.38
+
+- Found while testing 0.0.37: some laid squares could go missing outside Turf the Planet. They come back by themselves, once. Turf the Planet's own save was never affected.
+
 ## 0.0.37
 
 - Work behind the scenes. Turf the Planet plays the same and its save is only ever read by the new code. Spoilers are kept in the code, not here.
