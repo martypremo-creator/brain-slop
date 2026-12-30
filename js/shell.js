@@ -1,14 +1,25 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.46';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.48';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
 const sets = () => { try { return Object.keys(localStorage).filter(q => /^slop\..+\.before$/.test(q)).sort((a, b) => (a === 'slop.walk.before') - (b === 'slop.walk.before')); } catch { return []; } }, used = () => { let n = 0; try { for (const q of Object.keys(localStorage)) n += q.length + localStorage.getItem(q).length; } catch {} return n; };
-const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); return true; } catch { return false; } }; if (put()) return true; for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return true; }
-  if (Date.now() - (store.said || 0) > 6e4) { store.said = Date.now(); setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Keep this page open and tell Claude.'), 500); } return false; };
+const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); if (k === id) { store.at = new Date(); unfull(); } return true; } catch { return false; } }; if (put()) return true; for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return true; }
+  if (k === id) full(t); return false; };
+// Stays up until saving works again.
+const unfull = () => $('nosave')?.remove();
+function full(t) {
+  let d = $('nosave'); if (!d) { d = document.createElement('div'); d.id = 'nosave'; d.setAttribute('role', 'alert'); d.innerHTML = '<span></span> <button type="button">Save a copy to a file</button>'; document.body.append(d); }
+  const m = 'Your browser is out of room, so the game is not saving right now. ' + (store.at ? `Your last good save is from ${store.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} and is safe.` : 'Your last good save is safe.') + ' Keep this page open and tell Claude.'; if (d.firstChild.textContent !== m) d.firstChild.textContent = m;
+  d.lastChild.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `brain-slop-${id}-save.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+}
 // The first time a new version opens a save, the old one is set aside untouched.
-const ROOMY = 34e5; const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) { try { localStorage.setItem('slop.' + k + '.before', raw); } catch {} if (used() > ROOMY) for (const q of sets()) if (used() > ROOMY) localStorage.removeItem(q); } } catch {} try { localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
+// It is only kept while there is plenty of room. Versions before 0.0.35 don't stop at a newer save: they set it aside, misread it and save over it. `top` is the newest version that ever saved here, so if one that old has been in since, the save it set aside comes back, and what it wrote is kept as `old`.
+const ROOMY = 34e5, keep = k => {
+  const key = 'slop.' + k, get = q => { try { return localStorage.getItem(key + q); } catch { return null; } }, put = (q, x) => { try { localStorage.setItem(key + q, x); return true; } catch { return false; } }, v = get('.v'), top = get('.top'); let raw = get('');
+  if (raw && v && top && newer(top, v) && newer('0.0.35', v)) { const good = get('.before'), mine = raw; if (good && good !== raw) { try { localStorage.removeItem(key + '.before'); } catch {} if (put('', good)) { raw = good; put('.old', mine); setTimeout(() => api.toast('An old copy of the game had opened your save. The full one is back.', 9000), 900); } else { put('', mine); put('.before', good); } } }
+  if (raw && v !== BUILD) { put('.before', raw); if (used() > ROOMY) for (const q of sets()) if (used() > ROOMY) try { localStorage.removeItem(q); } catch {} } put('.v', BUILD); if (!top || newer(BUILD, top)) put('.top', BUILD); };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 // Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
