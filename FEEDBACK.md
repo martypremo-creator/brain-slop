@@ -2,7 +2,7 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next
+## 0.0.51
 
 - "no reason for me to place at all anymore might as well just run", "still better to walk tehn lay", "if i do choose to click the payou is general substantial": running stays enough, but laying by hand now pays off big when you choose to. Up to 40 pieces are ready, each bringing in what everyone who works for you makes in four seconds and covering a patch that grows with Crew equipment. They come back by themselves, one every eight seconds, so nothing rewards fast clicking or long holding. Quicker hands shows how many are ready.
 - "just seesm really sterong now as well": Tagalongs run with you exactly as before, but each rolls a strip about half as wide. When you stop, they leave the ground right around you to you. No prices changed. They also keep up now however good your boots are.
