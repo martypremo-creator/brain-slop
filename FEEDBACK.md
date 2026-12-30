@@ -2,7 +2,7 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
-## Next: crews that got lost
+## 0.0.34
 
 - Found while testing, not reported: a crew sent to ground behind walls could walk back and forth in front of it until the game was reloaded. They now leave what they can't reach, and they no longer cross a nearly finished block for a few squares when there is a fresh one not much farther.
 
