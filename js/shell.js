@@ -134,6 +134,8 @@ function frame(t) {
 requestAnimationFrame(frame);
 const held = new Set();
 addEventListener('keydown', e => { if (!cur || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(); cur.held = held; held.add(k); if (cur.drag && k.startsWith('arrow')) e.preventDefault(); if (!e.repeat) cur.key?.(k); });
+// A button you clicked lets go of the keyboard, so Space afterward is a hop and not that button again. Reached with Tab, it works as usual.
+addEventListener('click', e => { const b = e.detail && e.target.closest?.('button'); if (b && !b.closest('dialog')) b.blur(); });
 addEventListener('keyup', e => held.delete(e.key.toLowerCase())); addEventListener('blur', () => held.clear());
 addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); flush('tab hidden'); } });
 const route = () => { const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
