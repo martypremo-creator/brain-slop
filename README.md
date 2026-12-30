@@ -34,7 +34,7 @@ A recording lives in the browser's own database until it is ended, so it survive
 
 ## Releasing
 
-Bump `BUILD` in `js/shell.js`, `version.json`, and every `?v=` in `index.html`. Open games check `version.json` once a minute and offer the update.
+Bump `BUILD` in `js/shell.js`, `version.json`, and every `?v=` in `index.html`, and add the new version on top of `notes.json`, one plain line for each thing a player would notice. That list is what What's new shows. Open games check `version.json` once a minute and offer the update.
 
 ## Tests
 
