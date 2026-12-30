@@ -39,6 +39,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
+- `node test/reach.js` checks how much of the county, state and country is green, and that those lines fit on every screen. `node test/reach.js live` (needs the network) checks real counties against the Census Bureau.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
 - `node test/ui.js` checks feedback, saves, music and a phone screen.
@@ -71,6 +72,8 @@ What a building is comes from `uses` in `js/tiles.js`: the map's own label first
 Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 1,500 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
+
+How much of the county, state and country is green comes from `js/reach.js`. `Reach.levels(game)` gives `{ kind, name, laid, land }` for each, summed over every town laid in, so later goals can use it. Country and state sizes are in `js/lands.js`, made by `tools/make-lands.py`; a county is looked up on the live map and kept in the save (`inCounty`, `counties`). A town counts toward the county its middle is in. Regions outside the United States leave out only the bigger lakes, so lake country such as Ontario reads up to about 7% too large.
 
 ### The lie of the land
 
