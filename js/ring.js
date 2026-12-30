@@ -144,7 +144,7 @@ function goWindow() {
 const mouse = () => matchMedia('(pointer:fine)').matches;
 function keys() {
   const g = cur, no = () => {}, t = n => g.tools[n]; if (!g) return; Ring.toggle(false);
-  Ring.pick('Controls', [['Walk', '', no, 'W A S D'], ['Run', '', no, 'Shift'], ['Look around', '', no, 'Right-drag, or Q and E'], ['Lay grass', '', no, 'Hold left mouse'], ['Zoom, out to space', '', no, 'Scroll'], ['Upgrades', '', () => Ring.toggle(true), 'Tab'], ['Go somewhere', '', goWindow, 'M'],
+  Ring.pick('Controls', [['Walk', '', no, 'W A S D'], ['Run', '', no, 'Shift'], ['Hop', '', no, 'Tap Space'], ['Look around', '', no, 'Right-drag, or Q and E'], ['Lay grass', '', no, 'Hold left mouse'], ['Zoom, out to space', '', no, 'Scroll'], ['Upgrades', '', () => Ring.toggle(true), 'Tab'], ['Go somewhere', '', goWindow, 'M'],
     ...(cur.s.back ? [['Back where you were', '', goBack, 'B']] : []), ...(t(7) ? [['Keep going by itself', '', () => g.keep(), 'F']] : []), ['Call your crew over', '', () => g.call(), 'H'], ['Through your own eyes', '', t(5)[1], 'V'], ['Grass or the real ground', '', () => g.swap(), 'G'], ['This list', '', no, 'C'], ['Close anything', '', no, 'Esc']], null, { tight: true });
 }
 const fold = all => { const o = document.getElementById('ropt'); o.parentNode.classList.toggle('all', all); put(o, all ? 'Fewer options' : 'Options'); o.setAttribute('aria-expanded', all); };
