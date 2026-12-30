@@ -33,7 +33,7 @@ body.ring{--cream:#fff4dc;--gold:#ffe3a3;--dusk:23,13,36;font-family:Fraunces,Ge
 /* the compass */
 .ring #rway:not([hidden]){display:flex;align-items:center;gap:12px;position:absolute;z-index:5;left:22px;top:18px;pointer-events:none;font-size:18px;text-shadow:0 0 14px rgba(var(--dusk),.95),0 1px 3px rgb(var(--dusk))}
 #rway span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#rway::before{content:'';position:absolute;left:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(closest-side,rgba(var(--dusk),.7),rgba(var(--dusk),0));z-index:-1}
-#rway svg{width:88px;height:88px;overflow:visible;flex:none}#rway .l{fill:none;stroke:url(#rgold);stroke-width:1}#rway circle.l{stroke:rgba(255,244,220,.5)}#rway path.l{stroke:rgba(255,244,220,.5)}#rway .at,#rway .n{fill:var(--gold)}#rway .s{fill:rgba(255,244,220,.4)}#rway .bg{fill:rgba(var(--dusk),.85)}
+#rway svg{width:88px;height:88px;overflow:visible;flex:none}#rway .l{fill:none;stroke:url(#rgold);stroke-width:1}#rway circle.l{stroke:rgba(255,244,220,.5)}#rway path.l{stroke:rgba(255,244,220,.5)}#rway .at,#rway .n{fill:var(--gold)}#rway .s{fill:rgba(255,244,220,.4)}#rway .see{fill:var(--gold)}#rway .bg{fill:rgba(var(--dusk),.85)}
 #rway text{fill:var(--cream);font:600 15px Fraunces,Georgia,serif;text-anchor:middle;dominant-baseline:central}#rway .N{fill:var(--gold)}
 /* how it is running, only when asked for */
 #rstat{display:none}.ring #rstat:not([hidden]){display:block;position:absolute;z-index:5;right:22px;top:66px;width:272px;padding:4px 6px;font-size:15px;line-height:1.35;text-shadow:0 1px 3px rgb(var(--dusk));font-variant-numeric:lining-nums tabular-nums}
