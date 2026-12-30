@@ -16,6 +16,8 @@ Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell'
 
 Everything about getting around is in one window, Go somewhere (M): Your people (jump to anyone you hired), places nearby, your towns, a search for any of them, Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
 
+Keys (`keys()` in `js/ring.js`, C in the game): WASD walks, Shift runs, right-drag or Q and E turn the view, Tab opens the upgrades, M goes somewhere, F keeps going by itself, H calls the crew, V switches view, G swaps grass and real ground, B goes back. A new key goes in that list too, and in `KEYS` in `js/playtest.js`.
+
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
 
 ## Playtests
@@ -95,6 +97,8 @@ How much of the county, state and country is green comes from `js/reach.js`. `Re
 Heights come from the same free elevation pictures as before, on three grids: 32 feet between points near you, 128 feet for six miles each way, 1,536 feet out to 74 miles. The pictures are unpacked by hand (`heights` in `js/tiles.js`), because Brave and some other browsers change the pixels a page reads back. Every built-in three.js material made while a town is showing gets the lift by itself. Give things their x and z and leave y at the ground. `plan.map.height(x, z)` gives feet above the town's first square.
 
 Beyond the streets around you, the town is one picture nine miles wide (`wide` in `js/tiles.js`) plus the bigger buildings as plain blocks. `plan.map.places()` lists named places, and `plan.map.water` is the lake and river area inside the town line.
+
+Every loader keeps the heights it asked for (`rise(z).load` hands back its own copy), and a missing height is `null`, never zero: sea level is a mile down in Denver. `node test/maps.js pit` checks it with a slow, uneven connection.
 
 ### Bridges, underpasses and lanes
 
