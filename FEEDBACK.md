@@ -2,6 +2,20 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.45
+
+- "dude my guys follow me between towns", "no", "i dont like tha tloses the realizem": Tagalongs stay in the town they are in, like everyone else, and run to you when you come back. Old saves don't say where each one was hired, so the ones that already traveled stay where they are now.
+- Marty's stats report showed the game drawing at about two thirds of its size. A slow load was taken for a slow computer, for good. Now loading doesn't count, and the picture goes back to full size once frames are steady. test/sharp.js.
+
+## 0.0.44
+
+- One "Go somewhere" window, top right or M, holds everything to do with getting around: home spots, back where you were, your people, places nearby, your towns and space, with one search box for all of it. The travel buttons are gone from the upgrade list.
+- The "ready" notices at the bottom left shrink to small lines a few seconds after they appear.
+
+## 0.0.43
+
+- Start playtest, Add a note (N) and End session, bottom right. Ending saves one report file to Downloads. Nothing is sent anywhere, and saves are not touched. test/playtest.js.
+
 ## 0.0.42
 
 - "i wish the green was easier to see when zoomed out": far off, grass gets brighter, and from high up every bit of lawn has a small green mark exactly where it is. The marks fade as you come down, and as a town fills in and shows by itself. test/far.js.

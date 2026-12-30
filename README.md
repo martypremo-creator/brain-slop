@@ -14,9 +14,15 @@ Cute, dumb incremental games. The main one is **Turf the Planet**; the rest are 
 
 Turf the Planet has its own screen: `js/ring.js` and `ring.css` dress the shell's buttons as a ring of grass that opens into a plain list of upgrades and people to hire. Everything is scoped to `body.ring`, so the other games keep the plain one. A new shop item appears in the list by itself with a stand-in picture. To finish it, add a drawing to `ART`, a short line to `WHAT` (or give the item its own `what`), and its id to `PEOPLE` if it is a hire. `node test/ring.js phone` runs one part of that test.
 
-Its list also has Your people (jump to anyone you hired), Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
+Everything about getting around is in one window, Go somewhere (M): Your people (jump to anyone you hired), places nearby, your towns, a search for any of them, Back where you were (B), and Home spots: up to three places the player pays for once, names, and can always return to. Spots are kept in the save as `s.spots` and nowhere else. If a game has `locked()` and it returns a sentence, other jumps inside a town say that sentence instead; home spots still work.
 
 Press P in Turf the Planet, or pick Show stats in its list, to see how it is running (`js/stats.js`). It always keeps the last 30 bad moments in the browser: slow frames, picture size changes, and tears the player marks with T. Copy report puts all of it on the clipboard. Nothing is sent anywhere.
+
+## Playtests
+
+**Start playtest** at the bottom right records a sitting (`js/playtest.js`). **Add a note** (N) pauses the game and takes a picture. **End session** saves one HTML file to Downloads: notes, purchases, a line a minute, which menus were used, errors, pictures, and maps from above. It also watches the helpers once a second and writes down who stopped, paced, bunched up, fell behind, jumped, stood in a wall or left gaps, where, and what they were trying to do, with a small map of that spot.
+
+A recording lives in the browser's own database until it is ended, so it survives updates and reloads. It never touches the save and is never sent anywhere. Reports say where somebody played, so never commit one. `node tools/read-playtest.js report.html outdir` prints the text and unpacks the pictures. `Playtest.text()` in the console gives the text so far.
 
 ## Feedback loop
 
@@ -38,6 +44,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
+- `node test/playtest.js` checks the recorder: helpers made to misbehave are caught, the save is untouched, and private names stay out.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
 - `node test/planet.js` checks planting, dragging and saves on the 3D Earth.
 - `node test/lawn.js` checks pulling, helpers and old saves on the flat lawn.
@@ -49,7 +56,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/away.js` checks work done while the game is closed (half speed, eight hours at most, never twice) and that big lawns survive a save with every square in place.
 - `node test/pace.js` checks starting grass anywhere, jogging, big equipment, water, and small saves for big lawns.
 - `node test/sky.js` checks the sun, moon, planets and stars against an astronomy library, the weather, and that the light only ever fades.
-- `node test/idle.js` checks that no kind of helper stands around, heaps up or gets stuck, in the open and in the middle of a finished lawn. `node test/tags.js` checks that tagalongs spread out and come along to the next town.
+- `node test/idle.js` checks that no kind of helper stands around, heaps up or gets stuck, in the open and in the middle of a finished lawn. `node test/tags.js` checks that tagalongs spread out, and that they stay in their town.
 - `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
