@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- A playtest report showed 1,790 MB of memory after a few towns. Every town visited kept its whole map open. Now only the town you're in and the one you just left stay open. Going back loads the map again, with every square as it was.
+
 ## 0.0.51
 
 - "no reason for me to place at all anymore might as well just run", "still better to walk tehn lay", "if i do choose to click the payou is general substantial": running stays enough, but laying by hand now pays off big when you choose to. Up to 40 pieces are ready, each bringing in what everyone who works for you makes in four seconds and covering a patch that grows with Crew equipment. They come back by themselves, one every eight seconds, so nothing rewards fast clicking or long holding. Quicker hands shows how many are ready.
