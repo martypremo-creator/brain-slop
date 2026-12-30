@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.65
+
+- Nobody Home has what Turf the Planet gained from 0.0.55 to 0.0.64: photographed walls and roofs, shop glass, plank fences, tree shade, the ride-on roller, finished streets, who laid what, and big pieces by hand (PR 10). Bringing a lawn over brings its finished streets. Turf the Planet is meant to be unchanged. test/still.js extras.
+
 ## 0.0.64
 
 - Shadows of buildings land slowly. With a low sun, a block that had just loaded put its shade on the walls near it in one frame (a step of 0.12 to 0.20 of full brightness since at least 0.0.57). The shade picture now keeps the old and the new and moves between them over a couple of seconds. test/rouse.js always checks deep night and just before sunrise; before, it used whatever time it was.
