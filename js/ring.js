@@ -37,7 +37,19 @@ function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.pe
 // In words, what the ring is counting: how close this lawn is to something you can picture.
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };
 function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(18, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
-const land = () => cur.peek?.().plan?.map?.area || 0;
+const land = () => cur.peek?.().goal || 0; // the town's land without its water
+// The county, state and country, one line each between the town and the planet. Open to begin with where there is room, and it stays how you leave it.
+let lines = [], linesAt = 0;
+const wideOpen = () => cur.s.levels ?? (innerWidth > 700 && innerHeight > 600);
+function levels(now) {
+  const on = !!cur.s.town && !cur.haunt; if (!on) lines = []; else if (now - linesAt > 1000) { linesAt = now; lines = Reach.levels(cur); }
+  const all = on && wideOpen(), rows = all ? lines : []; ['county', 'state', 'country'].forEach(k => { const q = rows.find(q => q.kind === k); put($('r' + k), q ? `${share(q.laid / q.land)} of ${q.name}` : ''); });
+  const b = $('rmore'), us = lines.some(q => q.kind === 'county') && cur.peek().T?.cc === 'US'; if (b.hidden !== !lines.length) b.hidden = !lines.length; put(b, all ? 'Show less' : us ? 'County, state, country' : 'Region and country'); b.setAttribute('aria-expanded', all);
+}
+// What you can afford stays above it all.
+function lift() {
+  const top = lines.length ? Math.round($('stage').getBoundingClientRect().bottom - $('rtown').getBoundingClientRect().top + 8) : 0, up = top ? top + 'px' : ''; if ($('rready').style.bottom !== up) $('rready').style.bottom = up;
+}
 function about(q) { const s = cur.s, T = cur.peek?.().T?.name, a = land(); return !s.town ? 'Lay grass anywhere on Earth. The ring fills as you go.' : !q ? `${num(s.laid)} sq ft, and every bit of it is green.` : /^all /.test(q[1]) ? `The ring is ${T} itself: ${num(s.laid)} of ${num(q[0])} sq ft, ${share(s.laid / q[0])} done.` : `The ring fills toward your next goal, ${q[1]} of grass: ${num(s.laid)} of ${num(q[0])} sq ft.${a ? ` ${T} as a whole is ${share(s.laid / a)} done.` : ''}`; }
 
 // One blade at a time, leaning a little in the wind. Everything here moves slowly on purpose.
@@ -50,11 +62,14 @@ function ring(c, R, n, h, upto, t) {
 }
 // Which way the camera faces. Up on the dial is straight ahead, and it says so in words too. The map runs x east, z south.
 const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
-const DIAL = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="l" r="33"/><path class="at" d="M0-44l5-8h-10z"/><g>${Array.from({ length: 24 }, (_, i) => `<path class="l" d="M0-33v${i % 6 ? 4 : 0}" transform="rotate(${i * 15})"/>`).join('')}<path class="n" d="M0-15l5 15h-10z"/><path class="s" d="M0 15l5-15h-10z"/>${['N', 'E', 'S', 'W'].map((k, i) => `<g transform="rotate(${i * 90}) translate(0 -33)"><circle class="bg" r="9"/><text class="${k}">${k}</text></g>`).join('')}</g></svg><span></span>`;
-let faced = null;
+const DIAL = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="l" r="33"/><path class="at" d="M0-53l5-8h-10z"/><g>${Array.from({ length: 24 }, (_, i) => `<path class="l" d="M0-33v${i % 6 ? 4 : 0}" transform="rotate(${i * 15})"/>`).join('')}<g class="see"></g><path class="n" d="M0-15l5 15h-10z"/><path class="s" d="M0 15l5-15h-10z"/>${['N', 'E', 'S', 'W'].map((k, i) => `<g transform="rotate(${i * 90}) translate(0 -33)"><circle class="bg" r="9"/><text class="${k}">${k}</text></g>`).join('')}</g></svg><span></span>`;
+let faced = null, marks = '', seen = 0;
+// Small gold dots around the dial lead to the best known sights, bigger the closer you are. No names: you find out what it is when you get there.
+function dots(g) { const m = cur.peek?.().plan?.map, o = m?.org; let l = []; if (o && typeof famousBy !== 'undefined') { const F = MapTiles.frame(o); l = famousBy(o.la, o.lo).map(q => [...F.feet(q.la, q.lo), q.w]).map(([x, z, w]) => [x - cur.s.x, z - cur.s.z, w]).map(([x, z, w]) => ({ d: Math.hypot(x, z), a: Math.round(Math.atan2(x, -z) * 57.2958), w })).filter(q => q.d > 250 && q.d < 32000).sort((a, b) => a.d / a.w - b.d / b.w); l = l.filter((q, i) => !l.slice(0, i).some(p => Math.abs((q.a - p.a + 540) % 360 - 180) < 14)).slice(0, 4); }
+  const k = l.map(q => q.a + ',' + (q.r = +(5 - 2.6 * Math.min(1, Math.sqrt(q.d / 20000))).toFixed(1))).join(); if (k === marks) return; marks = k; g.querySelector('.see').innerHTML = l.map(q => `<circle r="${q.r}" transform="rotate(${q.a}) translate(0 -47)"/>`).join(''); }
 function compass() {
   const c = cur.peek?.().cam, el = $('rway'), off = !c || !cur.s.town || c.dist > 3e3; if (el.hidden !== off) el.hidden = off; if (off) return;
-  const d = Math.round(c.yaw * 572.958) / 10; if (d === faced) return; faced = d; const g = el.querySelector('svg>g'); g.setAttribute('transform', `rotate(${d})`); for (const q of g.querySelectorAll('text')) q.setAttribute('transform', `rotate(${-d - 'NESW'.indexOf(q.textContent) * 90})`);
+  const g = el.querySelector('svg>g'); if ((seen = (seen + 1) % 15) === 1 || !marks) dots(g); const d = Math.round(c.yaw * 572.958) / 10; if (d === faced) return; faced = d; g.setAttribute('transform', `rotate(${d})`); for (const q of g.querySelectorAll('text')) q.setAttribute('transform', `rotate(${-d - 'NESW'.indexOf(q.textContent) * 90})`);
   put(el.lastChild, 'Facing ' + WAYS[((Math.round(-d / 45) % 8) + 8) % 8]);
 }
 function frame(t) {
@@ -114,7 +129,7 @@ let finds = null;
 function goWindow() {
   const g = cur, s = g.s; if (!s.town) return g.trips(); const here = s.town.join(), b = s.back, up = g.peek().cam.dist > 5e4, spot = (q, label, note, paid) => [label, note, () => travel({ k: q.k, at: [q.x, q.z], paid }), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town'], towns = Object.keys(s.towns || {}).length, n = people().length, F = finds = {};
   const rows = (s.spots || []).map(q => spot(q, q.name, q.town, true)); if (b) rows.push(spot(b, 'Back where you were', b.name || ''));
-  if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights()]);
+  if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights(), g.ride?.() ? 'first ride free' : '']);
   if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
   g.trips('', null, (t, l, find) => { F.town = find; }); g.sights((t, l, find) => { F.place = find; if (finds === F && $('tw').open && $('tq').value.trim().length > 1) $('tq').oninput(); });
   Ring.pick('Go somewhere', rows, q => { const t = F.town?.(q) || [], p = (F.place?.(q) || []).slice(0, 5), same = t[0]?.[0].toLowerCase() === q.trim().toLowerCase(), out = same ? [...t.slice(0, 1), ...p, ...t.slice(1)] : [...p, ...t]; out.more = t.more; return out; }, { ask: 'Type a place around here, or any town on Earth', hint: 'Union Station, Paris, Tulum', head: 'Or pick one', none: 'Nothing by that name.' });
@@ -127,8 +142,8 @@ function tell() {
 window.Ring = {
   get on() { return !!cur; },
   start(g) {
-    cur = g; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
-    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rearth"></span><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; $('b-' + b.dataset.id).click(); }; }
+    cur = g; lines = []; linesAt = -1e9; goal = listed = ''; faced = null; ready = null; fresh = {}; hop = lastAt = null; coins = g.s.coins; fill = 0; puff = 0; document.body.classList.add('ring');
+    if (!dress) { dress = true; document.body.insertAdjacentHTML('beforeend', DEFS); $('stage').insertAdjacentHTML('beforeend', '<div id="rtown"><b></b><span></span><span id="rcounty"></span><span id="rstate"></span><span id="rcountry"></span><span id="rearth"></span><button id="rmore" hidden></button><span></span></div><div id="rsod" role="img"></div><div id="rready" role="status"></div><button id="rfolk" hidden>People</button><button id="rtrips">Go somewhere</button><div id="rway" hidden>' + DIAL + '</div><div id="where"></div>'); $('rmore').onclick = e => { if (!cur) return; cur.s.levels = !wideOpen(); levels(performance.now()); lift(); if (e.detail) $('rmore').blur(); }; $('rtrips').onclick = () => cur && goWindow(); $('rfolk').onclick = () => cur && meet(); $('rready').onclick = e => { const b = e.target.closest('button'); if (!b || !cur) return; $('b-' + b.dataset.id).click(); }; }
     $('pane').innerHTML = `<canvas id="rsmall"></canvas><span>${COIN}<b id="rcoins"></b><small id="rcount"></small></span>`; const S = $('shop');
     const head = document.createElement('div'); head.id = 'rhead'; head.innerHTML = '<h2>Upgrades</h2><p id="rcash"></p>';
     const wrap = document.createElement('div'), list = document.createElement('div'); wrap.id = 'rwrap'; list.id = 'rlist'; list.innerHTML = '<div id="rme"><h3>For you</h3></div><div id="rcrew"><h3>People to hire</h3></div><p id="rdesc"></p>'; window.Still?.row(list, g); wrap.append(list); S.prepend(head, wrap);
@@ -144,7 +159,7 @@ window.Ring = {
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
     put($('where'), cur.where?.() || '');
-    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rearth'), s.town && cur.earth && !cur.haunt ? `${share(s.total / cur.earth)} of the planet` : ''); put($('rtown').lastChild, q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : '');
+    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rearth'), s.town && cur.earth && !cur.haunt ? `${share(s.total / cur.earth)} of the planet` : ''); levels(performance.now()); put($('rtown').lastChild, q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : ''); lift();
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }
