@@ -66,7 +66,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
-- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges` or `world` to run one part.
+- `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
 
 ## Real maps anywhere
 
@@ -84,6 +84,8 @@ Names stand in the world, never on the screen (`js/names.js`): street signs at t
 
 What a building is comes from `uses` in `js/tiles.js`: the map's own label first, then the land it stands on, the businesses inside it, and its neighbors. That decides its front in `js/fronts.js`: balconies and an entry for flats, awnings for shops, a glass showroom for car dealers, loading doors for warehouses. `grounds` works out the space between the curb and the door: curbs, stalls and parked cars in paved lots, plus sidewalks, garage drives, yard trees and fences where the map has none. Sidewalks and drives it adds are code 14, which counts as open ground, so where you can walk or turf never changes. Everything between the curbs belongs to the road painting, not to these. The big shapes (glass, sign bands, doors) are always drawn; posts, balconies, awnings and fence boards fade in between 420 and 320 feet from you (`NEAR`), and `clear` in `js/real.js` keeps guessed things off the landmarks.
 
+Apartments are mostly unlabeled on the map. `homesteads` in `js/tiles.js` finds them: a group of large, alike buildings round shared parking, with no shops inside, often with long thin carports beside them. They share a `set`, which gives them one style, and their floors come from the usual height of the buildings like them, because single heights on the map are noisy. `MapTiles.bays` splits each wall into 12 foot bays (windows, a balcony, an open stair, or nothing where the wall is hidden), and `js/flats.js` draws them, with pitched or flat roofs by climate and size. `grounds` uses the same bays to lay a walk to each stair. The floors, stairs and balconies are good guesses, not records of the real building. `raise` in `js/real.js` works on a tile for a few milliseconds a frame, so a big complex never holds up the picture.
+
 Laid squares are saved per 32 by 32 block. Finished blocks are a list (`all`), others are run lengths, and once more than 8 blocks are part done they go in `z`, which stores only where a guess from the neighboring squares is wrong. `Turf.plain` reads every format and `Turf.old` turns `z` back into the older one. Nobody Home reads only the very first format, so its one-time copy goes through `Turf.first`. `s.seen` is the last moment the game ran; time since then, past a minute, is credited to the crews.
 
 A town's origin (`map` in its save) is where every laid square is measured from. Never change it.
@@ -100,6 +102,8 @@ Beyond the streets around you, the town is one picture nine miles wide (`wide` i
 
 Every loader keeps the heights it asked for (`rise(z).load` hands back its own copy), and a missing height is `null`, never zero: sea level is a mile down in Denver. `node test/maps.js pit` checks it with a slow, uneven connection.
 
+The ground sheet is a set of grids inside each other (`sheet` in `js/land.js`), each twice as coarse as the last. Their corners sit on fixed spots of the world, 4 feet apart near you, and only move on by whole steps, so a hill keeps its shape while you walk past it. `lPin` in the shader finds the spot, and blends each grid into the next so there is no seam. `node test/maps.js still` measures it.
+
 ### Bridges, underpasses and lanes
 
 Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how deep creeks and dipping streets go, how high each bridge runs and what is underneath (`t.K`), and evens out fast roads so they don't follow every dip in the ground data. `js/spans.js` draws it and adds to each map:
@@ -108,6 +112,16 @@ Only bridges the map really has. `dig` in `js/tiles.js` works out, per tile, how
 - `lanes(x, z, r)`: spots down the middle of motorway and trunk lanes, as [x, z, heading, height].
 
 Where a bridge starts or ends on the ground it leans the way the ground there leans (`lean`), so the two meet without a step. The height picture the shaders read holds real heights, not feet above the land: a bridge is smooth, the slope under it isn't.
+
+Nothing stands on a bridge that would hang in the air: `unhang` in `js/tiles.js` drops trees, lamps, curbs, fences and cars there, and `spanned` takes out the outlines that are really skywalks and lowers buildings under a road deck.
+
+### Buildings and names
+
+`settle` in `js/tiles.js` tidies the building outlines before anything else reads them: a second outline of the same building goes, and a height too low for its kind is raised to the least that kind has (`LEAST`). Where a name is written in letters most players can't read and the map has an English or Latin spelling, names read `English · own name` (joined by `DOT`). Greek and Cyrillic names with no such spelling in the map are spelled out letter by letter (`spell`). A save must keep only the part after the dot, because the English spelling can change between map releases; `own` in `js/streets.js` does that.
+
+### Fields, playgrounds and graves
+
+`playing` in `js/tiles.js` finds sports fields, playgrounds, dog parks, benches, stairs and cemeteries in the map and lays them out (`t.fields`); `js/fields.js` draws them. The map gives the outline and the sport. The size of the markings follows the real rules of the sport, and what stands on a playground is a general guess. Everything can be turfed except gravestones, which are marked like monuments. Which kind of stone stands in a cemetery goes by region, and where each one stands is a guess, because the map only has the outline. The part of Denver that ships with the game gets its fields, benches and stairs from the live map (`plays`), a tile at a time. `node test/maps.js fields` checks it.
 
 A square on a bridge is the same square it always was. The one under it is kept apart in the save as `low`, counts the same. Helpers work on whichever level they are on (`o.low`, `eye` in `js/walk.js`) and change levels only where the two meet; the side of a bridge is a drop. People carry their whole height themselves (`Land.solo`), so a slope or a bridge edge never bends them. The map has no lane counts, so lanes are judged from the kind of road. Ground code 14 is concrete the map leaves out (a narrow median here, a sidewalk or garage drive in `grounds`), 15 the verge beside fast roads.
 
