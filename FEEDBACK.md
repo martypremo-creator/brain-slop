@@ -5,6 +5,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 ## 0.0.40
 
 - Some of the music was sour: four of the seven pieces had minor chords or clashing notes, and now they don't. Sound also fades out properly when you leave a game. test/music.js.
+- The whole planet's percent is back on the main screen, under the town's.
 
 ## 0.0.39
 
