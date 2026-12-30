@@ -1,18 +1,32 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.32';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.47';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem('slop.' + k, JSON.stringify(v)); } catch { if (!store.said) { store.said = true; setTimeout(() => api.toast('Your browser is out of room, so this is not being saved. Tell Claude.'), 500); } } };
+// A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
+const sets = () => { try { return Object.keys(localStorage).filter(q => /^slop\..+\.before$/.test(q)).sort((a, b) => (a === 'slop.walk.before') - (b === 'slop.walk.before')); } catch { return []; } }, used = () => { let n = 0; try { for (const q of Object.keys(localStorage)) n += q.length + localStorage.getItem(q).length; } catch {} return n; };
+const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); if (k === id) { store.at = new Date(); unfull(); } return true; } catch { return false; } }; if (put()) return true; for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return true; }
+  if (k === id) full(t); return false; };
+// Stays up until saving works again.
+const unfull = () => $('nosave')?.remove();
+function full(t) {
+  let d = $('nosave'); if (!d) { d = document.createElement('div'); d.id = 'nosave'; d.setAttribute('role', 'alert'); d.innerHTML = '<span></span> <button type="button">Save a copy to a file</button>'; document.body.append(d); }
+  const m = 'Your browser is out of room, so the game is not saving right now. ' + (store.at ? `Your last good save is from ${store.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} and is safe.` : 'Your last good save is safe.') + ' Keep this page open and tell Claude.'; if (d.firstChild.textContent !== m) d.firstChild.textContent = m;
+  d.lastChild.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `brain-slop-${id}-save.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+}
 // The first time a new version opens a save, the old one is set aside untouched.
-const keep = k => { try { const raw = localStorage.getItem('slop.' + k), v = localStorage.getItem('slop.' + k + '.v'); if (raw && v !== BUILD) localStorage.setItem('slop.' + k + '.before', raw); localStorage.setItem('slop.' + k + '.v', BUILD); } catch {} };
+// It is only kept while there is plenty of room. Versions before 0.0.35 don't stop at a newer save: they set it aside, misread it and save over it. `top` is the newest version that ever saved here, so if one that old has been in since, the save it set aside comes back, and what it wrote is kept as `old`.
+const ROOMY = 34e5, keep = k => {
+  const key = 'slop.' + k, get = q => { try { return localStorage.getItem(key + q); } catch { return null; } }, put = (q, x) => { try { localStorage.setItem(key + q, x); return true; } catch { return false; } }, v = get('.v'), top = get('.top'); let raw = get('');
+  if (raw && v && top && newer(top, v) && newer('0.0.35', v)) { const good = get('.before'), mine = raw; if (good && good !== raw) { try { localStorage.removeItem(key + '.before'); } catch {} if (put('', good)) { raw = good; put('.old', mine); setTimeout(() => api.toast('An old copy of the game had opened your save. The full one is back.', 9000), 900); } else { put('', mine); put('.before', good); } } }
+  if (raw && v !== BUILD) { put('.before', raw); if (used() > ROOMY) for (const q of sets()) if (used() > ROOMY) try { localStorage.removeItem(q); } catch {} } put('.v', BUILD); if (!top || newer(BUILD, top)) put('.top', BUILD); };
 let cur = null, id = null, W = 0, H = 0, last = 0, ui = 0, sv = 0, fbFor = null, face = '', chips = new Set(), db = null, asked = {}, toastAt = 0, noteT = 0;
 // Only the claude.ai page can store notes. Anywhere else, the button copies the note instead.
 const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : 'Copy note';
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 // Nobody Home starts from wherever Turf the Planet was when the two split.
-if (load('empty') === null && load('walk')) store('empty', load('walk'));
+if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.first(v.grid); delete v.s?.towns; delete v.s?.low; store('empty', v); } // it reads only the first kind of save, and knows nothing of other towns
 // The planet leads, popcorn is second, and the first sketches wait behind a button.
 const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
 $('cards').innerHTML = ['walk', 'popcorn', 'empty'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
@@ -21,7 +35,7 @@ const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
 const api = {
-  toast(t) { const now = performance.now(); if (now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; $('toasts').append(p); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); setTimeout(() => p.remove(), 3200); },
+  toast(t, hold) { const now = performance.now(); if (!hold && now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; if (hold) p.className = 'hold'; $('toasts').append(p); while ($('toasts').children.length > 2) ($('toasts').querySelector(':not(.hold)') || $('toasts').firstChild).remove(); setTimeout(() => p.remove(), hold || 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
   pick(t, items, find, say = {}) { const SORTS = [['Most done', (a, b) => (b.area ? b.laid / b.area : 0) - (a.area ? a.laid / a.area : 0) || b.laid - a.laid], ['Recent', (a, b) => b.at - a.at], ['Crew', (a, b) => b.crew - a.crew || b.laid - a.laid], ['Name', (a, b) => a.name.localeCompare(b.name)]];
@@ -38,19 +52,21 @@ const api = {
 // Play log: one document per sitting, so pacing can be read without anyone writing it up.
 let log = null, logKey = '', busy = false, logT = 0;
 const startLog = k => { logKey = 'plays/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); log = { game: k, build: BUILD, started: new Date().toISOString(), resumedAt: cur.stats().minutes, buys: [], marks: [], presses: 0 }; logT = 0; };
-const mark = (list, v) => { if (log && log[list].length < 600) log[list].push([+(cur.s.t / 60).toFixed(2), v]); };
+const mark = (list, v) => { if (list === 'marks') Playtest.said(v); if (log && log[list].length < 600) log[list].push([+(cur.s.t / 60).toFixed(2), v]); };
 async function flush(why) {
   if (!db || !log || !cur || (busy && !why)) return; const doc = JSON.parse(JSON.stringify({ ...log, stats: cur.stats(), hud: cur.hud(), last: why || 'playing', updated: new Date().toISOString() })), key = logKey;
   busy = true; try { await db.doc(key).set(doc); } catch {} busy = false;
 }
 
+// A browser can bring back an old copy of the page. It must never open, or write over, what a newer version saved: it fetches the newer page instead, once.
+const behind = k => { try { const v = localStorage.getItem('slop.' + k + '.v'); return v && newer(v, BUILD) ? v : ''; } catch { return ''; } };
 function open(k) {
-  if (cur) close();
+  if (cur) close(); { const v = behind(k); if (v && !hosted && location.protocol !== 'file:' && !location.search.includes('again=')) return location.replace(location.pathname + '?v=' + v + '&again=' + Date.now().toString(36) + '#' + k); }
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
   keep(k); let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
   $('game').style.setProperty('--a', G.accent);
   $('game').classList.toggle('quiet', !!cur.quiet); $('pane').hidden = !cur.quiet; $('game').classList.remove('open'); $('shop').innerHTML = (cur.more ? '<p id="extra"></p>' : '') + (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
-  if (k === 'walk') { Ring.say = api.toast; Ring.pick = api.pick; Ring.start(cur); Stats.start(cur, BUILD); }
+  if (k === 'walk' || G.ring) { Ring.say = cur.say || api.toast; Ring.pick = api.pick; Ring.start(cur); if (k === 'walk') Stats.start(cur, BUILD); Playtest.start(cur, k, BUILD); }
   Music.play(k); size(); shop(); startLog(k); if (location.hash !== '#' + k) location.hash = k;
 }
 function shop() {
@@ -70,20 +86,20 @@ function journal() {
   cur.ptr.down = false; $('jr').showModal();
 }
 $('jx').onclick = () => $('jr').close(); $('nx').onclick = () => { $('story').hidden = true; };
-const save = () => { if (cur && !cur.nosave) store(id, cur.save()); };
+const save = () => !cur || cur.nosave || behind(id) ? true : store(id, cur.save()); // false only when it could not be written
 // Saves, then loads the newest build. The new address gets around the browser's cache.
 let latest = BUILD; const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return p[i] > q[i]; return false; };
 let news = '', told = '';
-function update() { save(); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
+function update() { if (!save()) return api.toast('Not updating yet: your game could not be saved, and a reload would lose what is new. Keep this page open and tell Claude.'); location.replace(location.pathname + '?v=' + latest + '&t=' + Date.now().toString(36) + location.hash); }
 function showUpdate() { const n = newer(latest, BUILD); for (const b of document.querySelectorAll('.upd')) { b.hidden = hosted; b.textContent = n ? `Get version ${latest}, keep progress` : 'Update, keep progress'; b.classList.toggle('new', n); }
   const show = n && !hosted; document.body.classList.toggle('bar', show); $('bar').hidden = !show; if (!show || told === latest) return; $('barv').textContent = `Version ${latest} is ready`; $('barn').textContent = (news ? news + ' ' : '') + 'Your progress is kept.'; if (told !== latest) { told = latest; dispatchEvent(new Event('resize')); Sfx.tune([523, 659, 880]); } }
 async function check() { if (hosted || document.hidden) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(), v = j.version; if (/^\d+\.\d+\.\d+$/.test(v)) { latest = v; news = String(j.news || '').slice(0, 140); showUpdate(); } } catch {} }
 $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !$('bar').hidden && !e.ctrlKey && !e.metaKey && !/TEXTAREA|INPUT/.test(e.target.tagName)) update(); }); if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
-$('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
-function close() { save(); flush('back to menu'); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+$('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Playtest.stop(); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
+function close() { save(); flush('back to menu'); Playtest.stop(); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
-$('back').onclick = () => { const k = id, m = cur.stats().minutes; close(); if (m >= 2 && !asked[k]) rate(k); };
+$('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
@@ -103,7 +119,7 @@ function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(dev
 const ro = new ResizeObserver(() => { if (cur) size(); }); ro.observe($('stage'));
 function frame(t) {
   const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
-  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { cur.step(dt); } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
   requestAnimationFrame(frame);
 }

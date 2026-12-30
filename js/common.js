@@ -109,14 +109,15 @@ function buy(g, it) {
 // Tiny generated chiptunes, one per game. No audio files. Layers join in as you progress.
 const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
   // What plays while you lay sod: the same slow afternoon, seven ways. Which one comes next is left to chance.
+  // Keep it warm: no two held notes a half step or a tritone apart, and no minor chords. That is what made some of these sound creepy.
   PIECES: [
     { root: 55, ch: [0, 5, 0, 7], pad: [12, 16, 19], sc: [0, 2, 4, 7, 9], up: 24, every: 8, odds: .2, run: 3, gap: 2, ring: 1.6, voice: 'triangle', v: .035 }, // the first one
     { root: 50, ch: [0, 9, 5, 7], pad: [12, 19, 24], sc: [0, 4, 7, 9, 11], up: 24, every: 16, odds: .42, run: 4, gap: 3, ring: 3.2, voice: 'sine', v: .04, follow: 0 },
-    { root: 57, ch: [0, 5, 3, 5], pad: [7, 12, 15], sc: [0, 3, 5, 7, 10], up: 12, every: 16, odds: .34, run: 3, gap: 4, ring: 2.8, voice: 'triangle', v: .034 },
-    { root: 52, ch: [0, 7, 5, 0], pad: [12, 16, 23], sc: [0, 2, 4, 7, 9], up: 36, every: 12, odds: .24, run: 5, gap: 1, ring: 1.3, voice: 'sine', v: .024, down: true },
-    { root: 53, ch: [0, 2, 0, 5], pad: [12, 18, 19], sc: [0, 2, 4, 6, 7, 11], up: 24, every: 16, odds: .4, run: 3, gap: 4, ring: 3.4, voice: 'sine', v: .036, bell: true },
+    { root: 57, ch: [0, 5, 7, 5], pad: [7, 12, 16], sc: [0, 2, 4, 7, 9], follow: 1, up: 12, every: 16, odds: .34, run: 3, gap: 4, ring: 2.8, voice: 'triangle', v: .034 },
+    { root: 52, ch: [0, 7, 5, 0], pad: [12, 16, 19], sc: [0, 2, 4, 7, 9], follow: 1, up: 24, every: 12, odds: .24, run: 5, gap: 1, ring: 1.3, voice: 'sine', v: .024, down: true },
+    { root: 53, ch: [0, 7, 5, 7], pad: [12, 16, 19], sc: [0, 2, 4, 7, 9], follow: 1, up: 24, every: 16, odds: .4, run: 3, gap: 4, ring: 3.4, voice: 'sine', v: .036, bell: true },
     { root: 48, ch: [0, 5, 9, 7], pad: [12, 19, 28], sc: [0, 2, 4, 7, 9], up: 24, every: 32, odds: .7, run: 6, gap: 2, ring: 2.2, voice: 'triangle', v: .03, follow: 1 },
-    { root: 55, ch: [0, 10, 5, 0], pad: [12, 16, 22], sc: [0, 2, 4, 5, 7, 10], up: 12, every: 16, odds: .3, run: 4, gap: 3, ring: 2.4, voice: 'triangle', v: .036, down: true },
+    { root: 55, ch: [0, 10, 5, 0], pad: [12, 16, 19], sc: [0, 2, 4, 7, 9], follow: 1, up: 12, every: 16, odds: .3, run: 4, gap: 3, ring: 2.4, voice: 'triangle', v: .036, down: true },
   ],
   SONGS: {
     menu: { bpm: 96, root: 57, ch: [0, 5, 3, 7], sc: [0, 2, 4, 7, 9], lead: 'triangle', seed: 3 },
@@ -125,7 +126,9 @@ const Music = { on: true, song: null, step: 0, next: 0, heat: 0, out: null,
     popcorn: { bpm: 128, root: 57, ch: [0, 3, 5, 7], sc: [0, 3, 5, 7, 10], lead: 'square', seed: 31 },
     lawn: { bpm: 84, root: 52, ch: [0, 7, 9, 5], sc: [0, 2, 4, 7, 9], lead: 'sine', seed: 47 },
   },
-  play(name) { this.song = this.SONGS[name]; this.step = 0; this.heat = 0; this.next = 0; const r = rng(this.song.seed);
+  // Held notes last up to eleven seconds, so without this one game's music hangs on into the next.
+  fade() { const o = this.out, a = Sfx.ac; if (!o) return; this.out = null; o.gain.setTargetAtTime(0, a.currentTime, .25); setTimeout(() => o.disconnect(), 2500); },
+  play(name) { this.fade(); this.dark = false; this.song = this.SONGS[name]; this.step = 0; this.heat = 0; this.next = 0; const r = rng(this.song.seed);
     this.mel = Array.from({ length: 32 }, (_, i) => r() < (i % 4 === 0 ? .85 : i % 2 === 0 ? .5 : .16) ? r() * 5 | 0 : -1); for (let i = 16; i < 28; i++) this.mel[i] = this.mel[i - 16]; },
   note(t, midi, d, type, v) { const a = Sfx.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02); },

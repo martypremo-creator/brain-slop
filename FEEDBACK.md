@@ -2,6 +2,77 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.47
+
+- Long games could have filled the browser's storage. Every town is now saved the short way, which makes a long game's save 4 to 6 times smaller. It happens when the game opens, and each town is compared square by square before the old form is let go.
+- If the game can't save, a notice stays up until it can, with a button to keep a copy in a file. If a very old copy of the page ever writes over a newer save, the newer one comes back.
+
+## 0.0.46
+
+- A very big lawn can never fill up the browser's storage without a way out. When a save doesn't fit, the copies set aside at updates make room, those copies are only kept while there is plenty of room, and updating or leaving the game stops if the game could not be saved first. test/room.js.
+- Tagalongs remember the town they were hired in.
+
+## 0.0.45
+
+- "dude my guys follow me between towns", "no", "i dont like tha tloses the realizem": Tagalongs stay in the town they are in, like everyone else, and run to you when you come back. Old saves don't say where each one was hired, so the ones that already traveled stay where they are now.
+- Marty's stats report showed the game drawing at about two thirds of its size. A slow load was taken for a slow computer, for good. Now loading doesn't count, and the picture goes back to full size once frames are steady. test/sharp.js.
+
+## 0.0.44
+
+- One "Go somewhere" window, top right or M, holds everything to do with getting around: home spots, back where you were, your people, places nearby, your towns and space, with one search box for all of it. The travel buttons are gone from the upgrade list.
+- The "ready" notices at the bottom left shrink to small lines a few seconds after they appear.
+
+## 0.0.43
+
+- Start playtest, Add a note (N) and End session, bottom right. Ending saves one report file to Downloads. Nothing is sent anywhere, and saves are not touched. test/playtest.js.
+
+## 0.0.42
+
+- "i wish the green was easier to see when zoomed out": far off, grass gets brighter, and from high up every bit of lawn has a small green mark exactly where it is. The marks fade as you come down, and as a town fills in and shows by itself. test/far.js.
+
+## 0.0.41
+
+- "ive noticed npsc stopping, bad spread just strange things": watched every kind of helper for minutes at a time. Neighbors and yard pros froze for good once the lawn around them was finished, and stood still about 80% of the time even when it wasn't. Now they keep moving and walk to fresh ground. Yard pros take separate stretches of wall, road rollers find a street from much farther off, and nobody gets boxed in behind a building.
+- Tagalongs only followed in a line and stayed behind in the old town: they now walk side by side and roll out one wide stripe, spread out around you when you stop, and come along to the next town. The ones left in other towns catch up with you by themselves.
+
+## 0.0.40
+
+- Some of the music was sour: four of the seven pieces had minor chords or clashing notes, and now they don't. Sound also fades out properly when you leave a game. test/music.js.
+- The whole planet's percent is back on the main screen, under the town's.
+
+## 0.0.39
+
+- Work behind the scenes. Turf the Planet plays the same, and its own save and crews are only ever read by the new code.
+
+## 0.0.38
+
+- Found while testing 0.0.37: some laid squares could go missing outside Turf the Planet. They come back by themselves, once. Turf the Planet's own save was never affected.
+
+## 0.0.37
+
+- Work behind the scenes. Turf the Planet plays the same and its save is only ever read by the new code. Spoilers are kept in the code, not here.
+
+## 0.0.36
+
+- Puts back work that 0.0.35 left out by mistake, joined with 0.0.35 so both are in. Turf the Planet itself plays the same. Spoilers are kept in the code, not here.
+
+## 0.0.35
+
+- "Yes, half speed, up to 8 hours": crews keep working while the game is closed or its tab is hidden, at about half speed, for up to eight hours at a time. A note says what they laid and earned when you come back. The same hours never count twice, and people in other towns work too.
+- Found while testing: the first time someone opened Nobody Home, it started from a garbled copy of a recent Turf the Planet lawn. It now starts from the real one, or the 1.5 million sq ft nearest the middle if it is bigger. Turf the Planet's own save was never touched, and existing Nobody Home saves are left as they are.
+- This version can also read a new, much smaller way of saving very big lawns, and only uses it for lawns far bigger than anyone has yet. An old copy of the page, brought back by the browser, now fetches the newest version instead of opening a newer save.
+
+## 0.0.34
+
+- Found while testing, not reported: a crew sent to ground behind walls could walk back and forth in front of it until the game was reloaded. They now leave what they can't reach, and they no longer cross a nearly finished block for a few squares when there is a fresh one not much farther.
+
+## 0.0.33
+
+- "where are my bridges at?" and "We can't add bridges that aren't there. We got to be accurate": the real ones are in, from the map. Walk over them or under them, and turf both.
+- "no fucking lanes or anything for the highway", "rocks in the middle": lane lines, concrete medians, no rocks, and the lumps where a road dips under another are gone. The map doesn't say how many lanes there are, so that is judged from the kind of road and its width.
+- Still, empty cars on the highways, alone or in a jam. They are always in the same spots, grass goes under them, and you walk around them.
+- Buildings could hang in the air for a while on slower computers as the hills rose. Fixed.
+
 ## 0.0.32
 
 From a walk around Denver:
