@@ -13,11 +13,18 @@ const BRICK = [[.45, .12, .04], [.75, .25, .1], [.35, .15, .05]], ZONES = la => 
 const paint = (la, kind, sd) => { const z = ZONES(la), k = KIN[['cool', 'dry', 'warm'][z]], l = kind < 3 && sd < BRICK[kind][z] ? k.brick : kind === 0 ? k.wood : kind === 1 ? k.flat : k.tall; return l[Math.floor(sd * 7919 % 1 * l.length)]; };
 const NOISE = 'float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}\n';
 // Shingles in rows on a slope, stained gravel on the flat.
-const ROOF = `if(vw.z<=0.&&abs(gn.y)>.2){float sl=vq.y/max(.3,sqrt(1.-gn.y*gn.y)),row=floor(sl/.46),k=1.-smoothstep(.1,.42,fwidth(sl)),t=(wx+hh(vec2(row,5.))*3.)/1.05;if(abs(gn.y)<.97)diffuseColor.rgb*=(1.+k*(.34*(hh(vec2(floor(t),row))-.5)-.3*(1.-smoothstep(0.,.16,fract(sl/.46)))-.12*(1.-smoothstep(0.,.05,fract(t)))))*(.93+.14*hn(vec2(wx*.9,sl*.2)))*(.84+.32*hn(vq.xz*.13));else if(vq.y>9.)diffuseColor.rgb*=(.74+.4*hn(vq.xz*.09))*(.86+.28*hn(vq.xz*1.7));}`;
+// How far along the wall or eave a point is, whichever way the building is turned.
+const ALONG = 'float along(vec2 p){float l=length(vO.xz);return l>.05?dot(p,vec2(-vO.z,vO.x)/l):p.x;}\nvec2 phP=vec2(0.),phB=vec2(0.);\n';
+const ROOF = `if(vw.z<=0.&&abs(gn.y)>.2&&phOn>0.){float cv=max(.2,sqrt(max(0.,1.-gn.y*gn.y)));bool sl=abs(gn.y)<.97;if(sl||vq.y>9.){int L=!sl?PH_TAR:diffuseColor.r>diffuseColor.b*2.1?PH_TILE:PH_SHINGLE;vec2 f=sl?vec2(along(vq.xz),vq.y/cv):vq.xz;vec3 b=phBump(L,f);phP=f;phB=b.xy*(sl?1.:.6)*phOn;diffuseColor.rgb*=mix(vec3(1.),clamp(ph(L,f),.25,2.4)*mix(1.,b.z,.7)*(.8+.4*hn(vq.xz*.11))*(sl?1.:.75+.5*hn(vq.xz*.035)),phOn);}}
+if(vw.z<=0.&&abs(gn.y)>.2&&phOn<1.){vec3 was=diffuseColor.rgb;float sl=vq.y/max(.3,sqrt(1.-gn.y*gn.y)),row=floor(sl/.46),k=1.-smoothstep(.1,.42,fwidth(sl)),t=(wx+hh(vec2(row,5.))*3.)/1.05;if(abs(gn.y)<.97)diffuseColor.rgb*=(1.+k*(.34*(hh(vec2(floor(t),row))-.5)-.3*(1.-smoothstep(0.,.16,fract(sl/.46)))-.12*(1.-smoothstep(0.,.05,fract(t)))))*(.93+.14*hn(vec2(wx*.9,sl*.2)))*(.84+.32*hn(vq.xz*.13));else if(vq.y>9.)diffuseColor.rgb*=(.74+.4*hn(vq.xz*.09))*(.86+.28*hn(vq.xz*1.7));diffuseColor.rgb=mix(diffuseColor.rgb,was,phOn);}`;
 // Walls: siding, brick or plaster with the weather on it, and windows that sit back in the wall. The glass shows the sky and what hangs behind it, and the sun throws the shadow of the frame across it.
 const WALL = (la, bright) => { const z = ZONES(la); return `if(vw.z>0.){float kd=floor(vw.z),sd=floor(fract(vw.z)*1024.+.5)/1024.;vec2 at=vec2(wx,vw.y);float px=max(fwidth(vw.y),.002)+fwidth(wx)*.5,nr=1.-smoothstep(.2,.8,px);
   bool bk=(kd<.5&&sd<${BRICK[0][z]})||(kd>.5&&kd<1.5&&sd<${BRICK[1][z]})||(kd>1.5&&kd<2.5&&sd<${BRICK[2][z]});
-  if(bk)diffuseColor.rgb*=clamp(pow(texture2D(tB,at/5.2).rgb/mB,vec3(1.25)),.45,1.7);else{diffuseColor.rgb*=clamp(pow(texture2D(tP,at/11.).rgb/mP,vec3(1.2)),.6,1.5);if(kd<.5)diffuseColor.rgb*=1.-nr*.34*(1.-smoothstep(0.,.22,fract(vw.y/.62)));}
+  vec2 pf=vec2(vw.w>5.9?vw.x*vw.w/max(1.,floor(vw.w/(kd<.5?7.6:kd<1.5?7.:kd<2.5?9.:kd<3.5?8.:kd<4.5?99.:11.)+.5)):along(vq.xz),vw.y);vec3 k0=vec3(1.);
+  if(phOn<1.){if(bk)k0=clamp(pow(texture2D(tB,at/5.2).rgb/mB,vec3(1.25)),.45,1.7);else{k0=clamp(pow(texture2D(tP,at/11.).rgb/mP,vec3(1.2)),.6,1.5);if(kd<.5)k0*=1.-nr*.34*(1.-smoothstep(0.,.22,fract(vw.y/.62)));}}
+  if(phOn>0.){float pk=fract(sd*71.3);int L=bk?PH_BRICK:kd<.5||(kd>3.5&&kd<4.5&&sd!=.5)?(pk<${[.12, .8, .85][z]}?PH_STUCCO:PH_SIDING):kd<1.5?(pk<.7?PH_STUCCO:PH_BLOCK):kd<2.5?(pk<.35?PH_STUCCO:pk<.6?PH_BLOCK:PH_CONCRETE):kd<3.5&&pk<.5?PH_BLOCK:PH_CONCRETE;vec3 b=phBump(L,pf);phP=pf;phB=b.xy*phOn;k0=mix(k0,clamp(ph(L,pf),.2,2.2)*mix(1.,b.z,.8),phOn);
+    if(kd>1.5&&!bk){float w=kd>2.5&&kd<3.5?20.:0.;if(w>0.){vec2 j=abs(vec2(fract(pf.x/w)-.5,fract(pf.y/12.)-.5));k0*=1.-phOn*.35*(1.-smoothstep(.06,.06+px,min(j.x*w,j.y*12.)));}}}
+  diffuseColor.rgb*=k0;
   diffuseColor.rgb*=.8+.2*hn(at*.06+sd*50.)+.18*hn(at*vec2(.55,.09)+sd*9.);diffuseColor.rgb*=mix(vec3(.62,.58,.53),vec3(1.),smoothstep(-.3,3.2,vw.y+hn(vec2(wx*.6,1.))*1.6));
   if(vw.w>5.9&&vw.y>1.2){float sp=kd<.5?7.6:kd<1.5?7.:kd<2.5?9.:kd<3.5?8.:kd<4.5?99.:11.,cw=vw.w/max(1.,floor(vw.w/sp+.5)),fh=kd>4.5?17.:kd>1.5&&kd<2.5?12.:10.4,fl=floor((vw.y-1.2)/fh);vec2 q=vec2(fract(vw.x),fract((vw.y-1.2)/fh)),hw=kd<.5?vec2(.2,.23):kd<1.5?vec2(.23,.25):kd<2.5?vec2(.41,.31):kd>4.5?vec2(.16,.36):vec2(0.);
     float id=hh(vec2(floor(vw.x)+sd*311.,fl*7.+sd*97.)),i2=fract(id*57.31),i3=fract(id*913.7);if(kd<.5){hw.x*=.8+.5*fract(sd*37.);if(i2<.24)hw=vec2(0.);}else if(kd<1.5&&i2<.1)hw=vec2(0.);
@@ -32,7 +39,7 @@ const WALL = (la, bright) => { const z = ZONES(la); return `if(vw.z>0.){float kd
       #if NUM_DIR_LIGHTS>0
       vec3 S=directionalLights[0].direction;vec2 so=g+vec2(dot(S,T)*sg,dot(S,up))/max(dot(S,N),.12)*rec;sh=step(0.,max(abs(so.x)-H.x,abs(so.y)-H.y));
       #endif
-      vec3 glass=mix(in3*(1.-fz),trim*.8,bar*(.35+.65*nr))*(1.-.6*sh);glass=mix(wall*.5,glass,in1);diffuseColor.rgb=mix(diffuseColor.rgb,glass,win);
+      vec3 glass=mix(in3*(1.-fz),trim*.8,bar*(.35+.65*nr))*(1.-.6*sh);glass=mix(wall*.5,glass,in1);diffuseColor.rgb=mix(diffuseColor.rgb,glass,win);phB*=1.-win;
       float dayl=1.-.93*night;totalEmissiveRadiance+=sky*fz*win*in1*(1.-bar*nr)*dayl;
       float on=max(ON*.5*(1.-none),smoothstep(0.,.05,vl*.42-1.+id)*.95);on=max(on*(.45+.55*night),(1.-none)*night*${bright ? '.9*smoothstep(1.-.42*night,1.-.40*night,id)' : '.8*smoothstep(1.-.24*night,1.-.22*night,id)'});totalEmissiveRadiance+=mix(vec3(1.,.52,.20),vec3(1.,.80,.55),i3)*(.6+.75*cur)*(1.+.7*night*smoothstep(.3,1.6,px))*(.75+.35*smoothstep(-H.y,H.y,g.y))*win*in1*(1.-bar*.85)*on;}}totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.60,.30)*night*(1.-none)*.42*exp(-max(vw.y,0.)/11.)*(.35+.65*smoothstep(.35,.8,hn(vq.xz*.022+7.)));}`; };
 // A waking building sends its lit windows up the wall: how lit it was, how lit it will be, and which of the two each window has reached.
@@ -55,7 +62,8 @@ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.,.45)*directionalLights[0].co
   walls(s, SK, la, far, bright) { s.uniforms.shadeT = SK.cast; s.uniforms.castAt = SK.castAt; s.uniforms.castBy = SK.castBy; s.uniforms.hz = SK.hz; let f = s.fragmentShader; const cut = (a, b, to) => { const i = f.indexOf(a), j = b ? f.indexOf(b, i) : i + a.length; if (i < 0 || j < 0) throw Error('look: ' + a); f = f.slice(0, i) + to + f.slice(j); };
     cut('if(abs(gn.y)>.2&&abs(gn.y)<.97)q=pow(texture2D(tR', 'diffuseColor.rgb*=clamp(q,.25,2.2);', ''); cut('diffuseColor.rgb*=clamp(q,.25,2.2);', null, 'q=mix(vec3(1.),q,.6);diffuseColor.rgb*=clamp(q,.5,1.6);' + ROOF);
     cut('if(vw.z>0.){float kd=', 'vec3(1.,.62,.24)*win*on;}}', (f.includes('varying vec4 vk') ? WALL(la, bright).replace(OLD, NEW) : WALL(la, bright)).replace('ON*', (far ? 'step(.985,id)' : 'step(.996,id)') + '*')); cut('vec3(1.,.62,.24)*win*on;}}', null, '');
-    s.fragmentShader = 'uniform vec3 hz;' + Heavens.CAST + SUN(f).replace('void main() {', NOISE + 'void main() {'); },
+    s.vertexShader = 'varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=normal;'); Photo.uniforms(s);
+    s.fragmentShader = 'uniform vec3 hz;varying vec3 vO;' + Heavens.CAST + SUN(f).replace('void main() {', NOISE + Photo.glsl + ALONG + 'void main() {').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(phOn>0.&&dot(phB,phB)>0.)normal=phTurn(normal,phP,phB);'); },
   make(T3, r) {
   const gl = r.getContext(); if (!r.capabilities.isWebGL2 || !gl.getExtension('EXT_color_buffer_float')) return null;
   const pic = (type, o = {}) => new T3.WebGLRenderTarget(4, 4, { type, depthBuffer: false, minFilter: T3.LinearFilter, magFilter: T3.LinearFilter, ...o }), dep = new T3.DepthTexture(4, 4, T3.UnsignedIntType); dep.minFilter = dep.magFilter = T3.NearestFilter;
