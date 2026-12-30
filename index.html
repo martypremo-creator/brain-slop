@@ -4,14 +4,14 @@
 <meta name="claude:search" content="Brain Slop is a small set of silly incremental games. The main one, Turf the Planet, covers a spinning 3D Earth in grass: plant seeds, set off spreading chains, hire kids, and notice what the grass will not cover. Also a popcorn chain-reaction game and earlier sketches with mice, a dog and a flat lawn.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Sniglet:wght@800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500..600,100,1;1,9..144,500..600,100,1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.0.28"><link rel="stylesheet" href="ring.css?v=0.0.28"></head>
+<link rel="stylesheet" href="style.css?v=0.0.29"><link rel="stylesheet" href="ring.css?v=0.0.29"></head>
 <body>
 <div id="bar" role="status" hidden><p><b id="barv"></b><span id="barn"></span></p><button id="barb">Update now</button></div>
 <main id="menu">
   <header><h1>Brain Slop</h1><p>Turf the planet, pop some corn, or dig up the older sketches.</p><p class="ver"></p><button id="upm" class="upd"></button></header>
   <div id="cards"></div>
   <button id="more" aria-expanded="false" aria-controls="old">Older sketches</button><div id="old" hidden></div>
-<p id="credit">Map data: Natural Earth. Town names: GeoNames, CC BY 4.0. Streets, buildings, trees, water and town lines: © OpenStreetMap contributors (ODbL) and others, through Overture Maps. Land cover: ESA WorldCover 2021, CC BY 4.0. Mountains: Terrain Tiles on AWS. Ground and wall photos: Poly Haven, CC0. If the maps can't be reached, towns other than Denver are made up.<span id="lognote" hidden> A play log (what you buy, when, and where you stop) is saved with this page to help tune the games.</span></p></main>
+<p id="credit">Map data: Natural Earth. Town names: GeoNames, CC BY 4.0. Streets, buildings, trees, water and town lines: © OpenStreetMap contributors (ODbL) and others, through Overture Maps. Land cover: ESA WorldCover 2021, CC BY 4.0. Mountains: Terrain Tiles on AWS. Ground and wall photos: Poly Haven, CC0. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0. Stars: d3-celestial. If the maps can't be reached, towns other than Denver are made up.<span id="lognote" hidden> A play log (what you buy, when, and where you stop) is saved with this page to help tune the games.</span></p></main>
 <section id="game" hidden>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="top"><button id="back">Back</button><div id="hud"></div><button id="pane" hidden></button><button id="mute">Music off</button><button id="snd">Sound on</button><button id="rate">Rate it</button></div>
@@ -34,25 +34,27 @@
 <dialog id="qs"><h2 id="qt"></h2><p id="qp"></p><div class="row end"><button id="qn"></button><button class="go" id="qy"></button></div></dialog>
 <dialog id="tw"><h2 id="tt"></h2><label for="tq">Type any town on Earth</label><input id="tq" type="search" autocomplete="off" placeholder="Paris, Tulum, Glenwood Springs"><p id="th" class="small"></p><div id="ts" class="row" role="group" aria-label="Sort" hidden></div><div id="tl"></div><div class="row end"><button id="tx">Close</button></div></dialog>
 <dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
-<script src="js/common.js?v=0.0.28"></script>
-<script src="js/cheese.js?v=0.0.28"></script>
-<script src="js/dog.js?v=0.0.28"></script>
-<script src="js/popcorn.js?v=0.0.28"></script>
-<script src="js/world.js?v=0.0.28"></script>
-<script src="js/lawn.js?v=0.0.28"></script>
-<script src="js/three.min.js?v=0.0.28"></script>
-<script src="js/water.js?v=0.0.28"></script>
-<script src="js/planet.js?v=0.0.28"></script>
-<script src="js/towns.js?v=0.0.28"></script>
-<script src="js/empty.js?v=0.0.28"></script>
-<script src="js/tex.js?v=0.0.28"></script>
-<script src="js/tiles.js?v=0.0.28"></script>
-<script src="js/denver.js?v=0.0.28"></script>
-<script src="js/land.js?v=0.0.28"></script>
-<script src="js/names.js?v=0.0.28"></script>
-<script src="js/real.js?v=0.0.28"></script>
-<script src="js/walk.js?v=0.0.28"></script>
-<script src="js/ring.js?v=0.0.28"></script>
-<script src="js/stats.js?v=0.0.28"></script>
-<script src="js/shell.js?v=0.0.28"></script>
+<script src="js/common.js?v=0.0.29"></script>
+<script src="js/cheese.js?v=0.0.29"></script>
+<script src="js/dog.js?v=0.0.29"></script>
+<script src="js/popcorn.js?v=0.0.29"></script>
+<script src="js/world.js?v=0.0.29"></script>
+<script src="js/lawn.js?v=0.0.29"></script>
+<script src="js/three.min.js?v=0.0.29"></script>
+<script src="js/water.js?v=0.0.29"></script>
+<script src="js/planet.js?v=0.0.29"></script>
+<script src="js/towns.js?v=0.0.29"></script>
+<script src="js/empty.js?v=0.0.29"></script>
+<script src="js/tex.js?v=0.0.29"></script>
+<script src="js/tiles.js?v=0.0.29"></script>
+<script src="js/denver.js?v=0.0.29"></script>
+<script src="js/stars.js?v=0.0.29"></script>
+<script src="js/sky.js?v=0.0.29"></script>
+<script src="js/land.js?v=0.0.29"></script>
+<script src="js/names.js?v=0.0.29"></script>
+<script src="js/real.js?v=0.0.29"></script>
+<script src="js/walk.js?v=0.0.29"></script>
+<script src="js/ring.js?v=0.0.29"></script>
+<script src="js/stats.js?v=0.0.29"></script>
+<script src="js/shell.js?v=0.0.29"></script>
 </body></html>
