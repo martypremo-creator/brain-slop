@@ -2,6 +2,12 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.61
+
+- "tearing like waves" on hills: the ground is pinned to the world now, so it no longer slides under you as you walk. test/maps.js standing.
+- Nothing hangs off bridges, no doubled or knee-high buildings, English beside local names, Greek and Cyrillic spelled out where the map has no English.
+- Ball fields, playgrounds, dog parks, benches, stairs and graves (js/fields.js), only where the map has them. Gravestones can't be turfed. test/maps.js fields.
+
 ## 0.0.60
 
 - "me and my little trolly just feel so small to this brigade behind me": a ride-on roller of your own (js/ride.js). It shows up in the list after your first finished street, for 1.5 million coins. R climbs on and off, WASD drives, F keeps it rolling with no key held. 10 to 20 ft wide with Wider roll, quicker with Better boots, Tagalongs run along both sides. It comes along to every town. test/ride.js.
