@@ -2,6 +2,14 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.56
+
+- What's new lists recent versions in plain words (notes.json, add an entry at each release).
+- Space: a tap hops, a hold lays sod as before. test/hop.js.
+- People no longer stretch on hills and bridges, and helpers can work under a bridge.
+- "a conglomerated mess once you get really far out": green marks melt into one shape, and town dots that would overlap wait until you zoom in.
+- Playtest reports stay in the game and carry the date and time.
+
 ## 0.0.55
 
 - "if you don't get me off of this fucking Roblox shit": film-like color, soft shade where things meet, real wall and window detail, shadows on walls, more windows lit at night, fresher green. Marty saw the pictures and said to put it in. Nothing about the save changed.
