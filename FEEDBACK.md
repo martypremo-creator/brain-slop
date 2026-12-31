@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.96
+
+- Zoomed out past 140 feet the camera ignored buildings, so turning swept it through towers and flashed badly. Above 50 feet it now climbs until nothing stands in between, and turns more slowly on the roller (rises in js/walk.js, js/ride.js, test/high.js) (0.0.96).
+
 ## 0.0.95
 
 - A bridge crossing the edge of a map tile comes in two overlapping pieces under one name, and only the first was kept. Both are now cut at the edge and meet (cutUp in js/tiles.js, test/tokyo.js) (0.0.95).
