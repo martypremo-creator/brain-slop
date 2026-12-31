@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.72
+
+- A dark main menu with a picture for each big game, reached from Main menu at the top right in either game. Both saves stay the same after switching back and forth (test/menu.js).
+- The update bar on the menu no longer pulses.
+
 ## 0.0.71
 
 - PR 14: the camera is held 1.7 ft clear of walls. At midday one frame could change the whole picture by 74 of 255, now under 9.

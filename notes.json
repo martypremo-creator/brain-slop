@@ -1,4 +1,5 @@
 [
+{"v": "0.0.72", "notes": ["There is a real main menu now, with pictures from the games.", "Main menu is at the top right while you play. It saves first, and your grass and coins stay as they are.", "Popcorn and the older games are all still there, behind the button at the bottom of the menu."]},
 {"v": "0.0.71", "notes": ["Safety fix: walking tight along a wall no longer makes the picture flicker.", "Streets that load late now come up slowly over three seconds. They used to turn dark all at once."]},
 {"v": "0.0.70", "notes": ["Homes, condos and lodges no longer look like shops, offices or metal warehouses.", "Houses with wings have real pitched roofs, and far-off houses have roofs and house colors.", "Denver Union Station lost the giant discs on its roof, and its train hall is an open white roof.", "Civic Center Station is a glass hall under white canopies.", "Train platforms and bus shelters stand on posts, and you can walk and lay grass under them.", "The Stanley Hotel in Estes Park looks like itself."]},
 {"v": "0.0.69.1", "notes": ["Nothing new to see in Turf the Planet in this one. It plays and looks the same as 0.0.69."]},
