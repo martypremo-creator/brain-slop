@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.81.1
+
+- PR 18 joined: the notice under the Tagalong button sits lower.
+
 ## 0.0.81
 
 - Anything the camera is about to pass through fades over its last few feet (lThin in js/land.js). Walls stay.
