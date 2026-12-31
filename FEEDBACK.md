@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.71
+
+- PR 14: the camera is held 1.7 ft clear of walls. At midday one frame could change the whole picture by 74 of 255, now under 9.
+- Each piece of ground that loads late fades in over three seconds. test/flash.js films both games and runs on every release.
+
 ## 0.0.70
 
 - f4e3d09 joined: buildings the map has no label for are told apart better, real roofs on houses with wings, Union Station, Civic Center Station, the Stanley Hotel.
