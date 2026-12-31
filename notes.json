@@ -1,4 +1,5 @@
 [
+{"v": "0.0.88", "notes": ["Trees stay in sight about twice as far off, and get smaller with distance instead of vanishing all at once", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.87", "notes": ["Pause (Esc) has a switch for the big numbers that pop up over the grass. They stay on unless you turn them off", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.86", "notes": ["Your ride-on road roller leans with the ground now, so it sits on hills and banks instead of sinking in or hanging over", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.85.1", "notes": ["Nothing new in Turf the Planet. Your grass, coins and helpers stay as they are."]},
