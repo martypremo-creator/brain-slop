@@ -81,7 +81,9 @@ function put(x, name, cx, cy, s, flip = 1, fy = 1, rot = 0) {
   x.drawImage(c, -c.width / 2, -c.height / 2); x.restore();
 }
 const Sfx = { on: true, ac: null, last: 0,
-  wake() { try { this.ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state === 'suspended') this.ac.resume().catch(() => {}); } catch {} },
+  vol: 1, loud(v) { this.vol = v; this.main?.gain.setTargetAtTime(v, this.ac.currentTime, .08); },
+  wake() { try { this.ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!this.main) { // everything that sounds goes through one volume
+    const a = this.ac, out = a.destination; this.main = a.createGain(); this.main.gain.value = this.vol; this.main.connect(out); Object.defineProperty(a, 'destination', { value: this.main }); } if (this.ac.state === 'suspended') this.ac.resume().catch(() => {}); } catch {} },
   blip(f, d = .07, type = 'square', vol = .04, gap = .03) {
     const a = this.ac; if (!a || !this.on || a.state !== 'running' || a.currentTime - this.last < gap) return; this.last = a.currentTime;
     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type; o.frequency.setValueAtTime(f, t);

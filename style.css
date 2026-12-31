@@ -41,7 +41,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #1769ff;outline-of
 #shop button.max i{opacity:.7}
 #shop button.can:is([data-t],[data-j]){background:var(--ink);color:var(--paper);text-align:center;display:block}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;width:min(440px,92vw)}
-dialog::backdrop{background:#2b1a10b0}
+dialog::backdrop{background:#2b1a10b0}dialog::backdrop{animation:up .35s ease-out}#ps #psx{font-size:22px;margin:6px 0 14px}#pso{display:grid;gap:6px;border-top:1px solid #c9ae7466;padding-top:14px}#pso label{font-size:15px;margin-top:6px}#pso input{width:100%;height:32px;accent-color:#c79a3a;margin:0}#pso #psd{justify-self:start;text-align:left}
 dialog h2{font-size:27px;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.end{justify-content:flex-end;margin:12px 0 0}
 dialog button{background:#f1dfb4}dialog button[aria-pressed=true],dialog .go{background:#ffc83d}

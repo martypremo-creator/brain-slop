@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.73';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.75';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -116,11 +116,25 @@ $('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().m
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
 for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD; }); setSnd(); Music.play('menu');
 
+// Pause. Esc opens it in every game, everything stands still behind it, and Esc or Keep playing goes on. The few settings that matter are right there.
+const opts = { vol: 1, look: 1, ...load('opts') }; Sfx.loud(opts.vol);
+function pause() {
+  if (!cur || document.querySelector('dialog[open]')) return; save(); cur.ptr.down = false; held.clear(); if (document.pointerLockElement) document.exitPointerLock(); psShow(); $('psv').value = opts.vol; $('psl').value = opts.look; $('psk').hidden = !Ring.on; const turns = !!(cur.look || cur.drag); $('psl').hidden = document.querySelector('label[for=psl]').hidden = !turns; $('psp').textContent = Ring.on ? 'Everything stands still, your crew too, until you come back.' : 'Everything stands still until you come back.'; $('ps').showModal(); $('psx').focus();
+}
+function psShow() { const sky = cur?.quiet && cur.tools?.[6]; $('psm').textContent = aud.music ? 'Music on' : 'Music off'; $('pss').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('psm').setAttribute('aria-pressed', aud.music); $('pss').setAttribute('aria-pressed', aud.sound); const on = !!sky && !!sky[2]?.(); $('psd').hidden = !on; if (on) $('psd').textContent = sky[0]; }
+window.pauseGame = pause; $('psx').onclick = () => $('ps').close(); $('psq').onclick = () => { $('ps').close(); toMenu(); }; $('psk').onclick = () => { $('ps').close(); Ring.keys(); };
+$('psm').onclick = () => { $('mute').onclick(); psShow(); }; $('pss').onclick = () => { $('snd').onclick(); psShow(); }; $('psd').onclick = () => { cur.tools[6][1](); psShow(); };
+$('psv').oninput = e => { opts.vol = +e.target.value; Sfx.loud(opts.vol); }; $('psl').oninput = e => { opts.look = +e.target.value; }; for (const i of ['psv', 'psl']) $(i).onchange = () => { store('opts', opts); if (i === 'psv') Sfx.tune([330]); };
+$('ps').addEventListener('close', () => { held.clear(); last = performance.now(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !cur || e.repeat || document.querySelector('dialog[open]') || (Ring.on && $('game').classList.contains('open'))) return; e.preventDefault(); pause(); }, true);
+// In first person the browser keeps the first Esc for itself, to give the mouse back. That counts as Esc too.
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && cur?.wantLock?.() && document.hasFocus() && !(Ring.on && $('game').classList.contains('open'))) setTimeout(() => { if (!document.pointerLockElement && cur?.wantLock?.()) pause(); }, 60); });
+
 const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.onpointerdown = e => { if (!cur || e.button) return; Sfx.wake(); try { cv.setPointerCapture(e.pointerId); } catch {} [cur.ptr.x, cur.ptr.y] = at(e); cur.ptr.down = true; if (cur.wantLock?.() && e.pointerType === 'mouse' && document.pointerLockElement !== cv) { try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch {} } if (log) log.presses++; cur.down?.(cur.ptr.x, cur.ptr.y); };
 let rx = 0, ry = 0; cv.addEventListener('pointerdown', e => { if (e.button) { rx = e.clientX; ry = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); } });
 cv.oncontextmenu = e => e.preventDefault(); // right-drag moves the camera
-cv.onpointermove = e => { if (!cur) return; if (document.pointerLockElement === cv) { cur.look?.(e.movementX, e.movementY); return; } [cur.ptr.x, cur.ptr.y] = at(e); if (e.buttons & 6 && !(e.buttons & 1)) { cur.drag?.(e.clientX - rx, e.clientY - ry); rx = e.clientX; ry = e.clientY; } };
+cv.onpointermove = e => { if (!cur) return; if (document.pointerLockElement === cv) { cur.look?.(e.movementX * opts.look, e.movementY * opts.look); return; } [cur.ptr.x, cur.ptr.y] = at(e); if (e.buttons & 6 && !(e.buttons & 1)) { cur.drag?.((e.clientX - rx) * opts.look, (e.clientY - ry) * opts.look); rx = e.clientX; ry = e.clientY; } };
 cv.onpointerup = cv.onpointercancel = () => { if (cur) cur.ptr.down = false; };
 cv.onlostpointercapture = () => { if (cur && !cur.wantLock?.()) cur.ptr.down = false; }; // taking the mouse for first person also drops the capture
 addEventListener('blur', () => { if (cur) cur.ptr.down = false; });
@@ -139,7 +153,7 @@ document.addEventListener('webglcontextlost', e => { if (e.target.isConnected) f
 function frame(t) { requestAnimationFrame(frame); try { play(t); } catch (e) { faults.note(e, 'frame'); } }
 function play(t) {
   const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
-  if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { try { cur.step(dt); } catch (e) { faults.note(e, 'step'); } } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
+  if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !$('ps').open && !Playtest.busy && !window.SLOP_PAUSE) { try { cur.step(dt); } catch (e) { faults.note(e, 'step'); } } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
   else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w || k.tagName !== 'CANVAS') return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
 }
 requestAnimationFrame(frame);
