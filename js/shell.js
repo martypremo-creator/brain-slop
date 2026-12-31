@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.72';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.73';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
