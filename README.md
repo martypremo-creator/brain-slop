@@ -67,6 +67,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/idle.js` checks that no kind of helper stands around, heaps up or gets stuck, in the open and in the middle of a finished lawn. `node test/tags.js` checks that tagalongs spread out, and that they stay in their town.
 - `node test/hires.js` checks the road roller and the tagalong (they lay grass, never teleport, never stand in a wall) and that getting dropped off inside a town has to be earned first.
 - `node test/still.js` checks `js/still.js`: its own save, and that light only fades there too. That file explains itself at the top. Spoilers.
+- `node test/night.js` checks `js/night.js`, an optional try-out inside that game with its own save, `slop.night`. Spoilers.
 - `node test/steady.js` checks that the picture never jumps while you walk, the camera never enters a wall when you turn, looking up, and that no tree stands in a street.
 - `node test/sights.js` (needs the network) climbs the Capitol stairs, walks under the art museum, and lays grass on goose island and through a flower bed.
 - `node test/maps.js` (needs the network) checks real towns: every square kept, streets that line up, and play without a connection. Add `glenwood`, `denver`, `slow`, `landmarks`, `names`, `parks`, `blocks`, `flats`, `hills`, `slopes`, `places`, `famous`, `shows`, `grand`, `quarter`, `find`, `bridges`, `fields`, `standing`, `still` or `world` to run one part.
