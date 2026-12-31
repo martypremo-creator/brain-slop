@@ -1,4 +1,5 @@
 [
+{"v": "0.0.97", "notes": ["Changing towns no longer leaves old pictures of the ground in your graphics card's memory. Nothing looks different", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.96", "notes": ["Zoomed out among tall buildings, turning no longer swings the view through them. That flashed badly", "Fast zooms take a second or two to arrive, and close to towers the view looks down more steeply", "If anything still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.95", "notes": ["Long bridges and high roads no longer lose a piece in the middle, so they stop dropping to the ground and climbing again", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.94", "notes": ["The main menu has a second save, so someone else can play in this browser without touching yours", "Once there are two saves, a new tab asks whose game it is before anything opens", "Your grass, coins and helpers stay as they are"]},
