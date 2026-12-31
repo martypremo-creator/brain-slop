@@ -19,7 +19,7 @@ const calmAir = () => { if (!air) return; const q = air; air = null; try { q.g.g
 // What there is to come across. Every few streets something has been left out in the open, always at the same spot in the same town. Lay grass all the way around one and its light comes up slowly, and stays, and can be seen from high above. Once there is a real lawn, deer come to it. They never let you get close.
 // The Earth is dark in this game. The only lights on it are the towns where you have laid grass, a little brighter the more there is.
 // Rare on purpose: about one block in five of these has anything, so that a thing left out in the open is strange each time. Only places that people really say are haunted have more.
-const HAUNTS = [['Stanley Hotel', 40.3830, -105.5190], ['Hotel Colorado', 39.5497, -107.3247], ['Cheesman Park', 39.7328, -104.9664], ['Brown Palace', 39.7440, -104.9874], ['Winchester House', 37.3183, -121.9511], ['Eastern State Penitentiary', 39.9683, -75.1727], ['Whaley House', 32.7526, -117.1945], ['Hotel del Coronado', 32.6809, -117.1784], ['Lizzie Borden House', 41.6990, -71.1563], ['Trans-Allegheny Asylum', 39.0387, -80.4711], ['Myrtles Plantation', 30.8033, -91.3876], ['Waverly Hills', 38.1300, -85.8417], ['Crescent Hotel', 36.4085, -93.7373], ['Queen Mary', 33.7526, -118.1903], ['Tower of London', 51.5081, -.0759], ['Poveglia', 45.3819, 12.3311]], HAUNT = 420;
+const HAUNTS = [['Stanley Hotel', 40.3830, -105.5190], ['Hotel Colorado', 39.5497, -107.3247], ['Cheesman Park', 39.7328, -104.9664, 700, 1370], ['Brown Palace', 39.7440, -104.9874], ['Winchester House', 37.3183, -121.9511], ['Eastern State Penitentiary', 39.9683, -75.1727], ['Whaley House', 32.7526, -117.1945], ['Hotel del Coronado', 32.6809, -117.1784], ['Lizzie Borden House', 41.6990, -71.1563], ['Trans-Allegheny Asylum', 39.0387, -80.4711], ['Myrtles Plantation', 30.8033, -91.3876], ['Waverly Hills', 38.1300, -85.8417], ['Crescent Hotel', 36.4085, -93.7373], ['Queen Mary', 33.7526, -118.1903], ['Tower of London', 51.5081, -.0759], ['Poveglia', 45.3819, 12.3311]], HAUNT = 420;
 const CELL = 380, LAMP = ['#241d18', '#ffcf86'];
 function scenes(w) {
   const { s } = w, spots = new Map(), herd = []; let T3 = null, all = null, kit = null, tex = null, pix = null, glowT = null, last = s.t, lookT = 0, herdT = 0, wind = 0, chartT = 0, seen = -1;
@@ -99,10 +99,54 @@ function scenes(w) {
 }
 
 // One of these per game. `w` is what js/walk.js lends it.
+// Really haunted places, up close. Each has one thing of its own, taken from what people tell about it, and never a word about it. The sound goes first: near any of them the air thins out to one low held note and the wind drops.
+// It is only drawn and heard. No grass, count or save is touched, and taking `eerie` out again leaves everything as it was.
+// Cheesman Park was a graveyard, and most of it is still down there: grass laid in the park settles, over half a minute, in rows. The Stanley: a piano somewhere inside that stops when you come to the wall, and one lit window upstairs, another one each time you look back.
+const HOTEL = { a: .046, parts: [[-104, -36, -8, 82], [-114, -29, -80, -4], [58, 106, -108, 82], [-40, 62, -4, 47], [-30, 12, -52, 0]] }, PANES = [...[-98.3, -87, -75.7, -64.3, -53, -41.7, 64, 76, 88, 100].map(x => [x, 82, 0, 20.3]), ...[-33, -21, 21, 33].map(g => [11 + g, 43, 0, 43.7]), ...[43, 54, 65].flatMap(z => [[106, z, 1, 20.3], [-104, z, 3, 20.3]]), ...[64, 76, 88].map(x => [x, -108, 2, 20.3])]; // windows of `stanley` in js/grand.js: where, which way each looks, how high
+function eerie(w) {
+  const { s } = w; let T3 = null, all = null, rows = null, pane = null, near = 0, to = 0, lookT = 0, plotT = 0, fresh = true, drawn = '', cur = -1, glow = 0, on = false, away = 0, nextAt = 0, hush = false, left = 0, noteAt = 0, tone = 0, heard = 0, look = [0, 0, 1], pass = null; const plots = new Map(), PX = 13, PZ = 7.5, MOST = 2600;
+  const spots = m => { const T = w.T(); return m.eerie ??= HAUNTS.filter(q => Math.hypot(q[1] - T.la, (q[2] - T.lo) * Math.cos(T.la * Math.PI / 180)) < .6).map(q => { const [x, z] = MapTiles.frame(m.org).feet(q[1], q[2]); return { n: q[0], x, z, u: q[3] || 120, v: q[4] || 120 }; }); }, off = q => Math.hypot(Math.max(0, Math.abs(s.x - q.x) - q.u), Math.max(0, Math.abs(s.z - q.z) - q.v)), at = (m, n) => spots(m).find(q => q.n === n);
+  const inn = m => { if (m.inn !== undefined) return m.inn; if (!at(m, 'Stanley Hotel')) return m.inn = null; const [x, z] = MapTiles.frame(m.org).feet(40.38297, -105.51925), c = Math.cos(HOTEL.a), k = Math.sin(HOTEL.a); return m.inn = { x: Math.round(x), z: Math.round(z), W(u, v) { return [this.x + u * c - v * k, this.z + u * k + v * c]; }, gap(X, Z) { const a = X - this.x, b = Z - this.z, u = a * c + b * k, v = b * c - a * k; return Math.min(...HOTEL.parts.map(q => Math.hypot(Math.max(q[0] - u, 0, u - q[1]), Math.max(q[2] - v, 0, v - q[3])))); } }; };
+  // A key struck a few rooms away: a round tone with the edge taken off, from the side it is on.
+  const key1 = (midi, vol, pan) => { heard++; const a = Sfx.ac; if (!a || !Sfx.on || a.state !== 'running' || document.hidden) return; const t = a.currentTime, f = a.createBiquadFilter(), p = a.createStereoPanner?.() || a.createGain(); f.type = 'lowpass'; f.frequency.value = 850; if (p.pan) p.pan.value = pan; f.connect(p).connect(a.destination); for (const [n, v] of [[1, 1], [2.003, .32], [3.01, .1]]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 440 * 2 ** ((midi - 69) / 12) * n; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol * v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 2.8 / n); o.connect(g).connect(f); o.start(t); o.stop(t + 3); } };
+  // One soft oblong hollow with no hard edge, darker along the far side. Its strength is per plot.
+  function build() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'), I = x.createImageData(128, 64); for (let j = 0; j < 64; j++) for (let i = 0; i < 128; i++) { const u = Math.abs(i - 63.5) / 58, v = Math.abs(j - 31.5) / 26, e = Math.max(u, v, Math.hypot(Math.max(0, u - .7) / .3, Math.max(0, v - .5) / .5)), k = (j * 128 + i) * 4, d = (.8 + .2 * mixed(i >> 1, j >> 1)) * (.7 + .3 * (1 - j / 63)); I.data[k] = 5; I.data[k + 1] = 14; I.data[k + 2] = 9; I.data[k + 3] = 255 * ease(1, .66, e) * d; } x.putImageData(I, 0, 0);
+    const g = new T3.PlaneGeometry(8.6, 4, 2, 1); g.rotateX(-Math.PI / 2); const m = new T3.MeshBasicMaterial({ map: new T3.CanvasTexture(c), transparent: true, depthWrite: false }); m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.a*=vColor.r;'); }; m.customProgramCacheKey = () => 'plots';
+    rows = new T3.InstancedMesh(g, m, MOST); rows.setColorAt(0, new T3.Color(0, 0, 0)); rows.count = 0; rows.frustumCulled = false; rows.renderOrder = 2; all.add(rows); pane = new T3.InstancedMesh(new T3.PlaneGeometry(2.7, 5.2), new T3.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0, side: T3.DoubleSide }), 1); pane.count = 0; pane.frustumCulled = false; all.add(pane); drawn = '';
+  }
+  function settle(m) { // which plots there are: only on grass, only in the park. A few columns at a time, so no frame is ever held up
+    const q = at(m, 'Cheesman Park'), R = 300; if (!q || off(q) > R) { plots.clear(); fresh = true; pass = null; plotT = 1; return; } pass ??= { seen: new Set(), i: Math.floor((s.x - R) / PX), end: (s.x + R) / PX }; const seen = pass.seen;
+    for (let n = 0; n < 3 && pass.i <= pass.end; n++, pass.i++) { const i = pass.i; for (let j = Math.floor((s.z - R) / PZ); j <= (s.z + R) / PZ; j++) { const x = (i + .5) * PX, z = (j + .5) * PZ; if (Math.hypot(x - s.x, z - s.z) > R + 40 || Math.abs(x - q.x) > q.u || Math.abs(z - q.z) > q.v || mixed(i * 3 + 1, j * 5 + 2) > .8 || m.cover(Math.floor(x), Math.floor(z)) !== 5 || ![[0, 0], [-4, -1.4], [4, 1.4], [-4, 1.4], [4, -1.4]].every(([a, b]) => w.grass(x + a, z + b))) continue; const k = i + ',' + j; seen.add(k); if (!plots.has(k)) plots.set(k, { x: x + mixed(i, j) * .8, z: z + mixed(j, i) * .5, v: fresh ? 1 : -mixed(i, j + 9) }); } }
+    if (pass.i <= pass.end) return; plotT = 1; pass = null; for (const k of plots.keys()) if (!seen.has(k)) plots.delete(k); fresh = false;
+  }
+  return {
+    near: () => near, moved() { plots.clear(); fresh = true; pass = null; to = near = 0; cur = -1; glow = 0; on = false; left = 0; hush = false; },
+    dress(t3, things) { T3 = t3; all = things; rows = pane = null; },
+    step(dt) {
+      const m = w.inside() ? null : w.plan()?.map; near += clamp((m ? to : 0) - near, -dt / 8, dt / 8); if (!m) return; if ((lookT -= dt) <= 0) { lookT = .5; to = 0; for (const q of spots(m)) to = Math.max(to, ease(330, 90, off(q))); }
+      const h = inn(m); if (!h || Math.hypot(h.x - s.x, h.z - s.z) > 700) { left = 0; return; } const d = h.gap(s.x, s.z); if (d < 24) { hush = true; left = 0; noteAt = s.t + 25; } else if (d > 90) hush = false; if (hush || d > 340 || s.t < noteAt) return;
+      if (left <= 0) { left = 3 + Math.random() * 5 | 0; tone = Math.random() * 6 | 0; } const sc = [57, 60, 62, 64, 65, 69, 71, 72]; tone = clamp(tone + (Math.random() * 5 | 0) - 2, 0, 7); const x = h.x - s.x, z = h.z - s.z; key1(sc[tone], .05 * ease(340, 40, d), clamp((z * look[0] - x * look[2]) / (Math.hypot(x, z) || 1), -1, 1) * .6); noteAt = s.t + (--left > 0 ? .5 + Math.random() * .9 : 22 + Math.random() * 40);
+    },
+    // Drawn things. `back` tells whether a spot is behind you.
+    frame(back, dt, fw) {
+      look = fw; const m = w.plan()?.map; if (!all || !m || w.inside()) { if (rows) rows.count = pane.count = 0; return; } const park = at(m, 'Cheesman Park'), h = inn(m); if (!(park || h)) return; if (!rows) build();
+      if (park && (plotT -= dt) <= 0) settle(m); let turning = 0; for (const p of plots.values()) if (p.v < 1) { p.v = Math.min(1, p.v + dt / 28); turning = 1; }
+      const far = ease(1500, 600, w.dist()), k = [Math.round(s.x / 3), Math.round(s.z / 3), far.toFixed(2), plots.size, turning ? Math.floor(s.t * 6) : 0].join(); if (k !== drawn) { drawn = k; let n = 0; const M4 = new T3.Matrix4(), C = new T3.Color(); if (far > 0) for (const p of plots.values()) { const v = p.v <= 0 ? 0 : ease(0, 1, p.v) * ease(300, 220, Math.hypot(p.x - s.x, p.z - s.z)) * far; if (v < .01 || n >= MOST) continue; rows.setMatrixAt(n, M4.makeTranslation(p.x, .62, p.z)); rows.setColorAt(n++, C.setRGB(v * .92, 0, 0)); } rows.count = n; rows.instanceMatrix.needsUpdate = rows.instanceColor.needsUpdate = true; }
+      if (!h || Math.hypot(h.x - s.x, h.z - s.z) > 1500) { pane.count = 0; return; }
+      const unseen = q => w.dist() < 90 && back(q[0] - s.x, q[1] - s.z); if (cur < 0 || (on && s.t > nextAt && away > 3)) { on = cur < 0; if (on) { cur = Math.random() * PANES.length | 0; nextAt = s.t + 25; } } { const P = cur < 0 ? null : h.W(...PANES[cur]); away = P && unseen(P) ? away + dt : 0; } if (!on && glow <= 0) { let n = cur; while (n === cur) n = Math.random() * PANES.length | 0; cur = n; on = true; nextAt = s.t + 25; }
+      glow = clamp(glow + (on ? dt : -dt) / 7, 0, 1); const [u, v, f, y] = PANES[cur], o = [[0, .35], [.35, 0], [0, -.35], [-.35, 0]][f], [x, z] = h.W(u + o[0], v + o[1]), M4 = new T3.Matrix4().makeRotationY([0, Math.PI / 2, Math.PI, -Math.PI / 2][f] - HOTEL.a); M4.setPosition(x, y + (m.solid(h.x, h.z) - m.solid(x, z)) * (m.up ?? 1), z); pane.setMatrixAt(0, M4); pane.instanceMatrix.needsUpdate = true; pane.count = 1; pane.material.color.set('#ffc37a').multiplyScalar(.85); pane.material.opacity = ease(0, 1, glow);
+    },
+    peek: () => ({ plots, near, to, cur, glow, on, heard, hush, rows, pane, light(i) { cur = i; on = true; glow = 1; nextAt = 1e9; }, inn: w.plan()?.map && inn(w.plan().map) }),
+  };
+}
+// Close to such a place the music is one low note, held. Farther out the single far notes go missing first.
+const pad0 = Music.pad; let padT = -1; Music.pad = function (t, midi, d, v, up) { const n = ghost?.hushed?.() || 0; if (n > .15 && this.song === this.SONGS.still && !this.dark) { if (d < 9) return; if (n > .5) { if (t === padT) return; padT = t; pad0.call(this, t, 40, 17, .06, 6); return pad0.call(this, t, 52, 17, .014, 6); } } return pad0.call(this, t, midi, d, v, up); };
+
 let ghost = null; const chime = Sfx.tune;
 function haunt(w) {
   const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99, warm = 1, asks = '', chimeAt = 0;
-  const own = scenes(w);
+  const own = scenes(w), odd = eerie(w);
   const box = b => Math.hypot(Math.max(b.box[0] - s.x, 0, s.x - b.box[2]), Math.max(b.box[1] - s.z, 0, s.z - b.box[3])), soon = () => { lureAt = s.t + 240 + Math.random() * 300; gnomeAt = s.t + 120 + Math.random() * 200; chairAt = s.t + 240 + Math.random() * 120; }; soon();
   const pane = document.createElement('div'); pane.id = 'veil'; $('stage')?.append(pane);
   // The things nobody explains stand around the spot where you first came to this town, not around its middle, which can be miles off. They wait until the streets there are known, and nothing stands where it can't be walked to.
@@ -130,8 +174,8 @@ function haunt(w) {
     warm: () => warm, hint: () => asks,
     level: (b, v) => s.night ? Math.max(kept(b) ? .85 : 0, lure?.uid === b.uid ? .6 : 0, out.has(b.uid) ? 0 : v) : out.has(b.uid) ? 0 : lure?.uid === b.uid ? Math.max(v, .6) : v,
     glow: b => shine.get(b.uid) ?? 1, busy: () => moving2, dark: () => veil > .98, leaving: () => out2,
-    chart: own.chart, dress: own.dress, sway: own.sway,
-    moved() { own.moved(); out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; dim = 0; bare = 1; had = null; px = s.x; pz = s.z; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
+    chart: own.chart, dress(...a) { own.dress(...a); odd.dress(...a); }, hushed: odd.near, sway: own.sway,
+    moved() { own.moved(); odd.moved(); out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; dim = 0; bare = 1; had = null; px = s.x; pz = s.z; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
     step(dt, moving) {
       const inside = w.inside(), p = w.plan(), door = p && (inside ? p.out || [.5, .5] : w.ajar() ? w.doorAt() : null);
       // Streets that arrive late turn the whole picture from pale dirt to dark road in one frame. So after every trip, a ride across town included, the dark stays until the ground around you is there, but never longer than nine seconds.
@@ -139,7 +183,7 @@ function haunt(w) {
       // Going through is a slow fade to dark and back, never a cut.
       { const d = door ? Math.hypot(door[0] - s.x, door[1] - s.z) : 99; if (!inside || d > 24) out2 = false; else if (d < 3.5 && inside.t > 1) out2 = true; /* on the way out it is enough to have reached the doorway: nobody has to find the exact spot in the dark */ const to = (hold -= dt) > 0 || inside?.t > 300 || out2 ? 1 : 1 - (inside ? ease(1.6, 7, d) : ease(1.6, 8, d)); veil += clamp(to - veil, -dt / 2.6, dt / (inside ? 2.4 : 1.4)); const v = veil.toFixed(3); if (pane.dataset.v !== v) { pane.dataset.v = v; pane.style.opacity = v; } }
       if (gazeT > 0) gazeT = moving ? 0 : gazeT - dt; else if (!inside && !s.night?.done && s.homes?.length && s.t > gazeAt && stood > 6) { /* only while you stand still, and over as soon as you walk: on the move it only looked like workers who are stuck and then have to run */ gazeAt = s.t + 300 + Math.random() * 400; gazeT = 7; hushT = Math.max(hushT, 9); gazeTo = p?.sat ? [p.chair[0], p.chair[1]] : [s.x, s.z]; }
-      gusts += dt; wind(inside ? 0 : hushT > 0 ? .02 : Math.round((.13 + .05 * Math.sin(gusts * .11) + .03 * Math.sin(gusts * .047 + 2)) * 100) / 100); hushT -= dt;
+      odd.step(dt); gusts += dt; wind(inside ? 0 : hushT > 0 ? .02 : Math.round((1 - .9 * odd.near()) * (.13 + .05 * Math.sin(gusts * .11) + .03 * Math.sin(gusts * .047 + 2)) * 100) / 100); hushT -= dt;
       moving2 = false; for (const [k, v] of shine) { const to = out.has(k) ? 0 : 1, n = v + clamp(to - v, -dt / 3, dt / 3); if (n !== v) moving2 = true; n === 1 && to ? shine.delete(k) : shine.set(k, n); }
       // On the Strip in Las Vegas the machines can still be heard, faint and far up the street, though every window is dark. Only while you walk. Stop to listen and there is nothing.
       if (!inside && p?.map && s.t > chimeAt) { const T = w.T(); chimeAt = s.t + 2; if (Math.abs(T.la - 36.13) < .2 && Math.abs(T.lo + 115.16) < .25) { const [x, z] = MapTiles.frame(p.map.org).feet(36.1147, -115.1728); if (Math.abs(x - s.x) < 1500 && Math.abs(z - s.z) < 6500 && moving && hushT <= 0) { chimeAt = s.t + 5 + Math.random() * 9; H.rang = (H.rang || 0) + 1; const k = Math.random() * 3 | 0; [0, 2, 4, 7, 9].slice(k, k + 3).forEach((n, i) => setTimeout(() => { if (!document.hidden && ghost === H && stood < .4) Sfx.blip(1046.5 * 2 ** (n / 12), .5, 'sine', .009, 0); }, i * 170)); } } }
@@ -158,7 +202,7 @@ function haunt(w) {
     },
     // Things only ever move while you are looking somewhere else.
     frame(fw, gnomes, things) {
-      const p = w.plan(), chair = things.getObjectByName('chair'), l0 = Math.hypot(fw[0], fw[2]) || 1, back = (x, z, c = .1) => (x * fw[0] + z * fw[2]) / l0 / (Math.hypot(x, z) || 1) < c; own.frame(back, gazeT > 0 ? gazeTo : null); if (w.inside()) return;
+      const p = w.plan(), chair = things.getObjectByName('chair'), l0 = Math.hypot(fw[0], fw[2]) || 1, back = (x, z, c = .1) => (x * fw[0] + z * fw[2]) / l0 / (Math.hypot(x, z) || 1) < c; own.frame(back, gazeT > 0 ? gazeTo : null); { const t = s.t; odd.frame(back, clamp(t - (this.at ?? t), 0, .1), fw); this.at = t; } if (w.inside()) return;
       if (chair) { chair.visible = !p.map || !!p.sat; if (p.map && p.set && !p.sat && own.seated() && (this.n = (this.n || 0) + 1) % 40 === 0) sit(p, p.map, chair, back); }
       if (s.t > gnomeAt) { const g = gnomes[Math.random() * gnomes.length | 0]?.q.position, a = Math.atan2(fw[0], fw[2]) + 3.14 + (Math.random() - .5) * 1.4, d = 26 + Math.random() * 26, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; if (g && Math.hypot(g.x - s.x, g.z - s.z) > 60 && back(g.x - s.x, g.z - s.z, .2) && w.free(x, z)) { g.x = x; g.z = z; gnomeAt = s.t + 180 + Math.random() * 300; } }
       if (chair?.visible && s.t > chairAt && !own.held()) { const x = p.chair[0] - s.x, z = p.chair[1] - s.z, d = Math.hypot(x, z); if (back(x, z)) { const to = d > 1500 ? 1100 : Math.max(420, d * .94); if (d > 420) p.chair = [s.x + x / d * to, s.z + z / d * to, 0]; p.chair[2] = Math.atan2(s.x - p.chair[0], s.z - p.chair[1]); settle(p, chair); chairAt = s.t + 200 + Math.random() * 200; } }
@@ -168,7 +212,7 @@ function haunt(w) {
     // Now and then they all stop, and look the same way.
     gaze: () => gazeT > 0 ? gazeTo : null,
     stop() { calmAir(); pane.remove(); if (ghost === H) { ghost = null; Sfx.tune = chime; document.body.classList.remove('still'); } },
-    peek: () => ({ door: w.door, own: own.peek(), out, lure, left, veil, soon() { lureAt = gnomeAt = chairAt = gazeAt = 0; } }),
+    peek: () => ({ door: w.door, own: own.peek(), odd: odd.peek(), out, lure, left, veil, soon() { lureAt = gnomeAt = chairAt = gazeAt = 0; } }),
   };
   ghost = H; Sfx.tune = ns => chime.call(Sfx, ns.slice(0, 3).map(n => n / 4)); return H;
 }
