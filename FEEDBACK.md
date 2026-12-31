@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.86
+
+- The ride-on roller stands on four points now, both back wheels and both ends of the roll, and leans with them. On a bank by the river the roll used to sink into the slope (0.0.86).
+
 ## 0.0.85.1
 
 - PR 20 joined. Fast rides with Tagalongs no longer count as a jump in playtest reports.
