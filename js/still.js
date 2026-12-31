@@ -248,5 +248,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #houses{display:block;grid-column:1/-1;width:250px;height:56px;margin:26px 0 10px;opacity:.55}#houses path{fill:none;stroke:#ffe3a3;stroke-opacity:.55;stroke-width:1;stroke-linejoin:round}#houses .w{fill:#ffcf6b;transition:opacity 2.4s}#houses .off .w{opacity:0}#houses .hit{fill:transparent}
 body.still.ring{--dusk:12,11,18}.still :is(#rstats,#stage .ver){display:none!important}</style>`);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// Moonlight turns orange, brick and tan the color of skin, and from behind a crew member looked undressed. Here those clothes and tools are dyed dark blue, green and slate instead. Turf the Planet keeps its own colors.
+const DYE = { '#d9772e': '#26333f', '#c2503c': '#26405c', '#d0a23c': '#1f5a4a', '#b5533c': '#2c3f7a', '#8a9a5a': '#2f6b3a', '#7a5478': '#40285e', '#7d6a50': '#27303c', '#6b6350': '#2b3440', '#54504a': '#2a2d33' }, worn = Look.worn;
+Look.worn = c => worn.call(Look, ghost && DYE[c] || c);
 window.Still = { haunt, night, row, both, follow, plain, now: () => ghost };
 }

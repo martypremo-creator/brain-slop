@@ -117,7 +117,7 @@ body.ring.bar :is(#rfolk,#rcome,#hint,#rtrips,#rkeys,#rmenu,#toasts,#rway){margi
 /* A finger has no keys. */
 @media (pointer:coarse),(max-width:700px){.ring :is(#rkeys,#rmenu),.ring #pane[data-key]::after,#stage>[data-key]::before{display:none}}
 /* Tagalongs on their way to you: one quiet line under the buttons. */
-.ring #rcome:not([hidden]){display:block;position:absolute;z-index:6;right:22px;top:88px;font-size:16px;padding:4px 6px;text-align:right}
+.ring #rcome:not([hidden]){display:block;position:absolute;z-index:6;right:22px;top:124px;font-size:16px;padding:4px 6px;text-align:right}
 @media(max-width:700px){.ring #rcome:not([hidden]){right:12px;top:42px;font-size:14px;max-width:130px;line-height:1.15}}
 /* the progress list: long percents, lined up */
 .ring #tl{max-height:min(64vh,560px)}.ring #tl .prog{padding:7px 190px 7px 2px}.ring #tl .prog em{font-size:17px;font-variant-numeric:lining-nums tabular-nums;color:var(--gold);opacity:1}.ring #tl .prog.up{padding-right:2px;font-size:17px;color:var(--gold);font-style:italic}
