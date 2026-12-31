@@ -27,9 +27,10 @@ window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = fals
 
 // Nobody Home starts from wherever Turf the Planet was when the two split.
 if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.first(v.grid); delete v.s?.towns; delete v.s?.low; store('empty', v); } // it reads only the first kind of save, and knows nothing of other towns
-// The planet leads, popcorn is second, and the first sketches wait behind a button.
-const card = k => { const g = GAMES[k]; return `<button class="card${g.big ? ' big' : ''}" id="c-${k}" data-k="${k}"><canvas></canvas><div><h2>${g.title}</h2><p>${g.blurb}</p><b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
-$('cards').innerHTML = ['walk', 'popcorn', 'empty'].map(card).join(''); $('old').innerHTML = ['planet', 'cheese', 'lawn', 'dog'].map(card).join('');
+// The two big games lead, side by side, each with a picture of itself. The second one is only listed in a browser that has been in there before. Everything else waits behind a button.
+const been = () => { try { return !!localStorage.getItem('slop.still'); } catch { return false; } }, NAMES = { still: 'Nobody Home', empty: 'Nobody Home, the first one' }, PICS = { walk: 'day', still: 'night' };
+const card = k => { const g = GAMES[k], pic = PICS[k]; return `<button class="card${pic ? ' big' : ''}" id="c-${k}" data-k="${k}">${pic ? `<img src="pics/${pic}.jpg" alt="" loading="lazy">` : '<canvas></canvas>'}<div><h2>${NAMES[k] || g.title}</h2>${pic ? '' : `<p>${g.blurb}</p>`}<b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
+$('cards').innerHTML = ['walk', 'still'].map(card).join(''); $('old').innerHTML = ['popcorn', 'empty', 'planet', 'cheese', 'lawn', 'dog'].map(card).join(''); const listed = () => { $('c-still').hidden = !been(); }; listed();
 $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAttribute('aria-expanded', !$('old').hidden); if (!$('old').hidden) $('old').scrollIntoView({ block: 'end' }); };
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
@@ -105,7 +106,9 @@ window.whatsNew = whatsNew; $('barw').onclick = whatsNew; $('wnx').onclick = () 
 $('upm').onclick = $('barb').onclick = update; addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !$('bar').hidden && !e.ctrlKey && !e.metaKey && !/TEXTAREA|INPUT/.test(e.target.tagName)) update(); }); if (location.protocol !== 'file:') { check(); setInterval(check, 60000); addEventListener('visibilitychange', check); } showUpdate();
 // Wipes only the game being played.
 $('rn').onclick = () => $('rs').close(); $('qn').onclick = () => $('qs').close(); $('tx').onclick = () => $('tw').close(); $('ry').onclick = () => { const k = id; $('rs').close(); if (!cur) return; flush('reset'); Playtest.stop(); Ring.stop(); Stats.stop(); cur.dispose?.(); cur = null; try { localStorage.removeItem('slop.' + k); } catch {} open(k); };
-function close() { save(); flush('back to menu'); Playtest.stop(); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+function close() { save(); flush('back to menu'); Playtest.stop(); Ring.stop(); Stats.stop(); document.exitPointerLock?.(); cur.dispose?.(); cur = null; Music.dark = false; if (location.hash) location.hash = ''; Music.play('menu'); $('game').hidden = true; $('menu').hidden = false; listed(); for (const c of cards) c.querySelector('b').textContent = load(c.dataset.k) ? 'Keep going' : 'Play'; }
+// Straight to the main menu from inside a game. If the save can't be written, you stay where you are.
+window.toMenu = () => { if (cur && save()) close(); };
 $('pane').onclick = () => { if (Ring.on) return Ring.toggle(); $('game').classList.toggle('open'); size(); shop(); };
 $('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().minutes; close(); if (GAMES[k].under) return open(GAMES[k].under); if (m >= 2 && !asked[k]) rate(k); };
 // One button, three states: everything, effects only, silence.
@@ -137,7 +140,7 @@ function frame(t) { requestAnimationFrame(frame); try { play(t); } catch (e) { f
 function play(t) {
   const gap = t - last, dt = Math.min(.05, gap / 1000 || 0), t0 = performance.now(); let t1 = t0; last = t;
   if (cur) { if (!$('fb').open && !$('wnw').open && !$('win').open && !$('jr').open && !$('rs').open && !$('qs').open && !$('tw').open && !Playtest.busy && !window.SLOP_PAUSE) { try { cur.step(dt); } catch (e) { faults.note(e, 'step'); } } t1 = performance.now(); if (cur) { if (document.pointerLockElement === cv && (!cur.wantLock?.() || document.querySelector('dialog[open]'))) document.exitPointerLock(); cur.draw(cx, W, H); Stats.frame(gap, t1 - t0, performance.now() - t1); Playtest.frame(gap); if ((ui += dt) > .15) { ui = 0; shop(); Music.heat = cur.heat(); Music.dark = !!cur.dark?.(); } if ((sv += dt) > 8) { sv = 0; save(); } if ((logT += dt) > 15) { logT = 0; flush(); } } }
-  else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w) return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
+  else cards.forEach(c => { const k = c.firstChild, w = c.clientWidth, h = c.clientHeight; if (!w || k.tagName !== 'CANVAS') return; if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } const x = k.getContext('2d'); x.imageSmoothingEnabled = false; GAMES[c.dataset.k].poster(x, w, h, calm ? 1 : t / 1000); });
 }
 requestAnimationFrame(frame);
 const held = new Set();
