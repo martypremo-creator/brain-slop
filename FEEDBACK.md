@@ -8,7 +8,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## 0.0.91
 
-- Buildings mapped in pieces, like the Daniels and Fisher Tower, drew up to three walls in exactly the same place, about 120,000 sq ft of them around 16th Street. Now about 2,700. What is solid, and every square of grass, is unchanged (0.0.91). test/flush.js counts them in Denver and New York.
+- Buildings mapped in pieces, like the Daniels and Fisher Tower, drew up to three walls in exactly the same place, about 120,000 sq ft of them around 16th Street. Now none, and in midtown New York 380,000 went down to about 100. What is solid, and every square of grass, is unchanged (0.0.91). test/flush.js counts them in Denver and New York.
 
 ## 0.0.90
 
