@@ -9,6 +9,7 @@ Newest first. Each entry: build, game, what was said, what changed.
 ## 0.0.98
 
 - Arriving somewhere before its map had loaded, over half the picture changed in one frame when the real town took the stand-in's place, and again when its buildings stood up. The last picture now stays on top and fades out over 1.8 seconds (melt in js/walk.js) (0.0.98).
+- For up to sixteen frames after a jump the ground picture still held the last place, so its shade lay on the new ground and vanished in one frame. Pieces that belong elsewhere now stay plain dirt until theirs arrives (put in js/real.js, step in js/spans.js) (0.0.98).
 
 ## 0.0.97
 
