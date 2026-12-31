@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.94
+
+- A second set of saves for another player in the same browser. It reads and writes only its own keys, and always leaves the first one room to grow (js/who.js, test/two.js) (0.0.94).
+
 ## 0.0.93
 
 - Trim lying exactly on a wall lost to it by turns: polygonOffset does nothing with the depth picture this game uses. It is now always drawn over the wall (Land.over, test/over.js) (0.0.93).

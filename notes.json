@@ -1,4 +1,5 @@
 [
+{"v": "0.0.94", "notes": ["The main menu has a second save, so someone else can play in this browser without touching yours", "Once there are two saves, a new tab asks whose game it is before anything opens", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.93", "notes": ["Ledges, trim and frames that lie flat on a wall no longer fight with it, so they shouldn't shimmer as you move", "If a wall still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.92", "notes": ["High roads in Tokyo no longer dip at the joints, and passages below a station no longer leave a trench in the street", "Your roller turns away by itself when it's stuck against a wall", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.91", "notes": ["Some tall buildings had two walls in exactly the same place, which can tear and flicker as you move. Now they have one", "If a wall still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
