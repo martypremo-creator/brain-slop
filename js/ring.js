@@ -39,9 +39,9 @@ function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.pe
 const pct = (a, b) => { const p = a / b * 100; return p >= 1 ? Math.floor(p) + '%' : p >= .01 ? p.toFixed(2) + '%' : 'A sliver'; };
 function share(v) { const p = v * 100; return p >= 1 ? p.toFixed(1) + '%' : p > 0 ? p.toFixed(Math.min(18, 2 - Math.floor(Math.log10(p)))).replace(/0+$/, '') + '%' : '0%'; }
 const land = () => cur.peek?.().goal || 0; // the town's land without its water
-// How much of everything is green. The screen shows the town and the planet; the rest opens from there, or from Go somewhere.
+// How much of everything is green. The screen shows the town and the planet; the rest opens from the word under them. In Turf the Planet it is in Go somewhere too.
 let linesAt = 0;
-function levels(now) { const on = !!cur.s.town && !cur.haunt; if ($('rmore').hidden === on) $('rmore').hidden = !on; if (on && now - linesAt > 1000) { linesAt = now; Reach.levels(cur); } } // asks the map, a little at a time, which county each town is in
+function levels(now) { const on = !!cur.s.town && !cur.night; if ($('rmore').hidden === on) $('rmore').hidden = !on; if (on && now - linesAt > 1000) { linesAt = now; Reach.levels(cur); } } // asks the map, a little at a time, which county each town is in
 // Where you are, from the planet down to the town. Picking one opens what is inside it, most done first, all the way down again.
 function progress(key) {
   const g = cur; let was = ''; const show = () => {
@@ -141,7 +141,7 @@ function goWindow() {
   const g = cur, s = g.s; if (!s.town) return g.trips(); const here = s.town.join(), b = s.back, up = g.peek().cam.dist > 5e4, spot = (q, label, note, paid) => [label, note, () => travel({ k: q.k, at: [q.x, q.z], paid }), q.k === here ? far(q.x - s.x, q.z - s.z) : 'another town'], towns = Object.keys(s.towns || {}).length, n = people().length, F = finds = {};
   const rows = (s.spots || []).map(q => spot(q, q.name, q.town, true)); if (b) rows.push(spot(b, 'Back where you were', b.name || ''));
   if (n) rows.push(['Your people', '', meet, `${(s.homes?.length || 0) + Object.values(s.towns || {}).reduce((t, q) => t + (q.homes?.length || 0), 0)} hired`]); if (g.tools[3][2]()) rows.push(['Places around here', '', () => g.sights(), g.ride?.() ? 'first ride free' : '']);
-  rows.push(['Progress', '', () => progress(), 'city to planet']); if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
+  if (!cur.haunt) rows.push(['Progress', '', () => progress(), 'city to planet']); if (towns) rows.push(['Your towns', '', () => g.trips(), `${towns} more`]); const c = SPOT[(s.spots || []).length]; rows.push(['Home spots', '', spots, c ? 'keep this spot' : 'rename or move']); rows.push([up ? 'Come back down' : 'Look from space', '', g.tools[0][1]]);
   g.trips('', null, (t, l, find) => { F.town = find; }); g.sights((t, l, find) => { F.place = find; if (finds === F && $('tw').open && $('tq').value.trim().length > 1) $('tq').oninput(); });
   Ring.pick('Go somewhere', rows, q => { const t = F.town?.(q) || [], p = (F.place?.(q) || []).slice(0, 5), same = t[0]?.[0].toLowerCase() === q.trim().toLowerCase(), out = same ? [...t.slice(0, 1), ...p, ...t.slice(1)] : [...p, ...t]; out.more = t.more; return out; }, { ask: 'Type a place around here, or any town or famous park', hint: 'Union Station, Paris, Zion', head: 'Or pick one', none: 'Nothing by that name.' });
 }
@@ -182,7 +182,7 @@ window.Ring = {
   tick() {
     const s = cur.s, T = cur.peek?.().T, q = target(), n = shown().filter(it => canBuy(cur, it)).length; put($('rtown').firstChild, s.town && T ? T.name : 'Earth');
     put($('where'), cur.where?.() || '');
-    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rearth'), s.town && cur.earth && !cur.haunt ? `${share(s.total / cur.earth)} of the planet` : ''); levels(performance.now()); const N = s.town && cur.night?.(); $('rtrips').hidden = $('rgo').hidden = !!cur.night; if (N) put($('rtown').children[1], N[0]); put($('rtown').lastChild, N ? N[1] : q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : ''); lift();
+    put($('rtown').children[1], !s.town ? 'All dirt so far. Pick a town.' : land() ? `${share(s.laid / land())} done, ${num(s.laid)} sq ft` : `${num(s.laid)} sq ft of grass`); put($('rearth'), s.town && cur.earth && !cur.night ? `${share(s.total / cur.earth)} of the planet` : ''); levels(performance.now()); const N = s.town && cur.night?.(); $('rtrips').hidden = $('rgo').hidden = !!cur.night; if (N) put($('rtown').children[1], N[0]); put($('rtown').lastChild, N ? N[1] : q ? `Next goal: ${q[1]}, ${pct(s.laid, q[0])} there` : ''); lift();
     if (q) { if (goal && goal !== q[1] && cur.s.town.join() === this.at && SIZES.some(z => z[1] === goal && z[0] <= s.laid)) this.say?.(`That's ${goal} of grass`); goal = q[1]; } else goal = ''; this.at = s.town ? s.town.join() : '';
     $('pane').classList.toggle('buy', n > 0); $('pane').setAttribute('aria-label', `Hire and upgrade. ${num(s.coins)} coins, ${n} you can buy`); $('pane').setAttribute('aria-expanded', open());
     const C = s.town ? Math.min(cur.carry?.() || 0, 14) : 0, k = Math.min(Math.floor(s.sod || 0), C), key = C + '/' + k; if ($('rsod').dataset.k !== key) { $('rsod').dataset.k = key; $('rsod').setAttribute('aria-label', `${k} of ${C} pieces of sod`); $('rsod').innerHTML = Array.from({ length: C }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join(''); }
