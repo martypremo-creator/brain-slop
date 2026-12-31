@@ -34,8 +34,8 @@ window.Ride = w => {
       if (went < Math.abs(v * dt) * .6) v *= .86; // up against something
       if (any) w.wake(s.x, s.z, 6 + R.wide() / 2);
       w.turn(a);
-      // The camera swings around behind you, without hurry, and leaves you be for a while after you look around.
-      if (v > 3 && looked > 1.6 && cam.dist < 400) cam.yaw = turn(cam.yaw + clamp(turn(a + Math.PI - cam.yaw) * 1.7, -1.1, 1.1) * dt * clamp((looked - 1.6) / 1.5, 0, 1));
+      // The camera swings around behind you, without hurry, slower the farther out it is, and leaves you be for a while after you look around.
+      if (v > 3 && looked > 1.6 && cam.dist < 400) cam.yaw = turn(cam.yaw + clamp(turn(a + Math.PI - cam.yaw) * 1.7, -1.1, 1.1) * Math.min(1, 70 / cam.dist) * dt * clamp((looked - 1.6) / 1.5, 0, 1));
       return went > dt * .5;
     },
     // The grass comes out where the roll meets the ground, a little ahead of the wheels.
