@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.101
+
+- The notice for one finished block said the whole street was finished, and each reload forgot which streets it had named, so 16th Street finished again and again. Only a street's first block is told now, and it says it is a block (done in js/walk.js, test/streets.js) (0.0.101).
+
 ## 0.0.100
 
 - On a slow computer the picture is drawn smaller a step at a time, and each step softened every detail in one frame (4.4 of 255 per dot). The last picture now fades out over it (pace in js/walk.js, soften in test/flash.js) (0.0.100).
