@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.98
+
+- Arriving somewhere before its map had loaded, over half the picture changed in one frame when the real town took the stand-in's place, and again when its buildings stood up. The last picture now stays on top and fades out over 1.8 seconds (melt in js/walk.js) (0.0.98).
+
 ## 0.0.97
 
 - Each change of town left about 1.7 MB of old ground pictures on the graphics card. They are let go now (step in js/land.js, js/still.js) (0.0.97).
