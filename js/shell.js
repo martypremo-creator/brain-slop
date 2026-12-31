@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.85';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.87';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -35,7 +35,9 @@ $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAtt
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
+const nums = () => opts.nums?.[id] ?? id !== 'still'; // the big numbers over the grass as you lay it by hand: each game keeps its own choice
 const api = {
+  nums,
   toast(t, hold) { const now = performance.now(); if (!hold && now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; if (hold) p.className = 'hold'; $('toasts').append(p); while ($('toasts').children.length > 2) ($('toasts').querySelector(':not(.hold)') || $('toasts').firstChild).remove(); setTimeout(() => p.remove(), hold || 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
@@ -125,9 +127,9 @@ const opts = { vol: 1, look: 1, ...load('opts') }; Sfx.loud(opts.vol);
 function pause() {
   if (!cur || document.querySelector('dialog[open]')) return; store.now = true; save(); store.now = false; { const k = id, say = () => { let t = ''; try { t = window.Mirror?.says(k) || ''; } catch {} $('psc').textContent = t; $('psc').hidden = !t; }; say(); try { window.Mirror?.idle().then(() => id === k && say()); } catch {} } cur.ptr.down = false; held.clear(); if (document.pointerLockElement) document.exitPointerLock(); psShow(); $('psv').value = opts.vol; $('psl').value = opts.look; $('psk').hidden = !Ring.on; const turns = !!(cur.look || cur.drag); $('psl').hidden = document.querySelector('label[for=psl]').hidden = !turns; $('psp').textContent = Ring.on ? 'Everything stands still, your crew too, until you come back.' : 'Everything stands still until you come back.'; $('ps').showModal(); $('psx').focus();
 }
-function psShow() { const sky = cur?.quiet && cur.tools?.[6]; $('psm').textContent = aud.music ? 'Music on' : 'Music off'; $('pss').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('psm').setAttribute('aria-pressed', aud.music); $('pss').setAttribute('aria-pressed', aud.sound); const on = !!sky && !!sky[2]?.(); $('psd').hidden = !on; if (on) $('psd').textContent = sky[0]; }
+function psShow() { const sky = cur?.quiet && cur.tools?.[6]; $('psm').textContent = aud.music ? 'Music on' : 'Music off'; $('pss').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('psm').setAttribute('aria-pressed', aud.music); $('pss').setAttribute('aria-pressed', aud.sound); $('psn').hidden = !Ring.on; $('psn').textContent = nums() ? 'Numbers over the grass: on' : 'Numbers over the grass: off'; $('psn').setAttribute('aria-pressed', nums()); const on = !!sky && !!sky[2]?.(); $('psd').hidden = !on; if (on) $('psd').textContent = sky[0]; }
 window.pauseGame = pause; $('psx').onclick = () => $('ps').close(); $('psq').onclick = () => { $('ps').close(); toMenu(); }; $('psk').onclick = () => { $('ps').close(); Ring.keys(); };
-$('psm').onclick = () => { $('mute').onclick(); psShow(); }; $('pss').onclick = () => { $('snd').onclick(); psShow(); }; $('psd').onclick = () => { cur.tools[6][1](); psShow(); };
+$('psm').onclick = () => { $('mute').onclick(); psShow(); }; $('pss').onclick = () => { $('snd').onclick(); psShow(); }; $('psn').onclick = () => { opts.nums = { ...opts.nums, [id]: !nums() }; store('opts', opts); psShow(); }; $('psd').onclick = () => { cur.tools[6][1](); psShow(); };
 $('psv').oninput = e => { opts.vol = +e.target.value; Sfx.loud(opts.vol); }; $('psl').oninput = e => { opts.look = +e.target.value; }; for (const i of ['psv', 'psl']) $(i).onchange = () => { store('opts', opts); if (i === 'psv') Sfx.tune([330]); };
 $('ps').addEventListener('close', () => { held.clear(); last = performance.now(); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || !cur || e.repeat || document.querySelector('dialog[open]') || (Ring.on && $('game').classList.contains('open'))) return; e.preventDefault(); pause(); }, true);
