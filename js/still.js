@@ -243,7 +243,7 @@ function both(a, b) {
 // 0.0.37 left out the grass of a town whose two maps differed, or where one had none yet, and anything laid under water. The game as it was before is still in slop.still.first, so that comes back, on top of everything laid since.
 const HERE = ['town', 'laid', 'n', 'pv', 'map', 'low', 'lit', 'awake', 'homes', 'due', 'seen', 'gift', 'x', 'z', 'got', 'found', 'trod', 'st', 'by', 'rr'];
 function mend(sv) { try {
-  const v = JSON.parse(localStorage.getItem('slop.still.first')); if (!v?.s || !sv.s.town) return null; const now = towns(sv), was = towns(v), s = { ...sv.s, from: 2, towns: now }; let hit = false;
+  let v; try { v = JSON.parse(localStorage.getItem('slop.still.first')); } catch {} if (!v?.s || !sv.s.town) return null; const now = towns(sv), was = towns(v), s = { ...sv.s, from: 2, towns: now }; let hit = false;
   for (const k in was) { const a = now[k], b = was[k], q = both(a, b); if (a && q.laid === a.laid) continue; now[k] = { ...q, owe: a?.owe || 0, at: a?.at || b.at, found: a?.found || b.found || [], got: a?.got || b.got || [], homes: a?.homes || [] }; hit = true; }
   if (!hit) return null; for (const q of HERE) delete s[q]; return { at: sv.s.town, sv: { s } }; } catch { return null; } }
 // Who laid what is counted afresh in each game, so people who come along start here without the number they had.
@@ -260,7 +260,7 @@ function bring(old) {
 // `saw` is what each town over there looked like last time, so an unchanged one isn't gone through again.
 const mark = q => [q.laid || 0, q.st?.length || 0, Object.values(q.awake || {}).reduce((n, v) => n + v, 0)].join(), marks = o => Object.fromEntries(Object.entries(o).map(([k, q]) => [k, mark(q)]));
 function follow(sv) { try {
-  const v = JSON.parse(localStorage.getItem('slop.walk')); if (!v?.s?.town) return null; const theirs = towns(v), saw = marks(theirs), old = sv.s, fresh = Object.keys(theirs).filter(k => old.saw?.[k] !== saw[k]); if (!fresh.length) return null;
+  let v; try { v = JSON.parse(localStorage.getItem('slop.walk')); } catch {} if (!v?.s?.town) return null; const theirs = towns(v), saw = marks(theirs), old = sv.s, fresh = Object.keys(theirs).filter(k => old.saw?.[k] !== saw[k]); if (!fresh.length) return null;
   const here = old.town.join(), mine = towns(sv), s = { ...old, saw, towns: { ...old.towns } }; let grid = sv.grid, n = 0;
   for (const k of fresh) { const a = mine[k], b = { ...theirs[k], owe: 0, homes: [], found: [], got: [], by: undefined, trod: undefined }; if (!a) { s.towns[k] = { ...b, name: b.name || v.s.more?.[k]?.[0] || '' }; n += b.laid || 0; continue; }
     if (!a.g) { delete saw[k]; continue; } const q = both(a, b); n += q.laid - (a.laid || 0);
