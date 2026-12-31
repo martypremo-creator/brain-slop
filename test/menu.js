@@ -1,0 +1,14 @@
+// The main menu: both saves come through switching untouched, and the second big game is only listed in a browser that has been in there before.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const srv = http.createServer((q, r) => { let f = path.join(__dirname, '..', q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg' }[path.extname(f)] || 'text/plain' }); r.end(b); }); }).listen(0);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), c = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await c.route(/open-meteo|amazonaws|fonts\.g/, r => r.abort());
+  await p.goto(`http://localhost:${srv.address().port}/`); assert(await p.isVisible('#c-walk') && !await p.isVisible('#c-still'), 'not listed before it was found');
+  const lay = (k, n) => p.evaluate(([k, n]) => { if (k) SLOP.open(k); const g = SLOP.cur; g.draw = () => {}; if (!g.s.town) g.start(39.74, -104.98); for (let i = 0; i < 90; i++) g.step(1 / 30); for (let i = 0; i < n; i++) g.peek().lay(300 + i, -219, true); return [g.s.laid, g.s.coins]; }, [k, n]), now = () => p.evaluate(() => { SLOP.cur.draw = () => {}; return [SLOP.cur.s.laid, SLOP.cur.s.coins]; });
+  await p.click('#c-walk'); const w = await lay('', 20); await p.click('#rmenu'); assert(await p.isVisible('#c-walk') && !await p.isVisible('#c-still')); assert.equal(await p.textContent('#c-walk b'), 'Keep going');
+  const s = await lay('still', 7); await p.click('#rmenu'); assert(await p.isVisible('#c-still'), 'listed once you have been there');
+  for (let i = 0; i < 4; i++) { await p.click('#c-walk'); assert.deepEqual(await now(), w); await p.click('#rmenu'); await p.click('#c-still'); assert.deepEqual((await now())[0], s[0]); await p.click('#rmenu'); }
+  // If a save can't be written, you stay in the game.
+  await p.click('#c-walk'); await now(); await p.evaluate(() => { SLOP.cur.s.coins++; Storage.prototype.setItem = () => { throw new Error('full'); }; }); await p.evaluate(() => toMenu()); assert(await p.evaluate(() => !!SLOP.cur), 'no leaving without a save');
+  await p.reload(); await p.goto(p.url().split('#')[0]); await p.waitForSelector('#c-walk'); assert(await p.isVisible('#c-still')); await p.click('#more'); assert(await p.isVisible('#c-popcorn') && await p.isVisible('#c-empty')); assert.deepEqual(errs, []); console.log('menu ok'); await b.close(); srv.close();
+})().catch(e => { console.log(e.stack.slice(0, 600)); process.exit(1); });

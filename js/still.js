@@ -101,7 +101,7 @@ function scenes(w) {
 // One of these per game. `w` is what js/walk.js lends it.
 let ghost = null; const chime = Sfx.tune;
 function haunt(w) {
-  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99;
+  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99;
   const own = scenes(w);
   const box = b => Math.hypot(Math.max(b.box[0] - s.x, 0, s.x - b.box[2]), Math.max(b.box[1] - s.z, 0, s.z - b.box[3])), soon = () => { lureAt = s.t + 240 + Math.random() * 300; gnomeAt = s.t + 120 + Math.random() * 200; chairAt = s.t + 240 + Math.random() * 120; }; soon();
   const pane = document.createElement('div'); pane.id = 'veil'; $('stage')?.append(pane);
@@ -126,9 +126,11 @@ function haunt(w) {
     level: (b, v) => out.has(b.uid) ? 0 : lure?.uid === b.uid ? Math.max(v, .6) : v,
     glow: b => shine.get(b.uid) ?? 1, busy: () => moving2, dark: () => veil > .98, leaving: () => out2,
     chart: own.chart, dress: own.dress, sway: own.sway,
-    moved() { own.moved(); out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
+    moved() { own.moved(); out.clear(); left.clear(); shine.clear(); lure = null; came = s.t; veil = 1; hold = .6; dim = 0; bare = 1; had = null; px = s.x; pz = s.z; soon(); const p = w.plan(), b = p.map && s.base?.[key(w.T())]; if (b) p.base = b; },
     step(dt, moving) {
       const inside = w.inside(), p = w.plan(), door = p && (inside ? p.out || [.5, .5] : w.ajar() ? w.doorAt() : null);
+      // Streets that arrive late turn the whole picture from pale dirt to dark road in one frame. So after every trip, a ride across town included, the dark stays until the ground around you is there, but never longer than nine seconds.
+      { const m = p?.map; if (!inside && (Math.hypot(s.x - px, s.z - pz) > 200 || (!!m && had === false))) { veil = 1; hold = .6; dim = 0; bare = 1; } px = s.x; pz = s.z; had = p ? !!m : had; if (dim < 9) { dim += dt; const ok = m ? [[0, 0], [300, 0], [-300, 0], [0, 300], [0, -300]].every(([a, b]) => m.known(Math.floor(s.x + a), Math.floor(s.z + b))) : !window.MapTiles?.live || inside; bare = ok ? bare - dt : .6; if (bare > 0) hold = Math.max(hold, dt * 2); else dim = 9; } }
       // Going through is a slow fade to dark and back, never a cut.
       { const d = door ? Math.hypot(door[0] - s.x, door[1] - s.z) : 99; if (!inside || d > 24) out2 = false; else if (d < 3.5 && inside.t > 1) out2 = true; /* on the way out it is enough to have reached the doorway: nobody has to find the exact spot in the dark */ const to = (hold -= dt) > 0 || inside?.t > 300 || out2 ? 1 : 1 - (inside ? ease(1.6, 7, d) : ease(1.6, 8, d)); veil += clamp(to - veil, -dt / 2.6, dt / (inside ? 2.4 : 1.4)); const v = veil.toFixed(3); if (pane.dataset.v !== v) { pane.dataset.v = v; pane.style.opacity = v; } }
       if (gazeT > 0) gazeT -= dt; else if (!inside && s.homes?.length && s.t > gazeAt) { gazeAt = s.t + 300 + Math.random() * 400; gazeT = 7; hushT = Math.max(hushT, 9); gazeTo = p?.sat ? [p.chair[0], p.chair[1]] : [s.x, s.z]; }
