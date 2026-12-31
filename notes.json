@@ -1,5 +1,5 @@
 [
-{"v": "0.0.91", "notes": ["Some tall buildings, many of them downtown, had two walls in exactly the same place, which can tear and flicker as you move. They have one now", "If a wall still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
+{"v": "0.0.91", "notes": ["Some tall buildings had two walls in exactly the same place, which can tear and flicker as you move. Now they have one", "If a wall still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.90", "notes": ["Stepping up or down the side of a low bridge is a short climb now instead of a hop", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.89", "notes": ["The game now makes a second copy of your save and checks that the two match. Press Esc to see it. Nothing opens from that copy yet", "Progress is in one place now, under the town's name, and no longer in Go somewhere too", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.88", "notes": ["Trees stay in sight about twice as far off, and get smaller with distance instead of vanishing all at once", "Your grass, coins and helpers stay as they are"]},
