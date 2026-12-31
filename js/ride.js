@@ -3,7 +3,7 @@
 {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), NOSE = 5.4, turn = d => Math.atan2(Math.sin(d), Math.cos(d));
 window.Ride = w => {
-  const { s, cam } = w; let v = 0, bend = 0, looked = 9, on = false, far = 0;
+  const { s, cam } = w; let v = 0, bend = 0, looked = 9, on = false, far = 0, round = 0;
   const R = {
     get on() { return on; }, get v() { return v; }, get bend() { return bend; },
     // How wide it rolls, and its best speed. Better boots don't fit a machine, but they do keep it close to how fast you run.
@@ -29,7 +29,7 @@ window.Ride = w => {
       const n = Math.max(1, Math.ceil(Math.abs(v) * dt)), l = v * dt / n; let went = 0, any = false;
       for (let q = 0; q < n && l; q++) {
         // A wall at one corner of the nose turns you along it. A wall at both stops you, and you back out.
-        if (l > 0) { const c = Math.cos(a), k = Math.sin(a), at = e => w.ok(s.x + k * NOSE + c * e, s.z + c * NOSE - k * e), left = at(1.6), right = at(-1.6); if (!left && !right) { v = 0; break; } if (!left || !right) a = turn(a + (left ? .06 : -.06) * l); }
+        if (l > 0) { const c = Math.cos(a), k = Math.sin(a), at = e => w.ok(s.x + k * NOSE + c * e, s.z + c * NOSE - k * e), left = at(1.6), right = at(-1.6); if (!left && !right) { v = 0; if (gas > 0) { const open = e => { const h = a + e, x = Math.sin(h), z = Math.cos(h); let n = 0; for (let f = 1; f <= 14; f++) { if (!w.ok(s.x + x * f, s.z + z * f)) break; n++; } return n; }, side = wheel ? Math.sign(wheel) : round ||= open(-.9) >= open(.9) ? 1 : -1; a = turn(a - side * 1.1 * dt); } break; } else if (left && right) round = 0; if (!left || !right) a = turn(a + (left ? .06 : -.06) * l); }
         const x = s.x + Math.sin(a) * l, z = s.z + Math.cos(a) * l, x0 = s.x, z0 = s.z; if (w.ok(x, s.z)) s.x = x; if (w.ok(s.x, z)) s.z = z; w.nudge(Math.abs(l), Math.sin(a) * Math.sign(l), Math.cos(a) * Math.sign(l)); went += Math.hypot(s.x - x0, s.z - z0); if (l > 0) any = R.roll(a) || any; }
       if (went < Math.abs(v * dt) * .6) v *= .86; // up against something
       if (any) w.wake(s.x, s.z, 6 + R.wide() / 2);
