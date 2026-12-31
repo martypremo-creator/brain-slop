@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.80.1
+
+- PR 17 joined. Turf the Planet plays as before.
+
 ## 0.0.80
 
 - The camera sees a wall coming and moves gently (wall0 in js/walk.js). It used to jump up to 13 ft in one frame at slanted walls and corners.

@@ -1,4 +1,5 @@
 [
+{"v": "0.0.80.1", "notes": ["Nothing new to see in Turf the Planet in this one. Your grass, coins and helpers stay as they are."]},
 {"v": "0.0.80", "notes": ["The camera glides along walls now. Beside a slanted wall or a corner it used to jump, as much as 13 feet at once.", "Bricks right in front of the camera soften while you move, so they don't flicker past. Stop and they're sharp again."]},
 {"v": "0.0.79", "notes": ["Parking lots, ball fields and the ground under big buildings are level now. They used to drape over every bump.", "Ponds are flat, and water reflects the sky with slow ripples.", "Big stores have large letters on the side facing the parking lot, and known stores sharing a building each get their own sign.", "Tree trunks are round, with bark and roots."]},
 {"v": "0.0.78", "notes": ["Buildings in Denver no longer seem to move just after you load in. The hills under them were arriving late and pushing the town up.", "If a town's hills load late, the ground stays put until you travel or look down from high up."]},
