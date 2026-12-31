@@ -7,13 +7,13 @@
 // `feet` is a place on the surface in feet, x along it and y up it.
 {
 const NAMES = ['brick', 'siding', 'stucco', 'concrete', 'block', 'shingle', 'tile', 'tar', 'metal', 'stone'], FEET = [5.2, 4, 5.9, 8.9, 13.3, 14, 9.8, 7.2, 6.56, 6.56], SRC = 'js/photos.js?v=1'; // Bump the 1 only when the pictures change, so an update doesn't fetch them again.
-const U = { phC: { value: null }, phN: { value: null }, phOn: { value: 0 } }; let job = 0, words = null;
+const U = { phC: { value: null }, phN: { value: null }, phOn: { value: 0 }, phRush: { value: 0 } }; let job = 0, words = null;
 const fetchThem = () => words ||= window.PHOTOS ? Promise.resolve() : new Promise((ok, no) => { const e = document.createElement('script'); e.src = SRC; e.onload = ok; e.onerror = () => { words = null; e.remove(); no(); }; document.head.append(e); });
 const frame = () => new Promise(r => setTimeout(r, 30)), pic = b64 => fetchable(b64).then(b => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' }));
 const fetchable = b64 => new Promise(r => setTimeout(() => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); r(new Blob([a], { type: 'image/webp' })); }));
-window.Photo = { NAMES, FEET, on: U.phOn,
+window.Photo = { NAMES, FEET, on: U.phOn, rush: U.phRush,
   uniforms(s) { Object.assign(s.uniforms, U); },
-  glsl: `uniform highp sampler2DArray phC,phN;uniform float phOn;${NAMES.map((n, i) => `\n#define PH_${n.toUpperCase()} ${i}`).join('')}
+  glsl: `uniform highp sampler2DArray phC,phN;uniform float phOn,phRush;${NAMES.map((n, i) => `\n#define PH_${n.toUpperCase()} ${i}`).join('')}
 const float phFt[${FEET.length}]=float[${FEET.length}](${FEET.map(f => f.toFixed(2)).join()});
 vec3 ph(int i,vec2 p){vec3 t=texture(phC,vec3(p/phFt[i],float(i))).rgb;return t*t/.3;}
 vec3 phBump(int i,vec2 p){vec3 t=texture(phN,vec3(p/phFt[i],float(i))).rgb;return vec3(t.xy*2.-1.,t.z);}

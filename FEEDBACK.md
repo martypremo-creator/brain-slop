@@ -6,6 +6,13 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.80
+
+- The camera sees a wall coming and moves gently (wall0 in js/walk.js). It used to jump up to 13 ft in one frame at slanted walls and corners.
+- Wall detail within about 20 ft of the camera fades while you move (phRush in js/photo.js and js/look.js).
+- New test: test/glide.js, 80 walks beside walls. Old camera: 21 frames over the limit. New: none.
+- flash.js wall0:walk went from 0.25 to 0.31 down to 0.20 (limit 0.3), three runs.
+
 ## 0.0.79
 
 - Joined 44449ca: leveled lots, fields and building pads (js/tiles.js), flat ponds and reflecting water, store lettering (js/names.js), bark and roots.
