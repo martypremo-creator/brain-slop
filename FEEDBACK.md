@@ -6,6 +6,12 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.84
+
+- js/land.js: at night the closer a thing is to the camera, the less it may shine (lNight, gone by 70 ft). Biggest step at 17th and Curtis by night: 33.7 before, 7.1 after.
+- js/real.js: each building in the far-off view steps aside once its own ground is up closer. Pale walls are held darker at night (found by Nobody Home).
+- test/flash.js: AT= films Turf at any hour. Night was never filmed before.
+
 ## 0.0.83
 
 - Squeezed on the roller, the camera keeps up to 26 ft instead of 11 (js/walk.js). Biggest brightness step on Alameda: 14.2 before, 3.8 after.
