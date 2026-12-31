@@ -174,7 +174,7 @@ addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wa
 const route = () => { const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
 addEventListener('hashchange', route);
 // With two sets of saves in this browser, a new tab asks before it opens either.
-if (Saves.ask) { let set = false; const n = Saves.laid(), pick = two => { set = true; Saves.go(two); if (two) return location.reload(); $('ws').close(); route(); }; [['w1', 'First save', false], ['w2', 'Second save', true]].forEach(([i, t, two], k) => { $(i).textContent = `${t}, ${n[k].toLocaleString()} sq ft`; $(i).onclick = () => pick(two); }); $('ws').addEventListener('close', () => { if (!set) $('ws').showModal(); }); /* Esc is no answer */ $('ws').showModal(); } else route();
+if (Saves.ask) { let set = false; const n = Saves.laid(), pick = two => { set = true; Saves.go(two); if (two) return location.reload(); listed(); $('ws').close(); route(); }; [['w1', 'First save', false], ['w2', 'Second save', true]].forEach(([i, t, two], k) => { $(i).textContent = `${t}, ${n[k].toLocaleString()} sq ft`; $(i).onclick = () => pick(two); }); $('ws').addEventListener('close', () => { if (!set) $('ws').showModal(); }); /* Esc is no answer */ $('c-still').hidden = true; $('ws').showModal(); } else route();
 
 // Feedback: saved to the page's own database so the next build can use it.
 $('faces').innerHTML = ['Tickled', 'Fine', 'Boring'].map((f, i) => `<button type="button" id="f${i}" aria-pressed="false">${f}</button>`).join('');
