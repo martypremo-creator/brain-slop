@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.91
+
+- Buildings mapped in pieces, like the Daniels and Fisher Tower, drew up to three walls in exactly the same place, about 120,000 sq ft of them around 16th Street. Now about 2,700. What is solid, and every square of grass, is unchanged (0.0.91). test/flush.js counts them in Denver and New York.
+
 ## 0.0.90
 
 - Where a bridge meets the ground, walking onto it from the side lifted you up to six feet almost at once. Now it takes about half a second (0.0.90).
