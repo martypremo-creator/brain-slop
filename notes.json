@@ -1,4 +1,5 @@
 [
+{"v": "0.0.100", "notes": ["On a slow computer the picture gets a bit softer to keep up. Each step now fades in over two seconds instead of all at once", "In big parks, far trees change size in much smaller steps as you walk", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.99", "notes": ["In steep places like Red Rocks, far hills keep their shape as you walk up to them, and buildings don't float or sink on them", "Flat towns look the same as before", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.98", "notes": ["When a new town's real streets and buildings arrive, they melt in over a couple of seconds instead of switching all at once", "Arriving somewhere no longer shows the last place's shade on the ground for a few frames, which snapped from dark to bright", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.97", "notes": ["Changing towns no longer leaves old pictures of the ground in your graphics card's memory. Nothing looks different", "Your grass, coins and helpers stay as they are"]},

@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.100
+
+- On a slow computer the picture is drawn smaller a step at a time, and each step softened every detail in one frame (4.4 of 255 per dot). The last picture now fades out over it (pace in js/walk.js, soften in test/flash.js) (0.0.100).
+- Far trees get their size again every 15 feet you move, not every 40 (walk in js/real.js) (0.0.100).
+
 ## 0.0.99
 
 - In steep towns the far ground was drawn from points too far apart, up to 25 feet off within 1,000 feet at Red Rocks, and slid into place as you came closer. Those towns get a finer sheet of ground (steep and bends in js/land.js, test/hills.js) (0.0.99).
