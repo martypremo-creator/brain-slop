@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.84';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.85';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -12,7 +12,7 @@ const unfull = () => $('nosave')?.remove();
 function full(t) {
   let d = $('nosave'); if (!d) { d = document.createElement('div'); d.id = 'nosave'; d.setAttribute('role', 'alert'); d.innerHTML = '<span></span> <button type="button">Save a copy to a file</button>'; document.body.append(d); }
   const m = 'Your browser is out of room, so the game is not saving right now. ' + (store.at ? `Your last good save is from ${store.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} and is safe.` : 'Your last good save is safe.') + ' Keep this page open and tell Claude.'; if (d.firstChild.textContent !== m) d.firstChild.textContent = m;
-  d.lastChild.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `brain-slop-${id}-save.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+  d.lastChild.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `brain-slop-${id || 'game'}-save.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 }
 // The first time a new version opens a save, the old one is set aside untouched.
 // It is only kept while there is plenty of room. Versions before 0.0.35 don't stop at a newer save: they set it aside, misread it and save over it. `top` is the newest version that ever saved here, so if one that old has been in since, the save it set aside comes back, and what it wrote is kept as `old`.
@@ -26,7 +26,7 @@ const hosted = !!window.claude?.use; $('fbgo').textContent = hosted ? 'Send' : '
 window.claude?.use?.('db').then(d => { db = d; if (d) $('lognote').hidden = false; }).catch(() => {});
 
 // Nobody Home starts from wherever Turf the Planet was when the two split.
-if (load('empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.first(v.grid); delete v.s?.towns; delete v.s?.low; store('empty', v); } // it reads only the first kind of save, and knows nothing of other towns
+if (localStorage.getItem('slop.empty') === null && load('walk')) { const v = load('walk'); v.grid = Turf.first(v.grid); delete v.s?.towns; delete v.s?.low; store('empty', v); } // it reads only the first kind of save, and knows nothing of other towns
 // The two big games lead, side by side, each with a picture of itself. The second one is only listed in a browser that has been in there before. Everything else waits behind a button.
 const been = () => { try { return !!localStorage.getItem('slop.still'); } catch { return false; } }, NAMES = { still: 'Nobody Home', empty: 'Nobody Home, the first one' }, PICS = { walk: 'day', still: 'night' };
 const card = k => { const g = GAMES[k], pic = PICS[k]; return `<button class="card${pic ? ' big' : ''}" id="c-${k}" data-k="${k}">${pic ? `<img src="pics/${pic}.jpg" alt="" loading="lazy">` : '<canvas></canvas>'}<div><h2>${NAMES[k] || g.title}</h2>${pic ? '' : `<p>${g.blurb}</p>`}<b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
@@ -59,12 +59,16 @@ async function flush(why) {
   busy = true; try { await db.doc(key).set(doc); } catch {} busy = false;
 }
 
+// A save that is there but can't be read is never played over, and nothing of it is touched. The game stays shut and says so.
+const text = k => { try { return localStorage.getItem('slop.' + k); } catch { return null; } }, torn = k => { const t = text(k); if (t === null) return false; try { const v = JSON.parse(t); return !v || typeof v !== 'object' || (k === 'walk' || k === 'still') && !Object.keys(v.s || {}).length; } catch { return true; } };
+function shut(k) { full(text(k) || ''); const d = $('nosave'); d.firstChild.textContent = 'Your save is here, but this version of the game can\u2019t read it. Nothing was changed or saved over. Save a copy to a file, then tell Claude.'; }
 // A browser can bring back an old copy of the page. It must never open, or write over, what a newer version saved: it fetches the newer page instead, once.
 const behind = k => { try { const v = localStorage.getItem('slop.' + k + '.v'); return v && newer(v, BUILD) ? v : ''; } catch { return ''; } };
 function open(k) {
   if (cur) close(); { const v = behind(k); if (v && !hosted && location.protocol !== 'file:' && !location.search.includes('again=')) return location.replace(location.pathname + '?v=' + v + '&again=' + Date.now().toString(36) + '#' + k); }
+  if (torn(k)) { id = k; shut(k); id = null; return; }
   Sfx.wake(); id = k; const G = GAMES[k]; $('menu').hidden = true; $('game').hidden = false; $('toasts').textContent = ''; $('story').hidden = true;
-  keep(k); let saved = load(k); try { cur = G.make(saved, api); } catch (e) { console.error(e); store(k + '.backup', saved); cur = G.make(null, api); setTimeout(() => api.toast('This version could not read your old save. It is kept safe, so tell Claude.'), 600); }
+  keep(k); const saved = load(k); try { cur = G.make(saved, api); } catch (e) { if (!saved) throw e; console.error(e); shut(k); cur = id = null; $('game').hidden = true; $('menu').hidden = false; return; }
   $('game').style.setProperty('--a', G.accent);
   $('game').classList.toggle('quiet', !!cur.quiet); $('pane').hidden = !cur.quiet; $('game').classList.remove('open'); $('shop').innerHTML = (cur.more ? '<p id="extra"></p>' : '') + (cur.journal ? '<button class="can" data-j="1" id="jb"></button>' : '') + cur.tools.map((t, i) => `<button class="can" data-t="${i}">${t[0]}</button>`).join('') + cur.shop.map((it, i) => `<button id="b-${it.id}" data-i="${i}"><span>${it.name}</span><i></i><small></small></button>`).join('') + '<button data-u="1" class="upd"></button><button data-r="1">Start over</button>'; showUpdate();
   if (k === 'walk' || G.ring) { Ring.say = cur.say || api.toast; Ring.pick = api.pick; Ring.start(cur); if (k === 'walk') Stats.start(cur, BUILD); Playtest.start(cur, k, BUILD); }

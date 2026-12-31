@@ -3,7 +3,7 @@
 // The person stands at height 0 and the world is drawn relative to them.
 {
 const T3 = THREE, S1 = 1024, LEVELS = 13, blank = () => { const t = new T3.DataTexture(new Float32Array(1), 1, 1, T3.RedFormat, T3.FloatType); t.needsUpdate = true; return t; }, none = blank(), bare = new T3.DataTexture(new Uint8Array(4), 1, 1); bare.needsUpdate = true;
-const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) }, lS: { value: 1 }, lThin: { value: 0 }, lNight: { value: 0 } };
+const U = { lN: { value: none }, lM: { value: none }, lF: { value: none }, lW: { value: bare }, lA: { value: new T3.Vector4() }, lB: { value: new T3.Vector4(0, 0, 1, 0) }, lC: { value: new T3.Vector4(0, 0, 1, 0) }, lR: { value: new T3.Vector4() }, lD: { value: new T3.Vector4(0, 0, 0, 0) }, lS: { value: 1 }, lThin: { value: 0 }, lNight: { value: 0 }, lGlow: { value: .24 } };
 // lA: where you are (x, z), the ground there, and how much of the relief is showing. lB and lC: corner, spacing and size of the middle and far grids. lR: middle of the fine grid, 1 if there is one, 1 for real-town haze. lD: middle of the wide picture, 1 if there is one, the town's height above the sea. lS: how much the city's smog thickens the haze. lThin: how close to the camera things start to thin out, in feet.
 const GLSL = `uniform sampler2D lN,lM,lF;uniform vec4 lA,lB,lC,lR;
 float lGrid(sampler2D t,vec2 u,int n){vec2 i=floor(u),f=u-i;ivec2 a=clamp(ivec2(i),ivec2(0),ivec2(n-1)),b=clamp(ivec2(i)+1,ivec2(0),ivec2(n-1));return mix(mix(texelFetch(t,a,0).r,texelFetch(t,ivec2(b.x,a.y),0).r,f.x),mix(texelFetch(t,ivec2(a.x,b.y),0).r,texelFetch(t,b,0).r,f.x),f.y);}
@@ -15,7 +15,7 @@ vec2 lMid;float lMix;
 vec3 lPin(vec3 a){float s=4.*exp2(a.y),S=s*2.;vec2 c=floor(lA.xy/S)*S,o=floor(lA.xy/(S*2.))*S*2.,w=clamp(c+a.xz*s,o-12.*S,o+13.*S),r=w-lA.xy,g=abs(r)/s;lMix=clamp((max(g.x,g.y)-14.)/7.,0.,1.);lMid=step(.5,mod(floor(w/s+.5),2.))*s;float h=lHigh(w);if(lMix>0.&&(lMid.x>0.||lMid.y>0.))h=mix(h,(lHigh(w-lMid)+lHigh(w+lMid))*.5,lMix);return vec3(r.x,h,r.y);}
 vec3 lLean(vec2 w,vec2 r){float e=max(24.,length(r)*.045),h=lHigh(w);return normalize(vec3(h-lHigh(w+vec2(e,0.)),e,h-lHigh(w+vec2(0.,e))));}
 `;
-const Land = window.Land = { U, thin: U.lThin, night: U.lNight, on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
+const Land = window.Land = { U, thin: U.lThin, night: U.lNight, glow: U.lGlow, /* the brightest anything right by the camera may be at night: each game may set its own */ on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
   // Ground height in feet above the town's first square, the same as the picture shows.
   height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
   // The same from where you stand: under a bridge, that is the ground under the bridge. `under` says which of the two you would be on at a spot, by which is nearer to where your feet are now.
@@ -70,12 +70,12 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     #if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
     worldPosition.y+=lUp;
     #endif`); // Whatever the camera is about to pass through (a porch post, an awning, a fence, a pole) thins out over its last few feet. It used to fill part of the picture for a single frame. Walls stay, the camera is kept out of those.
-    s.fragmentShader = 'uniform vec4 lR;uniform float lS,lThin,lNight;\n' + s.fragmentShader.replace('#include <fog_fragment>', `
+    s.fragmentShader = 'uniform vec4 lR;uniform float lS,lThin,lNight,lGlow;\n' + s.fragmentShader.replace('#include <fog_fragment>', `
     #ifndef LAND_THIN
     #define LAND_THIN 1.
     #endif
     {float nz=1./gl_FragCoord.w,lt=lThin*(LAND_THIN);if(nz<lt&&smoothstep(lt*.35,lt,nz)<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}
-{float hi=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)),cap=mix(1.,mix(.24,1.,smoothstep(6.,70.,1./gl_FragCoord.w)),lNight);if(hi>cap)gl_FragColor.rgb*=cap/hi;} /* at night nothing right by the camera shines: a lit shop window filled half the picture and was gone a step later */
+{float hi=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)),cap=mix(1.,mix(lGlow,1.,smoothstep(6.,70.,1./gl_FragCoord.w)),lNight);if(hi>cap)gl_FragColor.rgb*=cap/hi;} /* at night nothing right by the camera shines: a lit shop window filled half the picture and was gone a step later */
     #ifdef USE_FOG
     float lr=vFogDepth*lS,lf=lR.w>.5?1.-exp(-lr/1.9e5-lr*lr/1.4e11):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
     #endif`); },

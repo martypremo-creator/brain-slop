@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.85
+
+- open() in js/shell.js used to start fresh, and save over it, when a save was there but unreadable or empty inside. Now it stays shut (test/torn.js).
+- Land.glow: how bright things right by the camera may be at night, set per game.
+
 ## 0.0.84
 
 - js/land.js: at night the closer a thing is to the camera, the less it may shine (lNight, gone by 70 ft). Biggest step at 17th and Curtis by night: 33.7 before, 7.1 after.
