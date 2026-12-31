@@ -1,4 +1,5 @@
 [
+{"v": "0.0.85.1", "notes": ["Nothing new in Turf the Planet. Your grass, coins and helpers stay as they are."]},
 {"v": "0.0.85", "notes": ["A save that can't be read is never replaced. The game stays shut, tells you, and lets you save a copy to a file."]},
 {"v": "0.0.84", "notes": ["At night, lit windows right beside you glow softly. Up close they used to fill half the screen with near-white and vanish a step later.", "Buildings seen from far off no longer stand inside the close-up ones.", "Pale walls and roof edges are darker at night, and walls right at the camera thin out when it looks down.", "On the roller, roofs over your head open without white dots."]},
 {"v": "0.0.83", "notes": ["On the roller, the camera stays higher when you squeeze between houses. It used to drop to 11 feet and the walls rushed past.", "A roller passing a big building while the map loads no longer holds up the whole game downtown."]},
