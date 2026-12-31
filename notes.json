@@ -1,4 +1,5 @@
 [
+{"v": "0.0.90", "notes": ["Stepping up or down the side of a low bridge is a short climb now instead of a hop", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.89", "notes": ["The game now makes a second copy of your save and checks that the two match. Press Esc to see it. Nothing opens from that copy yet", "Progress is in one place now, under the town's name, and no longer in Go somewhere too", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.88", "notes": ["Trees stay in sight about twice as far off, and get smaller with distance instead of vanishing all at once", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.87", "notes": ["Pause (Esc) has a switch for the big numbers that pop up over the grass. They stay on unless you turn them off", "Your grass, coins and helpers stay as they are"]},

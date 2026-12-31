@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.90
+
+- Where a bridge meets the ground, walking onto it from the side lifted you up to six feet almost at once. Now it takes about half a second (0.0.90).
+
 ## 0.0.89
 
 - A second copy of the two big saves goes into the browser's larger store, is read back and compared. Nothing opens from it yet, and the pause window says whether it matches (0.0.89).
