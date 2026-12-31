@@ -2,6 +2,10 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.73
+
+- Marty asked what the white lines were. They mark finished streets, and were drawn corner to corner. They now follow the street's shape, kept in the save as s.sp. Older finished streets look theirs up when seen from above.
+
 ## 0.0.72
 
 - A dark main menu with a picture for each big game, reached from Main menu at the top right in either game. Both saves stay the same after switching back and forth (test/menu.js).
