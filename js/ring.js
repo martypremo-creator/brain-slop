@@ -149,7 +149,7 @@ const mouse = () => matchMedia('(pointer:fine)').matches;
 function keys() {
   const g = cur, no = () => {}, t = n => g.tools[n]; if (!g) return; Ring.toggle(false);
   Ring.pick('Controls', [['Walk', '', no, 'W A S D'], ['Run', '', no, 'Shift'], ['Hop', '', no, 'Tap Space'], ['Look around', '', no, 'Right-drag, or Q and E'], ['Lay grass', '', no, 'Hold left mouse'], ['Zoom, out to space', '', no, 'Scroll'], ['Upgrades', '', () => Ring.toggle(true), 'Tab'], ['Map of your green, and back', '', () => g.atlas(), 'M'], ['Go somewhere', '', goWindow, 'J'],
-    ...(cur.s.back ? [['Back where you were', '', goBack, 'B']] : []), ...(t(7) ? [['Keep going by itself', '', () => g.keep(), 'F']] : []), ...(t(8)?.[2]() ? [[t(8)[0], '', () => g.mount(), 'R']] : []), ['Call your crew over', '', () => g.call(), 'H'], ['Through your own eyes', '', t(5)[1], 'V'], ['Grass or the real ground', '', () => g.swap(), 'G'], ['This list', '', no, 'C'], ['Close anything', '', no, 'Esc']], null, { tight: true });
+    ...(cur.s.back ? [['Back where you were', '', goBack, 'B']] : []), ...(t(7) ? [['Keep going by itself', '', () => g.keep(), 'F']] : []), ...(t(8)?.[2]() ? [[t(8)[0], '', () => g.mount(), 'R']] : []), ['Call your crew over', '', () => g.call(), 'H'], ['Through your own eyes', '', t(5)[1], 'V'], ['Grass or the real ground', '', () => g.swap(), 'G'], ['This list', '', no, 'C'], ['Pause and options, or close anything', '', () => pauseGame(), 'Esc']], null, { tight: true });
 }
 const fold = all => { const o = document.getElementById('ropt'); o.parentNode.classList.toggle('all', all); put(o, all ? 'Fewer options' : 'Options'); o.setAttribute('aria-expanded', all); };
 function tell() {
@@ -189,6 +189,7 @@ window.Ring = {
     const R = s.town && cur.coming?.(); if ($('rcome').hidden !== !R) $('rcome').hidden = !R; if (R) { put($('rcome'), innerWidth > 700 ? `${R.n > 1 ? `${R.n} Tagalongs` : 'Tagalong'} on the way: ${R.far}, ${R.when}` : `${R.n > 1 ? `${R.n} Tagalongs` : 'Tagalong'} here in ${R.when}`); }
     follow(); $('rfolk').hidden = !s.town || !(s.homes?.length || s.foot?.go.length || Object.values(s.towns || {}).some(q => q.homes?.length)); offers(performance.now()); if (open()) { tell(); put($('rstats'), Stats.on ? 'Hide stats' : 'Show stats'); }
   },
+  keys: () => cur && keys(),
   toggle(v) { if (!cur) return; $('game').classList.toggle('open', v); cur.ptr.down = false; if (open()) { fold(false); if (document.pointerLockElement) document.exitPointerLock(); this.tick(); } $('pane').setAttribute('aria-expanded', open()); },
 };
 // Clicking past the list, or using a tool, puts it away.
