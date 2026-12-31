@@ -56,7 +56,7 @@ const OLD = 'smoothstep(0.,.05,vl*.42-1.+id)', NEW = 'mix(smoothstep(0.,.05,vk.x
 // Sunlight that another building is standing in never reaches the wall.
 const SUN = s => s.replace('#include <lights_fragment_begin>', () => THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );{vec3 nw=inverseTransformDirection(geometryNormal,viewMatrix);directLight.color*=1.-castOn(vq.xz+nw.xz*1.6,max(vq.y,0.));}'));
 const calmer = new Map();
-window.Look = { paint,
+window.Look = { paint, noise: NOISE, sun: SUN,
   // Clothes and tools that have been outdoors: every color a step nearer to gray.
   worn(c) { let v = calmer.get(c); if (!v) { const k = new THREE.Color(c), h = {}; k.getHSL(h); k.setHSL(h.h, h.s * .62, h.l * .92 + .01); calmer.set(c, v = '#' + k.getHexString()); } return v; },
   // Folds and weave, so cloth isn't one flat color.
