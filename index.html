@@ -10,7 +10,7 @@
 <main id="menu">
   <header><h1>Brain Slop</h1><p class="ver"></p><button id="upm" class="upd"></button></header>
   <div id="cards"></div>
-  <button id="more" aria-expanded="false" aria-controls="old">Other games and older sketches</button><div id="old" hidden></div>
+  <div id="whos"><p id="whop" role="status" hidden></p><button id="who"></button></div><button id="more" aria-expanded="false" aria-controls="old">Other games and older sketches</button><div id="old" hidden></div>
 <p id="credit">Map data: Natural Earth. Land areas: The World Factbook and the US Census Bureau. Town names: GeoNames, CC BY 4.0. Streets, buildings, trees, water and town lines: © OpenStreetMap contributors (ODbL) and others, through Overture Maps. Land cover: ESA WorldCover 2021, CC BY 4.0. Mountains: Terrain Tiles on AWS. Ground and wall photos: Poly Haven, CC0. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0. Stars: d3-celestial. If the maps can't be reached, towns other than Denver are made up.<span id="lognote" hidden> A play log (what you buy, when, and where you stop) is saved with this page to help tune the games.</span></p></main>
 <section id="game" hidden>
   <div id="stage"><canvas id="cv"></canvas>
@@ -39,6 +39,7 @@
 <dialog id="pt"><form id="ptf"><h2 id="pth"></h2><p id="pts" role="status"></p><label for="ptn" id="ptl"></label><textarea id="ptn" rows="3"></textarea><div class="row end"><button type="button" id="ptx">Keep playing</button><button type="button" id="ptc" hidden>Copy the text</button><button class="go" id="ptg">Save</button></div></form></dialog>
 <dialog id="wnw"><h2>What's new</h2><div id="wnl" tabindex="0"></div><div class="row end"><button id="wnx">Close</button></div></dialog>
 <dialog id="win"><h2 id="wt"></h2><p id="wp"></p><div class="row end"><button id="wk">Keep playing</button><button class="go" id="wr">Rate it</button></div></dialog>
+<script src="js/who.js?v=0.0.86"></script>
 <script src="js/common.js?v=0.0.86"></script>
 <script src="js/cheese.js?v=0.0.86"></script>
 <script src="js/dog.js?v=0.0.86"></script>
