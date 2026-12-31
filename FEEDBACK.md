@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.92
+
+- High roads made of several map pieces dipped to the ground where two pieces met. They stay up now, in every town. Station passages no longer cut an open trench into the street (0.0.92).
+- The ride-on roller turns away by itself when both sides are against a wall (0.0.92).
+
 ## 0.0.91
 
 - Buildings mapped in pieces, like the Daniels and Fisher Tower, drew up to three walls in exactly the same place, about 120,000 sq ft of them around 16th Street. Now none, and in midtown New York 380,000 went down to about 100. What is solid, and every square of grass, is unchanged (0.0.91). test/flush.js counts them in Denver and New York.
