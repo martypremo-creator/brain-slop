@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.86';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.87';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -37,7 +37,9 @@ $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAtt
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
+const nums = () => opts.nums?.[id] ?? id !== 'still'; // the big numbers over the grass as you lay it by hand: each game keeps its own choice
 const api = {
+  nums,
   toast(t, hold) { const now = performance.now(); if (!hold && now - toastAt < 350 && $('toasts').children.length > 1) return; toastAt = now; if (cur) mark('marks', t); const p = document.createElement('p'); p.textContent = t; if (hold) p.className = 'hold'; $('toasts').append(p); while ($('toasts').children.length > 2) ($('toasts').querySelector(':not(.hold)') || $('toasts').firstChild).remove(); setTimeout(() => p.remove(), hold || 3200); },
   note(t, p) { mark('marks', t); $('nt').textContent = t; $('np').textContent = p; $('story').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('story').hidden = true; }, 14000); },
   ask(t, p, no, yes, fn) { $('qt').textContent = t; $('qp').textContent = p; $('qn').textContent = no; $('qy').textContent = yes; $('qy').onclick = () => { $('qs').close(); fn(); }; $('qs').showModal(); },
@@ -120,16 +122,16 @@ $('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().m
 // One button, three states: everything, effects only, silence.
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
-for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD + (Saves.second ? ', second save' : ''); }); setSnd(); Music.play('menu');
+for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD + (Saves.second ? ', second save' : Saves.two ? ', first save' : ''); }); setSnd(); Music.play('menu');
 
 // Pause. Esc opens it in every game, everything stands still behind it, and Esc or Keep playing goes on. The few settings that matter are right there.
 const opts = { vol: 1, look: 1, ...load('opts') }; Sfx.loud(opts.vol);
 function pause() {
   if (!cur || document.querySelector('dialog[open]')) return; save(); cur.ptr.down = false; held.clear(); if (document.pointerLockElement) document.exitPointerLock(); psShow(); $('psv').value = opts.vol; $('psl').value = opts.look; $('psk').hidden = !Ring.on; const turns = !!(cur.look || cur.drag); $('psl').hidden = document.querySelector('label[for=psl]').hidden = !turns; $('psp').textContent = Ring.on ? 'Everything stands still, your crew too, until you come back.' : 'Everything stands still until you come back.'; $('ps').showModal(); $('psx').focus();
 }
-function psShow() { const sky = cur?.quiet && cur.tools?.[6]; $('psm').textContent = aud.music ? 'Music on' : 'Music off'; $('pss').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('psm').setAttribute('aria-pressed', aud.music); $('pss').setAttribute('aria-pressed', aud.sound); const on = !!sky && !!sky[2]?.(); $('psd').hidden = !on; if (on) $('psd').textContent = sky[0]; }
+function psShow() { const sky = cur?.quiet && cur.tools?.[6]; $('psm').textContent = aud.music ? 'Music on' : 'Music off'; $('pss').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('psm').setAttribute('aria-pressed', aud.music); $('pss').setAttribute('aria-pressed', aud.sound); $('psn').hidden = !Ring.on; $('psn').textContent = nums() ? 'Numbers over the grass: on' : 'Numbers over the grass: off'; $('psn').setAttribute('aria-pressed', nums()); const on = !!sky && !!sky[2]?.(); $('psd').hidden = !on; if (on) $('psd').textContent = sky[0]; }
 window.pauseGame = pause; $('psx').onclick = () => $('ps').close(); $('psq').onclick = () => { $('ps').close(); toMenu(); }; $('psk').onclick = () => { $('ps').close(); Ring.keys(); };
-$('psm').onclick = () => { $('mute').onclick(); psShow(); }; $('pss').onclick = () => { $('snd').onclick(); psShow(); }; $('psd').onclick = () => { cur.tools[6][1](); psShow(); };
+$('psm').onclick = () => { $('mute').onclick(); psShow(); }; $('pss').onclick = () => { $('snd').onclick(); psShow(); }; $('psn').onclick = () => { opts.nums = { ...opts.nums, [id]: !nums() }; store('opts', opts); psShow(); }; $('psd').onclick = () => { cur.tools[6][1](); psShow(); };
 $('psv').oninput = e => { opts.vol = +e.target.value; Sfx.loud(opts.vol); }; $('psl').oninput = e => { opts.look = +e.target.value; }; for (const i of ['psv', 'psl']) $(i).onchange = () => { store('opts', opts); if (i === 'psv') Sfx.tune([330]); };
 $('ps').addEventListener('close', () => { held.clear(); last = performance.now(); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || !cur || e.repeat || document.querySelector('dialog[open]') || (Ring.on && $('game').classList.contains('open'))) return; e.preventDefault(); pause(); }, true);
@@ -170,7 +172,9 @@ addEventListener('click', e => { const b = e.detail && e.target.closest?.('butto
 addEventListener('keyup', e => held.delete(e.key.toLowerCase())); addEventListener('blur', () => held.clear());
 addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); flush('tab hidden'); } });
 const route = () => { const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route);
+// With two sets of saves in this browser, a new tab asks before it opens either.
+if (Saves.ask) { let set = false; const n = Saves.laid(), pick = two => { set = true; Saves.go(two); if (two) return location.reload(); $('ws').close(); route(); }; [['w1', 'First save', false], ['w2', 'Second save', true]].forEach(([i, t, two], k) => { $(i).textContent = `${t}, ${n[k].toLocaleString()} sq ft`; $(i).onclick = () => pick(two); }); $('ws').addEventListener('close', () => { if (!set) $('ws').showModal(); }); /* Esc is no answer */ $('ws').showModal(); } else route();
 
 // Feedback: saved to the page's own database so the next build can use it.
 $('faces').innerHTML = ['Tickled', 'Fine', 'Boring'].map((f, i) => `<button type="button" id="f${i}" aria-pressed="false">${f}</button>`).join('');
