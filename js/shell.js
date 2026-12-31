@@ -4,7 +4,7 @@ const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
-const sets = () => { try { return Object.keys(localStorage).filter(q => /^slop\..+\.before$/.test(q)).sort((a, b) => (a === 'slop.walk.before') - (b === 'slop.walk.before')); } catch { return []; } }, used = () => { let n = 0; try { for (const q of Object.keys(localStorage)) n += q.length + localStorage.getItem(q).length; } catch {} return n; };
+const sets = Saves.spares, used = Saves.used;
 const store = (k, v) => { const t = JSON.stringify(v), put = () => { try { localStorage.setItem('slop.' + k, t); return true; } catch { return false; } }, did = () => { if (k === id) { store.at = new Date(); unfull(); try { window.Mirror?.put(k, t, v, BUILD, document.hidden || store.now); } catch {} /* the second copy can fail any way it likes: this save went through */ } return true; }; if (put()) return did(); for (const q of sets()) { try { localStorage.removeItem(q); } catch {} if (put()) return did(); }
   if (k === id) full(t); return false; };
 // Stays up until saving works again.
@@ -32,6 +32,8 @@ const been = () => { try { return !!localStorage.getItem('slop.still'); } catch 
 const card = k => { const g = GAMES[k], pic = PICS[k]; return `<button class="card${pic ? ' big' : ''}" id="c-${k}" data-k="${k}">${pic ? `<img src="pics/${pic}.jpg" alt="" loading="lazy">` : '<canvas></canvas>'}<div><h2>${NAMES[k] || g.title}</h2>${pic ? '' : `<p>${g.blurb}</p>`}<b>${load(k) ? 'Keep going' : 'Play'}</b></div></button>`; };
 $('cards').innerHTML = ['walk', 'still'].map(card).join(''); $('old').innerHTML = ['popcorn', 'empty', 'planet', 'cheese', 'lawn', 'dog'].map(card).join(''); const listed = () => { $('c-still').hidden = !been(); }; listed();
 $('more').onclick = () => { $('old').hidden = !$('old').hidden; $('more').setAttribute('aria-expanded', !$('old').hidden); if (!$('old').hidden) $('old').scrollIntoView({ block: 'end' }); };
+// Two sets of saves: yours, and one for somebody else. Switching starts the page again, so nothing of one is still in memory in the other.
+{ const b = $('who'), two = Saves.second; $('whop').textContent = two ? 'Second save. The first one is left alone.' : ''; $('whop').hidden = !two; b.textContent = two ? 'Back to the first save' : 'Second save, for someone else'; b.onclick = () => { if (!two && !Saves.room()) { $('whop').textContent = 'This browser is too full for a second save right now.'; $('whop').hidden = false; return; } if (Saves.go(!two)) location.replace(location.pathname + location.search); }; }
 const cards = [...document.querySelectorAll('.card')];
 cards.forEach(c => c.onclick = () => open(c.dataset.k));
 
@@ -121,6 +123,8 @@ $('back').onclick = () => { if (!save()) return; const k = id, m = cur.stats().m
 // Music starts off. It has its own switch, apart from the sound effects.
 let aud = load('audio') ?? { music: false, sound: (load('snd') ?? 0) < 2 }; const setSnd = () => { Music.on = aud.music; Sfx.on = aud.sound; $('mute').textContent = aud.music ? 'Music on' : 'Music off'; $('snd').textContent = aud.sound ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', aud.music); $('snd').setAttribute('aria-pressed', aud.sound); };
 for (const [id, k] of [['mute', 'music'], ['snd', 'sound']]) $(id).onclick = () => { aud[k] = !aud[k]; store('audio', aud); setSnd(); Sfx.wake(); }; document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Version ' + BUILD; }); setSnd(); Music.play('menu');
+// With two sets of saves, every game says which one it is, on a line of its own so no game's look can hide it.
+$('whose').hidden = !Saves.two; $('whose').textContent = Saves.second ? 'Second save' : 'First save';
 
 // Pause. Esc opens it in every game, everything stands still behind it, and Esc or Keep playing goes on. The few settings that matter are right there.
 const opts = { vol: 1, look: 1, ...load('opts') }; Sfx.loud(opts.vol);
@@ -169,8 +173,10 @@ addEventListener('keydown', e => { if (!cur || e.ctrlKey || e.metaKey || e.altKe
 addEventListener('click', e => { const b = e.detail && e.target.closest?.('button'); if (b && !b.closest('dialog')) b.blur(); });
 addEventListener('keyup', e => held.delete(e.key.toLowerCase())); addEventListener('blur', () => held.clear());
 addEventListener('pagehide', save); addEventListener('pointerdown', () => Sfx.wake()); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); flush('tab hidden'); } });
-const route = () => { const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
-addEventListener('hashchange', route); route();
+let asking = Saves.ask; const route = () => { if (asking) return; const k = location.hash.slice(1); if (GAMES[k] ? k === id && cur : !cur) return; GAMES[k] ? open(k) : close(); };
+addEventListener('hashchange', route);
+// With two sets of saves in this browser, a new tab asks before it opens either.
+if (Saves.ask) { let set = false; const n = Saves.laid(), pick = two => { set = true; asking = false; Saves.go(two); if (two) return location.reload(); listed(); $('ws').close(); route(); }; [['w1', 'First save', false], ['w2', 'Second save', true]].forEach(([i, t, two], k) => { $(i).textContent = `${t}, ${n[k].toLocaleString()} sq ft`; $(i).onclick = () => pick(two); }); $('ws').addEventListener('close', () => { if (!set) $('ws').showModal(); }); /* Esc is no answer */ $('c-still').hidden = true; $('ws').showModal(); } else route();
 
 // Feedback: saved to the page's own database so the next build can use it.
 $('faces').innerHTML = ['Tickled', 'Fine', 'Boring'].map((f, i) => `<button type="button" id="f${i}" aria-pressed="false">${f}</button>`).join('');
