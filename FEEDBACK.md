@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## 0.0.70
+
+- f4e3d09 joined: buildings the map has no label for are told apart better, real roofs on houses with wings, Union Station, Civic Center Station, the Stanley Hotel.
+- Open roofs follow one rule, the one from 0.0.69: you can walk and lay grass under them. 2.4 million squares laid under and around them on 0.0.69 were all still there.
+
 ## 0.0.69.1
 
 - PR 13 joined. Las Vegas at night in Turf the Planet is the same picture as 0.0.69, pixel for pixel. Signs hold steady from frame to frame in both games.
