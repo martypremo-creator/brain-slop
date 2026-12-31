@@ -1,4 +1,5 @@
 [
+{"v": "0.0.75", "notes": ["Grass your crews lay while you aren't watching now spreads as an uneven patch, like a real lawn. It used to be a big square.", "Crews' strips end at different places too, so a finished block has no straight edge. All your grass stays where it is."]},
 {"v": "0.0.74", "notes": ["Esc pauses the game, your crew too. Volume, mouse look speed and daylight are right there.", "Popcorn: where you tap matters again, and the kernels are back. They had been invisible since December 29.", "Popcorn has a new upgrade, Hotter oil. Your old popcorn save keeps its levels and coins."]},
 {"v": "0.0.73", "notes": ["The pale lines you see from high up mark streets you have finished, corner to corner. They now follow the street's curves.", "Streets you finished before this get their curves too, a few seconds after you look at them from above."]},
 {"v": "0.0.72", "notes": ["There is a real main menu now, with pictures from the games.", "Main menu is at the top right while you play. It saves first, and your grass and coins stay as they are.", "Popcorn and the older games are all still there, behind the button at the bottom of the menu."]},

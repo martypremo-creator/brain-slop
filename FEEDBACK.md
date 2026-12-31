@@ -7,6 +7,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 - Popcorn, "100% on first click almost every time": chains now cool down as they spread, kernels lie equally far apart in every pan so they never shrink to dots, and each pan opens a few more levels of the chain upgrades. In made-up play the first tap clears about a quarter in every pan, and picking a spot finishes in about 30 minutes against 50 for tapping anywhere. Old levels and coins stay. New upgrade: Hotter oil.
 - The older games drew no kernels, seeds or mice since the grass ring came in on 29 December: js/ring.js had a function named put inside a block, which replaces the shared one. test/popcorn.js checks that sprites are drawn.
 
+## 0.0.75
+
+- PR 15: grass laid out of sight grows as an uneven rounded patch (test/shape.js). A lawn of 873,552 squares from 0.0.74 kept every one, with the same number laid afterward.
+
 ## 0.0.74
 
 - Esc pauses every game: nothing moves behind it. Volume, look speed, music, sound and daylight are there (test/pause.js).
