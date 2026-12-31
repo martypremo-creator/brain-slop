@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.89
+
+- A second copy of the two big saves goes into the browser's larger store, is read back and compared. Nothing opens from it yet, and the pause window says whether it matches (0.0.89).
+- Progress is in one place, under the town's name (0.0.89).
+
 ## 0.0.88
 
 - Trees more than 520 ft away used to vanish at once, leaves and all. Now they stay to about 1,000 ft in a simpler form, and the last ones shrink into the distance (0.0.88).
