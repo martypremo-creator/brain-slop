@@ -87,7 +87,7 @@ function scenes(w) {
     frame(back, look) {
       const dt = clamp(s.t - last, 0, .1), m = w.plan()?.map; last = s.t; if (!all) return; wind = (wind + dt * .035) % 4096; if ((chartT -= dt) <= 0) { chartT = 30; if (seen !== s.laid) this.chart(); } const inside = w.inside(); for (const d of herd) d.o.g.visible = !inside; if (inside) return;
       if (m && (lookT -= dt) <= 0) { lookT = .25; find(m); for (const [k, q] of spots) { if (!q) continue; const x = q.x - s.x, z = q.z - s.z, d = Math.hypot(x, z); if (d > 1500) { drop(q); spots.delete(k); continue; } if (!q.g && kit && (d > 260 || back(x, z) || q.old)) { make(q); q.old = true; }
-          if (q.g && !q.on && d < 60) { let n = 0; for (let i = 0; i < 24; i++) { const a = i * .2618; if (w.grass(q.x + Math.cos(a) * 9.5, q.z + Math.sin(a) * 9.5)) n++; } if (n > 17) { q.on = true; lit().push(k); [57, 64, 69].forEach((p, i) => setTimeout(() => { if (!document.hidden && ghost) Sfx.blip(110 * 2 ** ((p - 45) / 12), 1.6, 'sine', .035, 0); }, 1200 + i * 1500)); } }
+          if (q.g && !q.on && d < 60) { let n = 0; for (let i = 0; i < 24; i++) { const a = i * .2618; if (w.grass(q.x + Math.cos(a) * 9.5, q.z + Math.sin(a) * 9.5)) n++; } if (n > 17) { q.on = true; lit().push(k); w.kindle?.(); [57, 64, 69].forEach((p, i) => setTimeout(() => { if (!document.hidden && ghost) Sfx.blip(110 * 2 ** ((p - 45) / 12), 1.6, 'sine', .035, 0); }, 1200 + i * 1500)); } }
           // Someone has been moving the chairs.
           if (q.g && q.chairs.length && d > 28 && d < 240 && s.t > q.turnAt && back(x, z)) { if (q.turnAt) for (const c of q.on ? q.chairs : [q.chairs[s.t % q.chairs.length | 0]]) { const lx = z * Math.sin(q.a) - x * Math.cos(q.a), lz = -x * Math.sin(q.a) - z * Math.cos(q.a); c.rotation.y = Math.atan2(lx - c.position.x, lz - c.position.z); } q.turnAt = s.t + 100 + Math.random() * 160; } } }
       for (const q of spots.values()) if (q?.g) { if (q.on && q.v < 1) q.v = Math.min(1, q.v + dt / 8); show(q); }
@@ -101,7 +101,7 @@ function scenes(w) {
 // One of these per game. `w` is what js/walk.js lends it.
 let ghost = null; const chime = Sfx.tune;
 function haunt(w) {
-  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99;
+  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99, warm = 1, asks = '', chimeAt = 0;
   const own = scenes(w);
   const box = b => Math.hypot(Math.max(b.box[0] - s.x, 0, s.x - b.box[2]), Math.max(b.box[1] - s.z, 0, s.z - b.box[3])), soon = () => { lureAt = s.t + 240 + Math.random() * 300; gnomeAt = s.t + 120 + Math.random() * 200; chairAt = s.t + 240 + Math.random() * 120; }; soon();
   const pane = document.createElement('div'); pane.id = 'veil'; $('stage')?.append(pane);
@@ -123,6 +123,8 @@ function haunt(w) {
   const settle = (p, c) => { c.position.set(p.chair[0], 0, p.chair[1]); c.rotation.y = p.chair[2]; };
   const H = {
     clock() { const T = w.T(); return T ? night(T.la, T.lo) + Math.min(1, (s.t - came) / 5400) * 18e5 : null; }, // it gets a little later the longer you stay, and the moon keeps it blue, never black
+    // What a light is good for: your big pieces come back faster beside it. Beside something you lit out in the open, four times as fast. By a window that is still on, twice. A window that goes out when you come close is no help.
+    warm: () => warm, hint: () => asks,
     level: (b, v) => out.has(b.uid) ? 0 : lure?.uid === b.uid ? Math.max(v, .6) : v,
     glow: b => shine.get(b.uid) ?? 1, busy: () => moving2, dark: () => veil > .98, leaving: () => out2,
     chart: own.chart, dress: own.dress, sway: own.sway,
@@ -136,10 +138,13 @@ function haunt(w) {
       if (gazeT > 0) gazeT = moving ? 0 : gazeT - dt; else if (!inside && s.homes?.length && s.t > gazeAt && stood > 6) { /* only while you stand still, and over as soon as you walk: on the move it only looked like workers who are stuck and then have to run */ gazeAt = s.t + 300 + Math.random() * 400; gazeT = 7; hushT = Math.max(hushT, 9); gazeTo = p?.sat ? [p.chair[0], p.chair[1]] : [s.x, s.z]; }
       gusts += dt; wind(inside ? 0 : hushT > 0 ? .02 : Math.round((.13 + .05 * Math.sin(gusts * .11) + .03 * Math.sin(gusts * .047 + 2)) * 100) / 100); hushT -= dt;
       moving2 = false; for (const [k, v] of shine) { const to = out.has(k) ? 0 : 1, n = v + clamp(to - v, -dt / 3, dt / 3); if (n !== v) moving2 = true; n === 1 && to ? shine.delete(k) : shine.set(k, n); }
-      if (inside || !p) return;
+      // On the Strip in Las Vegas the machines can still be heard, faint and far up the street, though every window is dark. Only while you walk. Stop to listen and there is nothing.
+      if (!inside && p?.map && s.t > chimeAt) { const T = w.T(); chimeAt = s.t + 2; if (Math.abs(T.la - 36.13) < .2 && Math.abs(T.lo + 115.16) < .25) { const [x, z] = MapTiles.frame(p.map.org).feet(36.1147, -115.1728); if (Math.abs(x - s.x) < 1500 && Math.abs(z - s.z) < 6500 && moving && hushT <= 0) { chimeAt = s.t + 5 + Math.random() * 9; H.rang = (H.rang || 0) + 1; const k = Math.random() * 3 | 0; [0, 2, 4, 7, 9].slice(k, k + 3).forEach((n, i) => setTimeout(() => { if (!document.hidden && ghost === H && stood < .4) Sfx.blip(1046.5 * 2 ** (n / 12), .5, 'sine', .009, 0); }, i * 170)); } } }
+      if (inside || !p) { warm = 1; asks = ''; return; }
       // You stop. Whoever was walking stops too, a moment later.
       if (moving) { if (stood > 1) went = 0; stood = 0; went += dt; } else { stood += dt; if (went > 4 && stood > .3) { if (s.t > stepAt && Math.random() < .3) { stepAt = s.t + 150 + Math.random() * 300; [420, 900, 1450].forEach((t, i) => setTimeout(() => { if (!document.hidden && ghost === H) Sfx.blip(64 - i * 3, .06, 'triangle', .05 - i * .012, 0); }, t)); } went = 0; } }
       const m = p.map; if ((lookT -= dt) > 0 || !m) return; lookT = .5; if (!p.set) place(p, m);
+      { const L = own.peek().spots; warm = 1; asks = ''; for (const q of L.values()) { if (!q?.g) continue; const d = Math.hypot(q.x - s.x, q.z - s.z); if (q.on && d < 70) warm = 4; else if (!q.on && d < 32 && Object.values(s.hearth || {}).flat().length < 3) asks = 'Lay grass all the way around this to light it.'; } if (warm < 4 && m.near(s.x, s.z, 60).some(b => (s.awake?.[b.uid] || 0) > 1 && !out.has(b.uid) && box(b) < 45)) warm = 2; if (warm > 1 && !s.warmed && (s.zest ?? 40) < 40) { s.warmed = 1; w.say?.('You are beside a light. Your big pieces come back faster here.'); } }
       // The lights you woke stay on until you have been away and come back to the door.
       const near = m.near(s.x, s.z, 170), seen = new Set(); for (const b of near) { if (seen.has(b.uid) || !((s.awake?.[b.uid] || 0) > 1 || lure?.uid === b.uid)) continue; const d = Math.min(...near.filter(q => q.uid === b.uid).map(box)); seen.add(b.uid); if (d > away || lure?.uid === b.uid) left.add(b.uid); if (d < 26 && left.has(b.uid) && !out.has(b.uid)) { out.set(b.uid, b); shine.set(b.uid, shine.get(b.uid) ?? 1); hushT = 9; w.light(b, 0); if (lure?.uid === b.uid) { lure = null; lureAt = s.t + 300 + Math.random() * 500; } } }
       for (const [k, b] of out) if (box(b) > 150) { out.delete(k); w.light(b, m.level(b)); }
