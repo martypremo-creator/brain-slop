@@ -4,8 +4,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 ## Next
 
-- Popcorn, "100% on first click almost every time": chains now cool down as they spread, kernels lie equally far apart in every pan so they never shrink to dots, and each pan opens a few more levels of the chain upgrades. In made-up play the first tap clears about a quarter in every pan, and picking a spot finishes in about 30 minutes against 50 for tapping anywhere. Old levels and coins stay. New upgrade: Hotter oil.
-- The older games drew no kernels, seeds or mice since the grass ring came in on 29 December: js/ring.js had a function named put inside a block, which replaces the shared one. test/popcorn.js checks that sprites are drawn.
+- "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
+
+## 0.0.76
+
+- 6990e00 joined: the thing you pull changes at Bigger stack 2, 4 and 6 and shows how much sod it holds. Only the picture changes, no numbers (test/tow.js).
 
 ## 0.0.75
 
@@ -15,6 +18,8 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - Esc pauses every game: nothing moves behind it. Volume, look speed, music, sound and daylight are there (test/pause.js).
 - 8c0c996 joined: popcorn rebalanced, and a fault fixed that hid kernels, seeds and mice in the small games since 29 December.
+- Popcorn, "100% on first click almost every time": chains now cool down as they spread, kernels lie equally far apart in every pan so they never shrink to dots, and each pan opens a few more levels of the chain upgrades. In made-up play the first tap clears about a quarter in every pan, and picking a spot finishes in about 30 minutes against 50 for tapping anywhere. Old levels and coins stay. New upgrade: Hotter oil.
+- The older games drew no kernels, seeds or mice since the grass ring came in on 29 December: js/ring.js had a function named put inside a block, which replaces the shared one. test/popcorn.js checks that sprites are drawn.
 
 ## 0.0.73
 
