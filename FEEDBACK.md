@@ -6,6 +6,12 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.77
+
+- Rounded cars with windows and wheels (js/cars.js).
+- Fremont Street casinos (js/fremont.js) and movie theater fronts.
+- Big unlabeled buildings are no longer drawn as warehouses.
+
 ## 0.0.76.1
 
 - PR 16 joined. Turf the Planet plays as before.

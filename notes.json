@@ -1,4 +1,5 @@
 [
+{"v": "0.0.77", "notes": ["Cars are rounded now, with real windows and wheels.", "Fremont Street's casinos have proper fronts and signs.", "Movie theaters look like movie theaters.", "Big buildings the map says little about no longer all look like warehouses."]},
 {"v": "0.0.76.1", "notes": [""]},
 {"v": "0.0.76", "notes": ["Your trolley grows with Bigger stack: a garden wagon, then a flatbed, then a long trailer. You can see how much sod is on it.", "It hitches on behind your ride-on roller too."]},
 {"v": "0.0.75", "notes": ["Grass your crews lay while you aren't watching now spreads as an uneven patch, like a real lawn. It used to be a big square.", "Crews' strips end at different places too, so a finished block has no straight edge. All your grass stays where it is."]},
