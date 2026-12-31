@@ -6,6 +6,11 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.83
+
+- Squeezed on the roller, the camera keeps up to 26 ft instead of 11 (js/walk.js). Biggest brightness step on Alameda: 14.2 before, 3.8 after.
+- skirt() in js/real.js no longer measures a big building again at every step while a piece of map is missing. Found by Nobody Home.
+
 ## 0.0.82.1
 
 - PR 19 joined.

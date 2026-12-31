@@ -1,4 +1,5 @@
 [
+{"v": "0.0.83", "notes": ["On the roller, the camera stays higher when you squeeze between houses. It used to drop to 11 feet and the walls rushed past.", "A roller passing a big building while the map loads no longer holds up the whole game downtown."]},
 {"v": "0.0.82.1", "notes": ["Nothing new in Turf the Planet. Your grass, coins and helpers stay as they are."]},
 {"v": "0.0.82", "notes": ["Large buildings that were drawn twice in one place are now drawn once. Their walls fought each other and flickered as you moved.", "On the roller, roofs over your head thin out softly. The opening used to slide across the walls with a hard edge.", "S stops you when you keep going by yourself, on foot too.", "A street is announced once, not again for every block."]},
 {"v": "0.0.81.1", "notes": ["The two lines at the top right no longer sit on top of each other."]},

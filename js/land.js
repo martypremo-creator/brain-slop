@@ -71,10 +71,10 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     worldPosition.y+=lUp;
     #endif`); // Whatever the camera is about to pass through (a porch post, an awning, a fence, a pole) thins out over its last few feet. It used to fill part of the picture for a single frame. Walls stay, the camera is kept out of those.
     s.fragmentShader = 'uniform vec4 lR;uniform float lS,lThin;\n' + s.fragmentShader.replace('#include <fog_fragment>', `
-    #ifndef LAND_SOLID
-    #define LAND_SOLID false
+    #ifndef LAND_THIN
+    #define LAND_THIN 1.
     #endif
-    if(lThin>0.&&!(LAND_SOLID)){float nz=1./gl_FragCoord.w;if(nz<lThin&&smoothstep(lThin*.35,lThin,nz)<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}
+    {float nz=1./gl_FragCoord.w,lt=lThin*(LAND_THIN);if(nz<lt&&smoothstep(lt*.35,lt,nz)<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}
     #ifdef USE_FOG
     float lr=vFogDepth*lS,lf=lR.w>.5?1.-exp(-lr/1.9e5-lr*lr/1.4e11):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
     #endif`); },
