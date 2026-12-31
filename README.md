@@ -46,6 +46,7 @@ Needs Playwright with Chromium. Set `NODE_PATH=$(npm root -g)` if it is installe
 - `node test/cheese.js` checks the buried story, camps and old saves.
 - `node test/walk.js` checks walking, laying, saving and finishing towns.
 - `node test/grass.js` proves no laid square is ever lost. Run it on every release, with `node test/calm.js`, which proves nothing flashes.
+- `node test/flash.js strip` (or `wall0`, `wall1`, `wall1:walk` and so on) films the picture and fails if it changes too fast. Part names are in the file; `:walk` films Turf the Planet. Run it on every release.
 - `node test/playtest.js` checks the recorder: helpers made to misbehave are caught, the save is untouched, and private names stay out.
 - `node test/ring.js` clicks every button on the grass ring at four screen sizes.
 - `node test/reach.js` checks how much of the county, state and country is green, and that the Progress menu lists it right and fits on every screen. `node test/reach.js live` (needs the network) checks real counties against the Census Bureau.
