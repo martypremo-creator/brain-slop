@@ -6,6 +6,10 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.95
+
+- A bridge crossing the edge of a map tile comes in two overlapping pieces under one name, and only the first was kept. Both are now cut at the edge and meet (cutUp in js/tiles.js, test/tokyo.js) (0.0.95).
+
 ## 0.0.94
 
 - A second set of saves for another player in the same browser. It reads and writes only its own keys, and always leaves the first one room to grow (js/who.js, test/two.js) (0.0.94).
