@@ -74,8 +74,11 @@ uniform float lS;float lHaze(float r){r*=lS;return 1.-exp(-r/1.9e5-r*r/1.4e11);}
     #ifndef LAND_THIN
     #define LAND_THIN 1.
     #endif
+    #ifndef LAND_NEAR
+    #define LAND_NEAR 6.,70.
+    #endif
     {float nz=1./gl_FragCoord.w,lt=lThin*(LAND_THIN);if(nz<lt&&smoothstep(lt*.35,lt,nz)<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}
-{float hi=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)),cap=mix(1.,mix(lGlow,1.,smoothstep(6.,70.,1./gl_FragCoord.w)),lNight);if(hi>cap)gl_FragColor.rgb*=cap/hi;} /* at night nothing right by the camera shines: a lit shop window filled half the picture and was gone a step later */
+{float hi=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)),cap=mix(1.,mix(lGlow,1.,smoothstep(LAND_NEAR,1./gl_FragCoord.w)),lNight);if(hi>cap)gl_FragColor.rgb*=cap/hi;} /* at night nothing right by the camera shines: a lit shop window filled half the picture and was gone a step later */
     #ifdef USE_FOG
     float lr=vFogDepth*lS,lf=lR.w>.5?1.-exp(-lr/1.9e5-lr*lr/1.4e11):1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,lf);
     #endif`); },
