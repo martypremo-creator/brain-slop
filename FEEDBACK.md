@@ -6,6 +6,13 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.82
+
+- Map pieces overlap by a strip, and a building on the seam was built from both. Each piece now draws only its own side (owned and trim in js/tiles.js). Downtown Denver went from 18 doubled buildings to 0.
+- Buildings mapped in parts that stand on another one no longer share its walls (settle).
+- The opening in roofs over your head has a soft edge and moves slowly.
+- test/flash.js films downtown (down0, down1) and the roller (drive0, drive1).
+
 ## 0.0.81.1
 
 - PR 18 joined: the notice under the Tagalong button sits lower.

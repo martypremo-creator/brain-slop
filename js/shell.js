@@ -1,6 +1,6 @@
 // Menu, game loop, shop, saves, and the feedback box.
 {
-const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.81.1';
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d'), BUILD = '0.0.82';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load = k => { try { return JSON.parse(localStorage.getItem('slop.' + k)); } catch { return null; } };
 // A browser gives a page about 5.2 million letters. If a save no longer fits, the copies set aside at updates go first, because the lawn as it is now matters more than the lawn as it was.
@@ -137,7 +137,7 @@ cv.oncontextmenu = e => e.preventDefault(); // right-drag moves the camera
 cv.onpointermove = e => { if (!cur) return; if (document.pointerLockElement === cv) { cur.look?.(e.movementX * opts.look, e.movementY * opts.look); return; } [cur.ptr.x, cur.ptr.y] = at(e); if (e.buttons & 6 && !(e.buttons & 1)) { cur.drag?.((e.clientX - rx) * opts.look, (e.clientY - ry) * opts.look); rx = e.clientX; ry = e.clientY; } };
 cv.onpointerup = cv.onpointercancel = () => { if (cur) cur.ptr.down = false; };
 cv.onlostpointercapture = () => { if (cur && !cur.wantLock?.()) cur.ptr.down = false; }; // taking the mouse for first person also drops the capture
-addEventListener('blur', () => { if (cur) cur.ptr.down = false; });
+for (const e of ['blur', 'pointerup', 'pointercancel']) addEventListener(e, () => { if (cur) cur.ptr.down = false; }, true); // let go over a menu counts too, or you walk on by yourself
 cv.addEventListener('wheel', e => { if (cur?.wheel) { e.preventDefault(); cur.wheel(...at(e), e.deltaY || e.deltaX); } }, { passive: false });
 
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
