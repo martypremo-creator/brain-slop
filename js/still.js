@@ -101,7 +101,7 @@ function scenes(w) {
 // One of these per game. `w` is what js/walk.js lends it.
 let ghost = null; const chime = Sfx.tune;
 function haunt(w) {
-  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99, warm = 1, asks = '';
+  const { s } = w, out = new Map(), left = new Set(), shine = new Map(), away = 45; let px = s.x, pz = s.z, had = null, dim = 0, bare = 1, came = s.t, lookT = 0, hushT = 0, lure = null, lureAt = 0, gnomeAt = 0, chairAt = 0, stepAt = s.t + 60, stood = 0, went = 0, gazeAt = s.t + 200 + Math.random() * 200, gazeT = 0, gazeTo = null, veil = 1, hold = .6, out2 = false, moving2 = false, gusts = Math.random() * 99, warm = 1, asks = '', chimeAt = 0;
   const own = scenes(w);
   const box = b => Math.hypot(Math.max(b.box[0] - s.x, 0, s.x - b.box[2]), Math.max(b.box[1] - s.z, 0, s.z - b.box[3])), soon = () => { lureAt = s.t + 240 + Math.random() * 300; gnomeAt = s.t + 120 + Math.random() * 200; chairAt = s.t + 240 + Math.random() * 120; }; soon();
   const pane = document.createElement('div'); pane.id = 'veil'; $('stage')?.append(pane);
@@ -138,6 +138,8 @@ function haunt(w) {
       if (gazeT > 0) gazeT = moving ? 0 : gazeT - dt; else if (!inside && s.homes?.length && s.t > gazeAt && stood > 6) { /* only while you stand still, and over as soon as you walk: on the move it only looked like workers who are stuck and then have to run */ gazeAt = s.t + 300 + Math.random() * 400; gazeT = 7; hushT = Math.max(hushT, 9); gazeTo = p?.sat ? [p.chair[0], p.chair[1]] : [s.x, s.z]; }
       gusts += dt; wind(inside ? 0 : hushT > 0 ? .02 : Math.round((.13 + .05 * Math.sin(gusts * .11) + .03 * Math.sin(gusts * .047 + 2)) * 100) / 100); hushT -= dt;
       moving2 = false; for (const [k, v] of shine) { const to = out.has(k) ? 0 : 1, n = v + clamp(to - v, -dt / 3, dt / 3); if (n !== v) moving2 = true; n === 1 && to ? shine.delete(k) : shine.set(k, n); }
+      // On the Strip in Las Vegas the machines can still be heard, faint and far up the street, though every window is dark. Only while you walk. Stop to listen and there is nothing.
+      if (!inside && p?.map && s.t > chimeAt) { const T = w.T(); chimeAt = s.t + 2; if (Math.abs(T.la - 36.13) < .2 && Math.abs(T.lo + 115.16) < .25) { const [x, z] = MapTiles.frame(p.map.org).feet(36.1147, -115.1728); if (Math.abs(x - s.x) < 1500 && Math.abs(z - s.z) < 6500 && moving && hushT <= 0) { chimeAt = s.t + 5 + Math.random() * 9; H.rang = (H.rang || 0) + 1; const k = Math.random() * 3 | 0; [0, 2, 4, 7, 9].slice(k, k + 3).forEach((n, i) => setTimeout(() => { if (!document.hidden && ghost === H && stood < .4) Sfx.blip(1046.5 * 2 ** (n / 12), .5, 'sine', .009, 0); }, i * 170)); } } }
       if (inside || !p) { warm = 1; asks = ''; return; }
       // You stop. Whoever was walking stops too, a moment later.
       if (moving) { if (stood > 1) went = 0; stood = 0; went += dt; } else { stood += dt; if (went > 4 && stood > .3) { if (s.t > stepAt && Math.random() < .3) { stepAt = s.t + 150 + Math.random() * 300; [420, 900, 1450].forEach((t, i) => setTimeout(() => { if (!document.hidden && ghost === H) Sfx.blip(64 - i * 3, .06, 'triangle', .05 - i * .012, 0); }, t)); } went = 0; } }
