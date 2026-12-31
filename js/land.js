@@ -15,7 +15,10 @@ vec2 lMid;float lMix;
 vec3 lPin(vec3 a){float s=4.*exp2(a.y),S=s*2.;vec2 c=floor(lA.xy/S)*S,o=floor(lA.xy/(S*2.))*S*2.,w=clamp(c+a.xz*s,o-12.*S,o+13.*S),r=w-lA.xy,g=abs(r)/s;lMix=clamp((max(g.x,g.y)-14.)/7.,0.,1.);lMid=step(.5,mod(floor(w/s+.5),2.))*s;float h=lHigh(w);if(lMix>0.&&(lMid.x>0.||lMid.y>0.))h=mix(h,(lHigh(w-lMid)+lHigh(w+lMid))*.5,lMix);return vec3(r.x,h,r.y);}
 vec3 lLean(vec2 w,vec2 r){float e=max(24.,length(r)*.045),h=lHigh(w);return normalize(vec3(h-lHigh(w+vec2(e,0.)),e,h-lHigh(w+vec2(0.,e))));}
 `;
-const Land = window.Land = { U, thin: U.lThin, night: U.lNight, glow: U.lGlow, /* the brightest anything right by the camera may be at night: each game may set its own */ on: false, GLSL, map: null, deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
+const Land = window.Land = { U, thin: U.lThin, night: U.lNight, glow: U.lGlow, /* the brightest anything right by the camera may be at night: each game may set its own */ on: false, GLSL, map: null,
+  // Trim that lies right on a wall is drawn a hair nearer (half an inch at a hundred feet), so the wall never shows through it by turns. The usual way, polygonOffset, does nothing with the kind of depth picture this game uses.
+  over: f => f.replace('#include <logdepthbuf_fragment>', '#include <logdepthbuf_fragment>\n#if defined(USE_LOGDEPTHBUF)&&defined(USE_LOGDEPTHBUF_EXT)\ngl_FragDepthEXT-=2e-5;\n#endif'),
+  deck: 0, // deck: how far your feet are above the ground, on a landmark's stairs
   // Ground height in feet above the town's first square, the same as the picture shows.
   height(x, z) { const M = this.map; return M ? M.height(x, z) : 0; },
   // The same from where you stand: under a bridge, that is the ground under the bridge. `under` says which of the two you would be on at a spot, by which is nearer to where your feet are now.
