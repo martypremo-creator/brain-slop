@@ -1,6 +1,6 @@
 [
 {"v": "0.0.99", "notes": ["In steep places like Red Rocks, far hills keep their shape as you walk up to them, and buildings don't float or sink on them", "Flat towns look the same as before", "Your grass, coins and helpers stay as they are"]},
-{"v": "0.0.98", "notes": ["When a new town's real streets and buildings arrive, they melt in over a couple of seconds instead of switching all at once", "Your grass, coins and helpers stay as they are"]},
+{"v": "0.0.98", "notes": ["When a new town's real streets and buildings arrive, they melt in over a couple of seconds instead of switching all at once", "Arriving somewhere no longer shows the last place's shade on the ground for a few frames, which snapped from dark to bright", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.97", "notes": ["Changing towns no longer leaves old pictures of the ground in your graphics card's memory. Nothing looks different", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.96", "notes": ["Zoomed out among tall buildings, turning no longer swings the view through them. That flashed badly", "Fast zooms take a second or two to arrive, and close to towers the view looks down more steeply", "If anything still flickers, stop playing and say where", "Your grass, coins and helpers stay as they are"]},
 {"v": "0.0.95", "notes": ["Long bridges and high roads no longer lose a piece in the middle, so they stop dropping to the ground and climbing again", "Your grass, coins and helpers stay as they are"]},
