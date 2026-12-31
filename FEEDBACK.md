@@ -6,6 +6,13 @@ Newest first. Each entry: build, game, what was said, what changed.
 
 - "me and my little trolly just feel so small to this brigade behind me": what you pull grows with every second level of Bigger stack, from the little cart to a garden wagon, a flatbed and a long trailer with pallets. It hitches behind the roller. Only the picture changes. test/tow.js.
 
+## 0.0.81
+
+- Anything the camera is about to pass through fades over its last few feet (lThin in js/land.js). Walls stay.
+- Wall kinds are stored in exactly the steps the shader rounds to, and one exact comparison is gone, so a graphics card can't pick differently dot by dot.
+- Helpers' limbs ease in and out. Measured: 119 snaps in 3.7 seconds before, 0 after.
+- test/flash.js fails if a shader doesn't build, and films the cart (cart0 to cart2).
+
 ## 0.0.80.1
 
 - PR 17 joined. Turf the Planet plays as before.
