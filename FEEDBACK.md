@@ -2,6 +2,11 @@
 
 Newest first. Each entry: build, game, what was said, what changed.
 
+## Next
+
+- Popcorn, "100% on first click almost every time": chains now cool down as they spread, kernels lie equally far apart in every pan so they never shrink to dots, and each pan opens a few more levels of the chain upgrades. In made-up play the first tap clears about a quarter in every pan, and picking a spot finishes in about 30 minutes against 50 for tapping anywhere. Old levels and coins stay. New upgrade: Hotter oil.
+- The older games drew no kernels, seeds or mice since the grass ring came in on 29 December: js/ring.js had a function named put inside a block, which replaces the shared one. test/popcorn.js checks that sprites are drawn.
+
 ## 0.0.73
 
 - Marty asked what the white lines were. They mark finished streets, and were drawn corner to corner. They now follow the street's shape, kept in the save as s.sp. Older finished streets look theirs up when seen from above.

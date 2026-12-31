@@ -32,7 +32,7 @@ const SIZES = [[6, 'a doormat'], [42, 'a king-size bed'], [162, 'a parking space
 
 let cur = null, stamp = 0, fill = 0, coins = 0, puff = 0, last = 0, goal = '', dress = false, ready = [], fresh = {}, rang = 0, listed = '';
 const num = n => Math.floor(n).toLocaleString('en-US');
-function put(el, t) { if (el.textContent !== t) el.textContent = t; }
+const put = (el, t) => { if (el.textContent !== t) el.textContent = t; }; // a const: a function here would replace the drawing function of the same name that the older games use
 function target() { const s = cur.s, all = cur.peek?.().goal || 0, town = cur.peek?.().T?.name; if (!s.town) return null; const q = SIZES.find(q => q[0] > s.laid && (!all || q[0] < all)); return q || (all ? [all, 'all of ' + town] : null); }
 
 // In words, what the ring is counting: how close this lawn is to something you can picture.
